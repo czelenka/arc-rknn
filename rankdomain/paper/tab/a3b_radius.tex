@@ -1,0 +1,31 @@
+% A3 (second part) radius models at constant memory (rankdomain/tab_appendix.py from rankdomain/out/radius_models_{sift,gist,msmarco_holdout}.json, K0:85). Micro precision / recall of the
+% membership test d^2 <= r_hat^2 on the held-out test queries (SIFT 5000, GIST 1000, MSMARCO 500). Upper-bound rows have recall 1 by construction.
+\begin{tabular}{lrccc}
+\toprule
+model & B/pt & SIFT & GIST & MSMARCO \\
+\midrule
+\multicolumn{5}{l}{\emph{$k=10$, precision / recall}} \\
+8-bit radius per $k$ & 249 & 0.884/1.000 & 0.380/1.000 & 0.810/1.000 \\
+MRkNNCoP upper line & 8 & 0.710/1.000 & 0.672/1.000 & 0.587/1.000 \\
+best log-log line & 8 & 0.743/1.000 & 0.800/1.000 & 0.477/1.000 \\
+AMRkNN, fit on $[8, 256]$ & 8 & 0.915/0.898 & 0.948/0.863 & 0.713/0.969 \\
+AMRkNN, fit on $[1, 256]$ & 8 & 0.967/0.667 & 0.953/0.797 & 0.840/0.857 \\
+\sys code & 78 & 0.997/1.000 & 0.998/1.000 & 0.999/0.995 \\
+\midrule
+\multicolumn{5}{l}{\emph{$k=100$, precision / recall}} \\
+8-bit radius per $k$ & 249 & 0.909/1.000 & 0.677/1.000 & 0.735/1.000 \\
+MRkNNCoP upper line & 8 & 0.843/1.000 & 0.241/1.000 & 0.553/1.000 \\
+best log-log line & 8 & 0.896/1.000 & 0.880/1.000 & 0.933/1.000 \\
+AMRkNN, fit on $[8, 256]$ & 8 & 0.978/0.978 & 0.971/0.986 & 0.991/0.839 \\
+AMRkNN, fit on $[1, 256]$ & 8 & 0.984/0.941 & 0.971/0.953 & 0.995/0.751 \\
+\sys code & 78 & 0.994/0.998 & 0.994/0.998 & 0.993/0.998 \\
+\midrule
+\multicolumn{5}{l}{\emph{$k=256$, precision / recall}} \\
+8-bit radius per $k$ & 249 & 0.926/1.000 & 0.727/1.000 & 0.897/1.000 \\
+MRkNNCoP upper line & 8 & 0.879/1.000 & 0.274/1.000 & 0.085/1.000 \\
+best log-log line & 8 & 0.975/1.000 & 0.953/1.000 & 0.497/1.000 \\
+AMRkNN, fit on $[8, 256]$ & 8 & 0.976/0.977 & 0.253/0.966 & 0.233/0.994 \\
+AMRkNN, fit on $[1, 256]$ & 8 & 0.643/0.987 & 0.112/0.962 & 0.116/0.998 \\
+\sys code & 78 & 0.995/0.997 & 0.995/0.997 & 0.994/0.997 \\
+\bottomrule
+\end{tabular}

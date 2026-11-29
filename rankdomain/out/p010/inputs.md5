@@ -1,0 +1,3 @@
+ab87f00affb3d226529f3ac4474e0481  data/hrnn/sift-128-euclidean/base.fbin
+249e093fd740aa67dfbe0fb0b220fac2  data/hrnn/sift-128-euclidean/query_tune.fbin
+41d14944f6b00e3802c3f266edba0bfe  data/hrnn/sift-128-euclidean/rknn_gt_tune_k256.bin

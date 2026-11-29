@@ -1,0 +1,25 @@
+\begin{tabular}{lrrr}
+\toprule
+$k_{\max}$ (HRNN: $K$) & 100 & 256 & 500 \\
+\midrule
+\multicolumn{4}{l}{\emph{structure bytes per point beyond the vectors}} \\
+\sysG & 235 & 235 & 239$^{\dagger}$ \\
+\sysC & 388--467 & 388--467 & 392--471$^{\dagger}$ \\
+\sysL & 932--1{,}232 & 932--1{,}232 & 936--1{,}236$^{\dagger}$ \\
+HRNN & 948 & 2{,}196 & 4{,}148$^{\dagger}$ \\
+HRNN own count & 540 & 1{,}164 & 2{,}140$^{\dagger}$ \\
+\midrule
+\multicolumn{4}{l}{\emph{ratio to HRNN (140 + 8$K$ + 8)}} \\
+\sysG & 0.247 & 0.107 & 0.058$^{\dagger}$ \\
+\sysC & 0.410--0.493 & 0.177--0.213 & 0.095--0.114$^{\dagger}$ \\
+\sysL & 0.983--1.300 & 0.424--0.561 & 0.226--0.298$^{\dagger}$ \\
+\multicolumn{4}{l}{\emph{ratio to HRNN own count (140 + 4$K$)}} \\
+\sysG & 0.434 & 0.201 & 0.111$^{\dagger}$ \\
+\sysC & 0.719--0.865 & 0.334--0.401 & 0.183--0.220$^{\dagger}$ \\
+\sysL & 1.726--2.282 & 0.801--1.059 & 0.437--0.578$^{\dagger}$ \\
+\midrule
+\multicolumn{4}{l}{\emph{total footprint with float32 vectors, ratio to HRNN}} \\
+\sysG & 0.511--0.899 & 0.276--0.765 & 0.161--0.620$^{\dagger}$ \\
+\sysC & 0.659--0.932 & 0.355--0.793 & 0.207--0.643$^{\dagger}$ \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,15 @@
+/data/
+/results/
+__pycache__/
+*.pyc
+.venv/
+*.log
+# HRNN sources fetched by rskip/third_party/hrnn/fetch_hrnn.sh
+rskip/third_party/hrnn/CMakeLists.txt
+rskip/third_party/hrnn/README.md
+rskip/third_party/hrnn/scripts/
+rskip/third_party/hrnn/include/hnswlib/
+rskip/third_party/hrnn/include/utils.h
+rskip/third_party/hrnn/src/*
+!rskip/third_party/hrnn/src/arc_search.cpp
+!rskip/third_party/hrnn/src/arc_insert.cpp

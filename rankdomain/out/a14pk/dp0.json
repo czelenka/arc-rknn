@@ -1,0 +1,441 @@
+{
+ "dp0": {
+  "sift|M16|0.95": {
+   "w64": null,
+   "w64_unit": null,
+   "w64_cfg": null,
+   "w128": null,
+   "w128_cfg": null,
+   "list": null,
+   "list_cfg": null,
+   "ratio64": null,
+   "ratio128": null,
+   "pat64": null,
+   "pat128": null,
+   "ceiling256": 0.9967647210837728,
+   "code": ""
+  },
+  "sift|M16|0.99": {
+   "w64": null,
+   "w64_unit": null,
+   "w64_cfg": null,
+   "w128": null,
+   "w128_cfg": null,
+   "list": null,
+   "list_cfg": null,
+   "ratio64": null,
+   "ratio128": null,
+   "pat64": null,
+   "pat128": null,
+   "ceiling256": 0.9967647210837728,
+   "code": ""
+  },
+  "gist|M16|0.95": {
+   "w64": null,
+   "w64_unit": null,
+   "w64_cfg": null,
+   "w128": null,
+   "w128_cfg": null,
+   "list": null,
+   "list_cfg": null,
+   "ratio64": null,
+   "ratio128": null,
+   "pat64": null,
+   "pat128": null,
+   "ceiling256": 0.996623279838877,
+   "code": ""
+  },
+  "gist|M16|0.99": {
+   "w64": null,
+   "w64_unit": null,
+   "w64_cfg": null,
+   "w128": null,
+   "w128_cfg": null,
+   "list": null,
+   "list_cfg": null,
+   "ratio64": null,
+   "ratio128": null,
+   "pat64": null,
+   "pat128": null,
+   "ceiling256": 0.996623279838877,
+   "code": ""
+  },
+  "verdict": "fail",
+  "verdict_gist_M32": null
+ },
+ "dp2": {},
+ "dp10": {},
+ "a14": {
+  "sift|k10|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k10|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k10|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k10|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k100|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k100|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k100|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k100|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k256|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k256|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k256|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "sift|k256|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k10|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k10|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k10|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k10|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k100|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k100|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k100|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k100|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k256|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k256|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k256|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "gist|k256|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k10|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k10|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k10|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k10|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k100|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k100|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k100|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k100|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k256|W16": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k256|W32": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k256|W64": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "msmarco_holdout|k256|W128": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "codes": {
+  "topo_sift_arc_M16_kref256.json": [
+   "c2m48:64:drop"
+  ],
+  "topo_gist_arc_M16_kref256.json": [
+   "c2m48:64:drop"
+  ],
+  "topo_msmarco_holdout_arc_M16_kref256.json": [
+   "c2m48:64:drop"
+  ]
+ }
+}

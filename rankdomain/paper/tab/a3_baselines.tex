@@ -1,0 +1,18 @@
+% A3 constant-memory RkNN baselines (rankdomain/tab_appendix.py from rankdomain/out/p22_table.csv). k = 10: HRNN-less baselines HNSW-SFT (S), HNSW-RDT (R), HAMG (H); cell = time of the
+% fastest baseline reaching the target / compact tier (k_ref 100), letter = which baseline; -- = no baseline reaches the target in the budget (GIST: best recall 0.679 at k = 10;
+% Msong 0.98 / 0.99: best recall 0.950). k = 100: min--max over all baselines and targets where reached (30 min budget per cell, K2:80). HAMG on SIFT and Msong only.
+% Original decode (D1). First 1,000 (SIFT) / 500 test queries (HAMG 100) for the baselines, full test half for the arc.
+\begin{tabular}{lccccc}
+\toprule
+set & \multicolumn{4}{c}{$k=10$, target} & $k=100$ \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}
+ & 0.9 & 0.95 & 0.98 & 0.99 & min--max \\
+\midrule
+SIFT & 36.8$^{\mathrm{S}}$ & 25.3$^{\mathrm{S}}$ & 73.3$^{\mathrm{S}}$ & 50.5$^{\mathrm{S}}$ & 168--12\,705 \\
+GIST & -- & -- & -- & -- & -- \\
+T2I & 54.1$^{\mathrm{S}}$ & 60.6$^{\mathrm{S}}$ & 38.7$^{\mathrm{S}}$ & 169.0$^{\mathrm{R}}$ & 309--886 \\
+Msong & 287.8$^{\mathrm{S}}$ & 184.5$^{\mathrm{S}}$ & -- & -- & 4\,760--8\,528 \\
+DBpedia & 62.4$^{\mathrm{S}}$ & 42.7$^{\mathrm{S}}$ & 41.1$^{\mathrm{S}}$ & 18.0$^{\mathrm{S}}$ & 219--410 \\
+MSMARCO & 60.5$^{\mathrm{S}}$ & 73.4$^{\mathrm{S}}$ & 90.5$^{\mathrm{S}}$ & 29.3$^{\mathrm{S}}$ & 613--1\,844 \\
+\bottomrule
+\end{tabular}

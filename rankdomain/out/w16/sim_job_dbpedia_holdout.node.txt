@@ -1,0 +1,4 @@
+DESKTOP-03I186O
+Thu Nov 12 15:03:50     2026
+6
+DS=dbpedia_holdout arms=arc raw plain THREADS=6 STAGE=all SIM_CODE=c2m48:64:drop --query data/hrnn/dbpedia_holdout/query_tune.fbin --gt data/hrnn/dbpedia_holdout/rknn_gt_tune_k{k}.bin --ws 16,32,64

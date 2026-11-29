@@ -1,0 +1,4 @@
+DESKTOP-03I186O
+Thu Nov 12 14:06:14     2026
+6
+DS=msong_holdout2 arms=arc raw plain THREADS=6 STAGE=all SIM_CODE=c2m48:64:drop --query data/hrnn/msong_holdout2/query_tune.fbin --gt data/hrnn/msong_holdout2/rknn_gt_tune_k{k}.bin --ws 16,32,64

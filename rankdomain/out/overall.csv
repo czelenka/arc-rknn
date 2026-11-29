@@ -1,0 +1,207 @@
+set,k,target,method,K,ms,bytes_pt,n_queries,note
+sift,10,0.95,arc,,0.2263505534,450.03,5000,sl_k100_e12_l5_o64p16kk:pl g64
+sift,10,0.95,hrnn,256,0.33722116,2196.04,5000,fastest index K256 ef50 th100 m20
+sift,10,0.95,hrnn_K100,100,0.33823016,948.03,5000,K100 ef50 th100 m20
+sift,10,0.95,hrnn_K256,256,0.33722116,2196.04,5000,K256 ef50 th100 m20
+sift,10,0.95,hrnn_K500,500,nan,4148,5000,target not reached
+sift,10,0.95,sft,,4.98,148.6,1000,
+sift,10,0.95,rdt,,10.125,148.6,1000,
+sift,10,0.95,hamg,,145.65,194.4,100,
+sift,10,0.95,bf,,20.263857,1024,200,"exact, recall 1.000000"
+sift,10,0.99,arc,,0.445907908,450.03,5000,sl_k100_e8_l3_o64p64D:pl g64
+sift,10,0.99,hrnn,256,0.64087941,2196.04,5000,fastest index K256 ef50 th256 m20
+sift,10,0.99,hrnn_K100,100,nan,948.03,5000,target not reached
+sift,10,0.99,hrnn_K256,256,0.64087941,2196.04,5000,K256 ef50 th256 m20
+sift,10,0.99,hrnn_K500,500,nan,4148,5000,target not reached
+sift,10,0.99,sft,,22.29,148.6,1000,
+sift,10,0.99,rdt,,27.763,148.6,1000,
+sift,10,0.99,hamg,,145.65,194.4,100,
+sift,10,0.99,bf,,20.263857,1024,200,"exact, recall 1.000000"
+sift,100,0.95,arc,,0.5023271384,450.03,5000,sl_k100_e8_l5_o64p16kk:pl g64
+sift,100,0.95,hrnn,256,0.65046285,2196.04,5000,fastest index K256 ef50 th256 m20
+sift,100,0.95,hrnn_K100,100,nan,948.03,5000,target not reached
+sift,100,0.95,hrnn_K256,256,0.65046285,2196.04,5000,K256 ef50 th256 m20
+sift,100,0.95,hrnn_K500,500,0.99179985,4148,5000,K500 ef50 th300 m30
+sift,100,0.95,sft,,151.505,148.6,1000,
+sift,100,0.95,rdt,,208.225,148.6,1000,
+sift,100,0.95,hamg,,4079.01,194.4,100,
+sift,100,0.95,bf,,20.224495,1024,200,"exact, recall 1.000000"
+sift,100,0.99,arc,,0.9734945826,450.03,5000,sl_k100_e24_l5_o64p64D:pl g64
+sift,100,0.99,hrnn,256,1.2831938,2196.04,5000,fastest index K256 ef100 th256 m50
+sift,100,0.99,hrnn_K100,100,nan,948.03,5000,target not reached
+sift,100,0.99,hrnn_K256,256,1.2831938,2196.04,5000,K256 ef100 th256 m50
+sift,100,0.99,hrnn_K500,500,nan,4148,5000,target not reached
+sift,100,0.99,sft,,151.505,148.6,1000,
+sift,100,0.99,rdt,,208.225,148.6,1000,
+sift,100,0.99,hamg,,4079.01,194.4,100,
+sift,100,0.99,bf,,20.224495,1024,200,"exact, recall 1.000000"
+gist,10,0.95,arc,,1.623922225,388.42,1000,sl_k100_e8_l5_o64p96D:pl g64
+gist,10,0.95,hrnn,256,5.8514779,2196.04,1000,fastest index K256 ef200 th200 m20
+gist,10,0.95,hrnn_K256,256,5.8514779,2196.04,1000,K256 ef200 th200 m20
+gist,10,0.95,hrnn_K500,500,8.7768336,4148,1000,K500 ef200 th256 m30
+gist,10,0.95,sft,,nan,148.6,500,target not reached
+gist,10,0.95,rdt,,nan,148.6,500,target not reached
+gist,10,0.95,hamg,,nan,188.0,100,target not reached (max recall 0.800 within the cap)
+gist,10,0.95,bf,,185.79102,1024,200,"exact, recall 0.999772"
+gist,10,0.99,arc,,3.523112201,388.42,1000,sl_k100_e12_l3_o64p256kk:pl g64
+gist,10,0.99,hrnn,256,11.105726,2196.04,1000,fastest index K256 ef400 th200 m50
+gist,10,0.99,hrnn_K256,256,11.105726,2196.04,1000,K256 ef400 th200 m50
+gist,10,0.99,hrnn_K500,500,nan,4148,1000,target not reached
+gist,10,0.99,sft,,nan,148.6,500,target not reached
+gist,10,0.99,rdt,,nan,148.6,500,target not reached
+gist,10,0.99,hamg,,nan,188.0,100,target not reached (max recall 0.800 within the cap)
+gist,10,0.99,bf,,185.79102,1024,200,"exact, recall 0.999772"
+gist,100,0.95,arc,,3.403358236,388.42,1000,sl_k100_e8_l5_o64p96kk:pl g64
+gist,100,0.95,hrnn,500,9.659178,4148,1000,fastest index K500 ef200 th300 m30
+gist,100,0.95,hrnn_K256,256,10.608335,2196.04,1000,K256 ef200 th200 m50
+gist,100,0.95,hrnn_K500,500,9.659178,4148,1000,K500 ef200 th300 m30
+gist,100,0.95,sft,,nan,148.6,500,target not reached
+gist,100,0.95,rdt,,nan,148.6,500,target not reached
+gist,100,0.95,hamg,,nan,188.0,100,target not reached (max recall 0.625 within the cap)
+gist,100,0.95,bf,,185.848084,1024,200,"exact, recall 0.999973"
+gist,100,0.99,arc,,5.590355584,388.42,1000,sl_k100_e12_l5_o64p256kk:pl g64
+gist,100,0.99,hrnn,500,18.260032,4148,1000,fastest index K500 ef200 th500 m50
+gist,100,0.99,hrnn_K256,256,19.563265,2196.04,1000,K256 ef400 th256 m100
+gist,100,0.99,hrnn_K500,500,18.260032,4148,1000,K500 ef200 th500 m50
+gist,100,0.99,sft,,nan,148.6,500,target not reached
+gist,100,0.99,rdt,,nan,148.6,500,target not reached
+gist,100,0.99,hamg,,nan,188.0,100,target not reached (max recall 0.625 within the cap)
+gist,100,0.99,bf,,185.848084,1024,200,"exact, recall 0.999973"
+t2i,10,0.95,arc,,0.121310664,467.16,1000,sl_k100_e12_l2_o64p8D:pl g64
+t2i,10,0.95,hrnn,256,0.20381588,2195.99,1000,fastest index K256 ef10 th256 m5
+t2i,10,0.95,hrnn_K50,50,0.34498063,548.05,1000,K50 ef50 th50 m50
+t2i,10,0.95,hrnn_K100,100,nan,947.99,1000,target not reached
+t2i,10,0.95,hrnn_K256,256,0.20381588,2195.99,1000,K256 ef10 th256 m5
+t2i,10,0.95,hrnn_K500,500,0.50144388,4148,1000,K500 ef10 th100 m50
+t2i,10,0.95,sft,,6.338,148.6,500,
+t2i,10,0.95,rdt,,12.186,148.6,500,
+t2i,10,0.95,hamg,,202.51,206.4,100,
+t2i,10,0.95,bf,,32.360126,1024,200,"exact, recall 1.000000"
+t2i,10,0.99,arc,,0.246423088,467.16,1000,sl_k100_e8_l5_o64p32D:pl g64
+t2i,10,0.99,hrnn,500,0.50144388,4148,1000,fastest index K500 ef10 th100 m50
+t2i,10,0.99,hrnn_K50,50,nan,548.05,1000,target not reached
+t2i,10,0.99,hrnn_K100,100,nan,947.99,1000,target not reached
+t2i,10,0.99,hrnn_K256,256,0.51349412,2195.99,1000,K256 ef20 th200 m30
+t2i,10,0.99,hrnn_K500,500,0.50144388,4148,1000,K500 ef10 th100 m50
+t2i,10,0.99,sft,,39.748,148.6,500,
+t2i,10,0.99,rdt,,36.41,148.6,500,
+t2i,10,0.99,hamg,,202.51,206.4,100,
+t2i,10,0.99,bf,,32.360126,1024,200,"exact, recall 1.000000"
+t2i,100,0.95,arc,,0.330230553,467.16,1000,sl_k100_e24_l5_o64p16D:pl g64
+t2i,100,0.95,hrnn,256,0.40909483,2195.99,1000,fastest index K256 ef10 th200 m20
+t2i,100,0.95,hrnn_K100,100,nan,947.99,1000,target not reached
+t2i,100,0.95,hrnn_K256,256,0.40909483,2195.99,1000,K256 ef10 th200 m20
+t2i,100,0.95,hrnn_K500,500,0.91537338,4148,1000,K500 ef100 th500 m20
+t2i,100,0.95,sft,,104.412,148.6,500,
+t2i,100,0.95,rdt,,135.548,148.6,500,
+t2i,100,0.95,hamg,,10360.71,206.4,100,
+t2i,100,0.95,bf,,32.402872,1024,200,"exact, recall 1.000000"
+t2i,100,0.99,arc,,0.626944676,467.16,1000,sl_k100_e16_l5_o64p64D:pl g64
+t2i,100,0.99,hrnn,500,0.91537338,4148,1000,fastest index K500 ef100 th500 m20
+t2i,100,0.99,hrnn_K100,100,nan,947.99,1000,target not reached
+t2i,100,0.99,hrnn_K256,256,0.94903856,2195.99,1000,K256 ef100 th256 m50
+t2i,100,0.99,hrnn_K500,500,0.91537338,4148,1000,K500 ef100 th500 m20
+t2i,100,0.99,sft,,355.406,148.6,500,
+t2i,100,0.99,rdt,,330.186,148.6,500,
+t2i,100,0.99,hamg,,10360.71,206.4,100,
+t2i,100,0.99,bf,,32.402872,1024,200,"exact, recall 1.000000"
+msong,10,0.95,arc,,0.215710542,435.81,1000,sl_k100_e8_l3_o64p16D:pl g64
+msong,10,0.95,hrnn,500,0.3626912,4148,1000,fastest index K500 ef20 th100 m10
+msong,10,0.95,hrnn_K256,256,0.36651926,2196.04,1000,K256 ef20 th100 m10
+msong,10,0.95,hrnn_K500,500,0.3626912,4148,1000,K500 ef20 th100 m10
+msong,10,0.95,sft,,37.304,148.6,500,
+msong,10,0.95,rdt,,nan,148.6,500,target not reached
+msong,10,0.95,hamg,,nan,153.2,100,target not reached
+msong,10,0.95,bf,,70.820551,1024,200,"exact, recall 1.000000"
+msong,10,0.99,arc,,0.342255935,435.81,1000,sl_k100_e8_l2_o64p32kk:pl g64
+msong,10,0.99,hrnn,500,0.73909317,4148,1000,fastest index K500 ef20 th500 m5
+msong,10,0.99,hrnn_K256,256,0.78010222,2196.04,1000,K256 ef50 th256 m10
+msong,10,0.99,hrnn_K500,500,0.73909317,4148,1000,K500 ef20 th500 m5
+msong,10,0.99,sft,,nan,148.6,500,target not reached
+msong,10,0.99,rdt,,nan,148.6,500,target not reached
+msong,10,0.99,hamg,,nan,153.2,100,target not reached
+msong,10,0.99,bf,,70.820551,1024,200,"exact, recall 1.000000"
+msong,100,0.95,arc,,0.432280535,435.81,1000,sl_k100_e8_l5_o64p16D:pl g64
+msong,100,0.95,hrnn,500,0.70346223,4148,1000,fastest index K500 ef20 th256 m10
+msong,100,0.95,hrnn_K256,256,0.72992562,2196.04,1000,K256 ef20 th256 m10
+msong,100,0.95,hrnn_K500,500,0.70346223,4148,1000,K500 ef20 th256 m10
+msong,100,0.95,sft,,2598.654,148.6,500,
+msong,100,0.95,rdt,,1992.286,148.6,500,
+msong,100,0.95,hamg,,nan,153.2,100,target not reached
+msong,100,0.95,bf,,70.858396,1024,200,"exact, recall 1.000000"
+msong,100,0.99,arc,,0.78333377,435.81,1000,sl_k100_e16_l5_o64p64D:pl g64
+msong,100,0.99,hrnn,500,1.419173,4148,1000,fastest index K500 ef100 th300 m20
+msong,100,0.99,hrnn_K256,256,1.5543454,2196.04,1000,K256 ef50 th256 m30
+msong,100,0.99,hrnn_K500,500,1.419173,4148,1000,K500 ef100 th300 m20
+msong,100,0.99,sft,,nan,148.6,500,target not reached
+msong,100,0.99,rdt,,nan,148.6,500,target not reached
+msong,100,0.99,hamg,,nan,153.2,100,target not reached
+msong,100,0.99,bf,,70.858396,1024,200,"exact, recall 1.000000"
+dbpedia,10,0.95,arc,,0.62429096,466.8,1000,sl_k100_e16_l5_o64p32D:pl g64
+dbpedia,10,0.95,hrnn,500,1.0188852,4148,1000,fastest index K500 ef50 th256 m10
+dbpedia,10,0.95,hrnn_K100,100,nan,948.03,1000,target not reached
+dbpedia,10,0.95,hrnn_K256,256,1.1157982,2196.01,1000,K256 ef100 th100 m20
+dbpedia,10,0.95,hrnn_K500,500,1.0188852,4148,1000,K500 ef50 th256 m10
+dbpedia,10,0.95,sft,,26.032,148.6,500,
+dbpedia,10,0.95,rdt,,44.96,148.6,500,
+dbpedia,10,0.95,hamg,,373.54,250.8,100,
+dbpedia,10,0.95,bf,,296.14873,1024,200,"exact, recall 1.000000"
+dbpedia,10,0.99,arc,,2.310488833,466.8,1000,sl_k100_e24_l5_o64p192D:pl g64
+dbpedia,10,0.99,hrnn,256,2.9406582,2196.01,1000,fastest index K256 ef200 th200 m50
+dbpedia,10,0.99,hrnn_K100,100,nan,948.03,1000,target not reached
+dbpedia,10,0.99,hrnn_K256,256,2.9406582,2196.01,1000,K256 ef200 th200 m50
+dbpedia,10,0.99,hrnn_K500,500,nan,4148,1000,target not reached
+dbpedia,10,0.99,sft,,40.628,148.6,500,
+dbpedia,10,0.99,rdt,,69.848,148.6,500,
+dbpedia,10,0.99,hamg,,373.54,250.8,100,
+dbpedia,10,0.99,bf,,296.14873,1024,200,"exact, recall 1.000000"
+dbpedia,100,0.95,arc,,1.317749017,466.8,1000,sl_k100_e24_l5_o64p32D:pl g64
+dbpedia,100,0.95,hrnn,500,1.5970806,4148,1000,fastest index K500 ef50 th200 m30
+dbpedia,100,0.95,hrnn_K100,100,nan,948.03,1000,target not reached
+dbpedia,100,0.95,hrnn_K256,256,1.6843572,2196.01,1000,K256 ef100 th100 m50
+dbpedia,100,0.95,hrnn_K500,500,1.5970806,4148,1000,K500 ef50 th200 m30
+dbpedia,100,0.95,sft,,302.888,148.6,500,
+dbpedia,100,0.95,rdt,,319.256,148.6,500,
+dbpedia,100,0.95,hamg,,nan,250.8,100,"cap hit before a timed pass (warm-up 22359 ms per query, recall 1.000)"
+dbpedia,100,0.95,bf,,296.327727,1024,200,"exact, recall 1.000000"
+dbpedia,100,0.99,arc,,2.796846384,466.8,1000,sl_k100_e24_l3_o64p128D:pl g64
+dbpedia,100,0.99,hrnn,500,4.9289876,4148,1000,fastest index K500 ef200 th500 m50
+dbpedia,100,0.99,hrnn_K100,100,nan,948.03,1000,target not reached
+dbpedia,100,0.99,hrnn_K256,256,6.1762625,2196.01,1000,K256 ef200 th256 m150
+dbpedia,100,0.99,hrnn_K500,500,4.9289876,4148,1000,K500 ef200 th500 m50
+dbpedia,100,0.99,sft,,764.298,148.6,500,
+dbpedia,100,0.99,rdt,,722.682,148.6,500,
+dbpedia,100,0.99,hamg,,nan,250.8,100,"cap hit before a timed pass (warm-up 22359 ms per query, recall 1.000)"
+dbpedia,100,0.99,bf,,296.327727,1024,200,"exact, recall 1.000000"
+msmarco,10,0.95,arc,,0.098682842,465.87,500,sl_k100_e8_l2:pl g64
+msmarco,10,0.95,hrnn,500,0.096756036,4148,500,fastest index K500 ef10 th20 m3
+msmarco,10,0.95,hrnn_K256,256,0.099780842,2196.01,500,K256 ef10 th20 m5
+msmarco,10,0.95,hrnn_K500,500,0.096756036,4148,500,K500 ef10 th20 m3
+msmarco,10,0.95,sft,,7.302,148.6,500,
+msmarco,10,0.95,rdt,,10.13,148.6,500,
+msmarco,10,0.95,hamg,,406.45,239.2,100,
+msmarco,10,0.95,bf,,199.076372,1024,200,"exact, recall 1.000000"
+msmarco,10,0.99,arc,,0.34058157,465.87,500,sl_k100_e12_l5_o64p32kk:pl g64
+msmarco,10,0.99,hrnn,500,0.16388456,4148,500,fastest index K500 ef20 th50 m5
+msmarco,10,0.99,hrnn_K256,256,0.18802831,2196.01,500,K256 ef20 th50 m10
+msmarco,10,0.99,hrnn_K500,500,0.16388456,4148,500,K500 ef20 th50 m5
+msmarco,10,0.99,sft,,10.13,148.6,500,
+msmarco,10,0.99,rdt,,22.022,148.6,500,
+msmarco,10,0.99,hamg,,406.45,239.2,100,
+msmarco,10,0.99,bf,,199.076372,1024,200,"exact, recall 1.000000"
+msmarco,100,0.95,arc,,0.432120234,465.87,500,sl_k100_e24_l3_o64p16D:pl g64
+msmarco,100,0.95,hrnn,500,0.23652741,4148,500,fastest index K500 ef10 th256 m3
+msmarco,100,0.95,hrnn_K256,256,0.27493226,2196.01,500,K256 ef20 th256 m3
+msmarco,100,0.95,hrnn_K500,500,0.23652741,4148,500,K500 ef10 th256 m3
+msmarco,100,0.95,sft,,404.384,148.6,500,
+msmarco,100,0.95,rdt,,445.472,148.6,500,
+msmarco,100,0.95,hamg,,nan,239.2,100,"cap hit before a timed pass (warm-up 19716 ms per query, recall 0.999)"
+msmarco,100,0.95,bf,,198.949858,1024,200,"exact, recall 1.000000"
+msmarco,100,0.99,arc,,0.999800342,465.87,500,sl_k100_e16_l3_o64p64D:pl g64
+msmarco,100,0.99,hrnn,500,0.72530579,4148,500,fastest index K500 ef20 th500 m10
+msmarco,100,0.99,hrnn_K256,256,0.96154953,2196.01,500,K256 ef20 th256 m30
+msmarco,100,0.99,hrnn_K500,500,0.72530579,4148,500,K500 ef20 th500 m10
+msmarco,100,0.99,sft,,1819.14,148.6,500,
+msmarco,100,0.99,rdt,,1180.67,148.6,500,
+msmarco,100,0.99,hamg,,nan,239.2,100,"cap hit before a timed pass (warm-up 19716 ms per query, recall 0.999)"
+msmarco,100,0.99,bf,,198.949858,1024,200,"exact, recall 1.000000"

@@ -1,0 +1,21 @@
+set,k,target,kref,hrnn_K,hrnn_cfg,hrnn_ms,hrnn_ndc,hrnn_recall,arc_cfg,arc_ms,arc_ndc,arc_recall,ratio,ratio_interp,hrnn_bestK,hrnn_bestK_ms,ratio_bestK,arc_reaches,hrnn_reaches
+dbpedia_holdout,10,0.9,100,,,nan,nan,nan,sl_k100_e24_l3_o64p8D:pl g64,0.325742038,905.21,0.9016297279,nan,nan,50,0.60550042,1.8588341367226295,True,False
+dbpedia_holdout,10,0.95,100,,,nan,nan,nan,sl_k100_e12_l5_o64p32D:pl g64,0.608946965,1658.376,0.9633230938,nan,nan,50,1.1078159,1.8192321559563074,True,False
+dbpedia_holdout,10,0.98,100,,,nan,nan,nan,sl_k100_e24_l5_o64p64D:pl g64,0.983860879,2642.774,0.9822035129,nan,nan,50,2.9848828,3.0338464143770474,True,False
+dbpedia_holdout,10,0.99,100,,,nan,nan,nan,sl_k100_e24_l5_o64p192D:pl g64,2.244186387,5951.348,0.9936527547,nan,nan,,nan,nan,True,False
+dbpedia_holdout,10,0.995,100,,,nan,nan,nan,sl_k100_e24_l3_o64p384D:pl g64,3.888287735,10249.399,0.9970811279,nan,nan,,nan,nan,True,False
+dbpedia_holdout,50,0.9,100,,,nan,nan,nan,sl_k100_e16_l5_o64p16D:pl g64,0.629906832,1708.489,0.93759225,nan,nan,50,0.94688089,1.5032078426480695,True,False
+dbpedia_holdout,50,0.95,100,,,nan,nan,nan,sl_k100_e24_l5_o64p32D:pl g64,0.931287602,2499.063,0.9664026272,nan,nan,50,1.64854,1.7701728192876767,True,False
+dbpedia_holdout,50,0.98,100,,,nan,nan,nan,sl_k100_e24_l5_o64p64D:pl g64,1.417489096,3782.047,0.9847833567,nan,nan,50,3.7992233,2.680248695189963,True,False
+dbpedia_holdout,50,0.99,100,,,nan,nan,nan,sl_k100_e24_l5_o64p128D:pl g64,2.172906912,5764.458,0.9927356396,nan,nan,,nan,nan,True,False
+dbpedia_holdout,50,0.995,100,,,nan,nan,nan,sl_k100_e16_l5_o64p192D:pl g64,2.827582567,7488.971,0.9958155847,nan,nan,,nan,nan,True,False
+dbpedia_holdout,100,0.9,100,,,nan,nan,nan,sl_k100_e24_l5_o64p16D:pl g64,0.890344788,2359.079,0.9405983951,nan,nan,,nan,nan,True,False
+dbpedia_holdout,100,0.95,100,,,nan,nan,nan,sl_k100_e24_l5_o64p32D:pl g64,1.282792831,3390.258,0.9676378377,nan,nan,,nan,nan,True,False
+dbpedia_holdout,100,0.98,100,,,nan,nan,nan,sl_k100_e24_l3_o64p64D:pl g64,1.850653043,4890.438,0.9833563912,nan,nan,,nan,nan,True,False
+dbpedia_holdout,100,0.99,100,,,nan,nan,nan,sl_k100_e24_l5_o64p128D:pl g64,2.712002364,7145.955,0.9903910133,nan,nan,,nan,nan,True,False
+dbpedia_holdout,100,0.995,100,,,nan,nan,nan,sl_k100_e24_l5_o64p384D:pl g64,5.274816751,13783.695,0.9958993769,nan,nan,,nan,nan,True,False
+dbpedia_holdout,256,0.9,100,,,nan,nan,nan,sl_k100_e24_l5_o64p16kk:pl g64,1.607492138,3904.049,0.9388281441,nan,nan,,nan,nan,True,False
+dbpedia_holdout,256,0.95,100,,,nan,nan,nan,sl_k100_e24_l3_o64p32kk:pl g64,2.276985712,5510.918,0.965748628,nan,nan,,nan,nan,True,False
+dbpedia_holdout,256,0.98,100,,,nan,nan,nan,sl_k100_e8_l3_o64p64kk:pl g64,3.170643913,7659.379,0.9805433175,nan,nan,,nan,nan,True,False
+dbpedia_holdout,256,0.99,100,,,nan,nan,nan,sl_k100_e8_l3_o64p192kk:pl g64,5.427233369,13011.935,0.9916910702,nan,nan,,nan,nan,True,False
+dbpedia_holdout,256,0.995,100,,,nan,nan,nan,,nan,nan,nan,nan,nan,,nan,nan,False,False

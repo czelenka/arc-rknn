@@ -1,0 +1,14 @@
+500 arc_kref100_dec:c2m48k500:sl_k100_e8_l2_o64p384kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e12_l5_o64p16kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e16_l2_o64p32kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e16_l3_o64p32kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e16_l5_o64p16kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e16_l5_o64p32kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l2_o64p96kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l2_o64p256kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l3_o64p96kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l3_o64p256kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l5:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l5_o64p16kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l5_o64p96kk:pl 64
+500 arc_kref100_dec:c2m48k500:sl_k100_e24_l5_o64p256kk:pl 64

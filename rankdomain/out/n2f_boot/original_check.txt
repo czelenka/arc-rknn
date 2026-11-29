@@ -1,0 +1,2 @@
+p4_bootstrap: 166 rows rewritten to rankdomain\out\n2f_boot\original_p4_bootstrap.csv; S columns (lo, hi, P>=1, arc miss, HRNN miss, ref K shares) of 166 rows recomputed with n2f_bootstrap.sel: identical
+n2_kprofile: dp6_lo / dp6_hi / fast_lo / fast_hi of 216 (job, k, target, rule) intervals recomputed: 0 differences

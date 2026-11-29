@@ -1,0 +1,1 @@
+3744565339 data/hrnn/sift-128-euclidean/hrnn_K256.idx

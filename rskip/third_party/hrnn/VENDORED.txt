@@ -1,0 +1,47 @@
+Source: https://github.com/gegeji/hrnn
+Commit: 464f2d34ecc6614b1fc11fef1a312d03754594e5, 2026-06-12, "Add citation for HRNN hybrid graph index paper"
+Licence: the HRNN repository ships no licence file; its include/hnswlib/ derives from nmslib/hnswlib
+  (Apache-2.0). This repository therefore ships a patch and fetch_hrnn.sh instead of the sources.
+
+Changes of the patch:
+
+1. src/hrnn_search.cpp gains --dump_candidates DIR and --K_prime_grid. In dump mode it calls the otherwise
+   unused searchRknn_candidates (phases A+B, before verification) per (m, K') and writes cands_m{m}_t{K'}.bin
+   (rknn_gt layout without distances) plus timing_m{m}_t{K'}.txt. Default path unchanged.
+
+2. src/hrnn_search.cpp gains --dump_kdist FILE: writes the stored kdist_sq (entry k-1 of the approximate kNN
+   graph, as HRNN's verification reads it) and entry 0 per external label, then exits. Default path unchanged.
+
+3. src/arc_search.cpp (the arc-lift RkNN driver on this tree's hnswlib, same compiler flags) and include/ndc.h
+   (distance counter) added, with the CMake target arc_search. src/hrnn_search.cpp gains --count: it swaps the
+   index's distance function for ndc::dist and prints the distance computations per query for every sweep
+   point. Default path unchanged.
+
+4. Huge pages. include/hnswlib/hnswlib.h gains advise_huge / malloc_huge (madvise MADV_HUGEPAGE before first
+   touch); hnswalg.h and hrnn.h allocate data_level0_memory_ (constructor and loadIndex), HRNN's kdist_matrix_,
+   its serve-mode compact buffer and the rknng vectors through it. Reason: with transparent huge pages set to
+   enabled=always, defrag=madvise, a fresh index on a machine with fragmented memory sat on 4 KB pages and ran
+   up to 3.7x slower until khugepaged collapsed it (16 MB per 10 s). Applied to the arc and HRNN alike; no
+   algorithmic change. include/utils.h gains print_thp (Rss / AnonHugePages of the process), called by
+   hrnn_search after loading and by arc_search after building.
+
+5. SIMD kernel choice. include/hnswlib/space_l2.h, L2Space dispatch: for dim > 16 not divisible by 16, the
+   16-wide kernel with scalar tail (L2SqrSIMD16ExtResiduals) is used also when dim % 4 == 0; upstream used the
+   4-wide SSE kernel there. Measured on T2I: 38.6 ns (d = 200, SSE) vs 25.8 ns (d = 202, 16-wide + tail) per
+   cache-resident distance, so without the change HRNN would compute its T2I and Msong distances with a slower
+   kernel than the arc. Affects HRNN on d = 200 and d = 420 only (SIFT, GIST, MSMARCO are multiples of 16; the
+   arc's d + 2 already took this kernel). Results change by float rounding only.
+
+6. Multi-threaded counting and the packed code in the index.
+   include/ndc.h: `count` is thread_local (the counting passes run OpenMP over queries).
+   src/arc_search.cpp: the block row holds a format byte, the class, the packed tail of the code (U unpacked,
+   P1 byte-aligned or P2 bit-packed, from the export's _fmt.txt or --code_fmt) and the exact head (k <= KH,
+   one exp); block layout: see arc_export.py / arc_search.cpp. Added --selfcheck (block decode vs array
+   decode, all formats, k = 8..256), --decode_bench, --build_extra, --build_only / --count_only /
+   --count_threads / --cells_from (counting and timing in two processes), and per-query records _pqc.bin +
+   _cells.csv. The timed per-query loop is unchanged except the decode (head path, tail2 by format) and the
+   thread_local declarations of its buffers.
+   src/hrnn_search.cpp: --threads (OpenMP in --count mode via searchRknn_profiled, same phases and results as
+   searchRknn), --ef_grid / --k_grid ({k} in --gt) / --cells / --passes around the unchanged timed loop,
+   --dump_results, --pq records, --out_csv with per-phase counts (navigation, verification; the list scan
+   computes no distances). Default path unchanged.

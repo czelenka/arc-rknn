@@ -1,0 +1,11 @@
+% A5 k = 500 (rankdomain/n2f_summary.py): compact tier with the k_max 500 code row (82 B), table decode, against HRNN's fastest timed index;
+% point ratio HRNN ms / arc ms [95 % bootstrap interval]. SIFT from n2c2_sift500, MSMARCO and GIST from their n2f jobs.
+\begin{tabular}{lcccc}
+\toprule
+set & 0.9 & 0.95 & 0.98 & 0.99 \\
+\midrule
+SIFT & 1.35 [1.33--1.37] & 1.14 [1.13--1.15] & 1.44 [1.42--1.45] & 1.44 [1.43--$\infty$] \\
+MSMARCO & 0.51 [0.49--0.53] & 0.64 [0.62--0.82] & 1.23 [1.19--1.27] & 1.06 [1.02--1.09] \\
+GIST & 2.58 [2.43--2.74] & 2.60 [2.48--3.40] & 3.11 [2.98--3.96] & 3.00 [2.91--$\infty$] \\
+\bottomrule
+\end{tabular}

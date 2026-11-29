@@ -1,0 +1,4 @@
+DESKTOP-03I186O
+Sun Oct 11 19:56:31     2026
+8
+DS=gist arms=arc THREADS=8 STAGE=all SIM_CODE=c2m48:64:drop --query data/hrnn/gist-960-euclidean/query_tune.fbin --gt data/hrnn/gist-960-euclidean/rknn_gt_tune_k{k}.bin --ks 10,100,256 --kpds 100 --ws 64

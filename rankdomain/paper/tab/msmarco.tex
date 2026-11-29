@@ -1,0 +1,21 @@
+\begin{tabular}{rrrrccc}
+\toprule
+ & & & & \multicolumn{2}{c}{\sysC} & \sysL \\
+\cmidrule(lr){5-6}
+$k$ & $d_1/r_k$ & $p_1$ held & yield & ref & fast & ref \\
+\midrule
+\multicolumn{7}{l}{\emph{queries: segments of base documents, target 0.95}} \\
+10 & 0.61 & 0.74 & 0.29 & 1.01 & 0.98 & 0.84 \\
+50 & 0.48 & 0.71 & 0.21 & 1.10 & 0.91 & 1.47 \\
+100 & 0.46 & 0.69 & 0.21 & 0.64 & 0.55 & 1.48 \\
+256 & 0.44 & 0.69 & 0.14 & 0.77 & 0.41 & 1.61 \\
+\multicolumn{4}{r}{faster in (median)} & 8 (0.99) & 2 (0.75) & 13 (1.43) \\
+\midrule
+\multicolumn{7}{l}{\emph{queries: documents not in the base, target 0.95}} \\
+10 & 0.92 & 0.47 & 0.010 & -- & -- & -- \\
+50 & 0.88 & 0.47 & 0.015 & 2.86 & 2.86 & -- \\
+100 & 0.86 & 0.47 & 0.020 & 2.87 & 2.85 & -- \\
+256 & 0.84 & 0.47 & -- & 1.42 & 1.37 & -- \\
+\multicolumn{4}{r}{faster in (median)} & 12 (2.16) & 12 (2.15) & -- \\
+\bottomrule
+\end{tabular}

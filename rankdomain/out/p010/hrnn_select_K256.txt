@@ -1,0 +1,7 @@
+k=256 target 0.9: 3 cells, lowest ndc 4730.8562 (recall 0.90405175)
+k=256 target 0.95: 3 cells, lowest ndc 6711.853 (recall 0.95205594)
+k=256 target 0.98: 3 cells, lowest ndc 11344.986 (recall 0.98093575)
+k=256 target 0.99: 3 cells, lowest ndc 14681.284 (recall 0.99221612)
+k=256 target 0.995: 3 cells, lowest ndc 19271.016 (recall 0.99632105)
+k=256: 15 cells to time
+/cluster/arc-rknn/runs/p010_hrnn_k256/out/hrnn_cells_K256.txt: 15 cells (+1 warm-up)

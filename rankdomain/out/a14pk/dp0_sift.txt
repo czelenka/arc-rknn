@@ -1,0 +1,26 @@
+DP-0 (k=256, arc, kref=256): best compact ndc (W<=64 | W=128) vs list tier; ratio; patience of the cell
+  sift M=16 t=0.95: W<=64 - [- pat -]  W=128 - [pat -]  list -  ratio - / -  (code , recall ceiling 0.9968)
+  sift M=16 t=0.99: W<=64 - [- pat -]  W=128 - [pat -]  list -  ratio - / -  (code , recall ceiling 0.9968)
+  gist M=16: missing
+  gist M=32: missing
+  verdict (M=16 cells, ratio <= 1.5 at both targets on both sets, 0.99 reached with patience <= 384): incomplete (GIST at M=32: None)
+DP-2 raw/arc ndc ratio, median over k in {10,100,256} x {0.95,0.99} (compact: best over W<=64 and kpd)
+  sift: missing
+  gist: missing
+  msmarco_holdout: missing
+A14 (arc kref 256 M=16): best ndc at 0.95 / 0.99 per W (kpd best of 100/256): rank no-cont | rank+cont | pd no-cont | pd+cont
+  sift k=10 W=16: - / - / - / -  - / - / - / -
+  sift k=10 W=32: - / - / - / -  - / - / - / -
+  sift k=10 W=64: - / - / - / -  - / - / - / -
+  sift k=10 W=128: - / - / - / -  - / - / - / -
+  sift k=100 W=16: - / - / - / -  - / - / - / -
+  sift k=100 W=32: - / - / - / -  - / - / - / -
+  sift k=100 W=64: - / - / - / -  - / - / - / -
+  sift k=100 W=128: - / - / - / -  - / - / - / -
+  sift k=256 W=16: - / - / - / -  - / - / - / -
+  sift k=256 W=32: - / - / - / -  - / - / - / -
+  sift k=256 W=64: - / - / - / -  - / - / - / -
+  sift k=256 W=128: - / - / - / -  - / - / - / -
+codes: ['c2m48:64:drop'] in 1 files
+[     0s] -> rankdomain/out/a14pk/dp0.json
+[     0s] done

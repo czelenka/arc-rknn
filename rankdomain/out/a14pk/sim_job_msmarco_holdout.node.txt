@@ -1,0 +1,4 @@
+DESKTOP-03I186O
+Sun Oct 11 20:22:51     2026
+8
+DS=msmarco_holdout arms=arc THREADS=8 STAGE=all SIM_CODE=c2m48:64:drop --query data/hrnn/msmarco_holdout/query_tune.fbin --gt data/hrnn/msmarco_holdout/rknn_gt_tune_k{k}.bin --ks 10,100,256 --kpds 100 --ws 64

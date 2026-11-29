@@ -1,0 +1,5 @@
+set,gap_le_1,gap_le_5,gap_le_20,gap_le_100,gap_le_1000
+msmarco_holdout,0.1734,0.502,0.7168,0.7544,0.799
+t2i_holdout2,0.0,0.0,0.0,0.0,0.0023
+msong_holdout2,0.0,0.0,0.0,0.0,0.0013
+dbpedia_holdout,0.0025,0.0103,0.0297,0.0641,0.0993
