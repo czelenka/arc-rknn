@@ -54,7 +54,7 @@
  "n": 1000000,
  "d": 128,
  "nq": 5000,
- "queries": "data/hrnn/sift-128-euclidean/query_test.fbin (AG-3 test half)",
+ "queries": "data/hrnn/sift-128-euclidean/query_test.fbin (test half)",
  "eta": 0.005,
  "ks": [
   8,

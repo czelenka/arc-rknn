@@ -1,4 +1,4 @@
-# Insertion prototype, phase 2 (side experiment, not in the paper): the whole index under inserts in
+# Insertion prototype, phase 2: the whole index under inserts in
 # the simulator. Start: the 90 % set of ins_proto.py (code from its build, power-distance lists pdc100_W64 from the exact table,
 # hnswlib arc graph, M = 16, efC = 200). Per batch, for every new point p, with no exact computation:
 #   1. self-query: the RkNN search with p as query at k = 256 on the index before the batch (compact tier, sim_search kernel,

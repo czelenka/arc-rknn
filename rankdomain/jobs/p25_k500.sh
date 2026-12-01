@@ -37,8 +37,8 @@ case $what in
     for s in tune test; do put data/hrnn/$ds/rknn_gt_${s}_k500.bin; done   # truth at k = 500 (p25_prep.py)
     put data/cache/code_$key.npz   # changed: the c2m48k500 keys were added (rc put overwrites when the size differs)
     put data/cache/rd_${key}_knn512.npy   # 4.1 GB: arc_export.py on the node reads r_500 (col_k500.bin) and r_100 (k_ref) from it (KTAB=512)
-    echo "# on the cluster already (Stage 1): base.fbin, query_{tune,test}.fbin, rknn_gt_{tune,test}_k{10,100,256}.bin, rd_${key}_pdc100_W64.*, hrnn.idx (K = 500)"
-    [ $set = gist ] && echo "# gist also needs data/cache/gist_knn256_f64.npy on the node (arcdata.load opens it; Stage 1 used it, so it is there)"; true;;
+    echo "# on the cluster already: base.fbin, query_{tune,test}.fbin, rknn_gt_{tune,test}_k{10,100,256}.bin, rd_${key}_pdc100_W64.*, hrnn.idx (K = 500)"
+    [ $set = gist ] && echo "# gist also needs data/cache/gist_knn256_f64.npy on the node (arcdata.load opens it; earlier jobs used it, so it is there)"; true;;
   launch)
     echo "$RC run $HOST --name $JOBNAME --time ${TIME[$set]} --cpus 32 --mem ${MEM[$set]} --env OMP_NUM_THREADS=32 \\"
     echo "  --env QSPLIT=both --env HRNN_K=500 --env HRNN_SERVE=$HS --env HRNN_SELECT=10 --env SELECT=3 --env KREF=100 \\"

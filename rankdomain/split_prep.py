@@ -241,7 +241,7 @@ def cmd_manifest(sets):
         if s in ("sift", "gist"): own += [f"data/cache/rd_{s}_knnI256.i32", f"data/cache/rd_{s}_knnD2_256.f32"]
     own = list(dict.fromkeys(own))
     with open("data/hrnn/manifest_stage0.md5", "w") as f:
-        f.write("# md5  bytes  path  (AG-3, P0.1; files produced by split_prep.py, pd_lists.py c128, edges_cap.py)\n")
+        f.write("# md5  bytes  path  (files produced by split_prep.py, pd_lists.py c128, edges_cap.py)\n")
         for p in own:
             h = hashlib.md5()
             with open(p, "rb") as g:

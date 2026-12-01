@@ -51,8 +51,8 @@ def load(s):
 
 def table(sets):
     OUT.mkdir(parents=True, exist_ok=True); rows = []; L = []; summ = []
-    H = ["# Untuned k: the configuration of a neighbouring tuned k, run at k' (AG-W16b, 2026-11-12)", "",
-         "Source: `rankdomain/w16_untuned.py table`; raw `results/w16b_<set>/out/`; log `review/agents/AG-W16b.md`. Test queries, compact tier (W 64, k_pd 100, "
+    H = ["# Untuned k: the configuration of a neighbouring tuned k, run at k'", "",
+         "Source: `rankdomain/w16_untuned.py table`; raw `results/w16b_<set>/out/`; Test queries, compact tier (W 64, k_pd 100, "
          "k_ref 100), code c2m48 P1 K_H 64 drop (78 B), `--fast_tail 1`. Graph: local rebuild (WSL, 6 threads, M 16, efC 200, seed 1), not the cluster's graph; "
          "the tuned-k cells are recomputed on it (`recall here` next to the csv's `arc_recall` from the cluster graph). "
          "Recall macro over queries with a non-empty exact answer, precision macro over queries that returned something, ndc = mean distance computations per query. "

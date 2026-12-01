@@ -100,7 +100,7 @@ if man:
         f"host {hosts}; " + "; ".join(f"{kk.split('/')[-1]} {sorted(v)}" for kk, v in vals.items()) + f"; load at start {load}")
     if load > 2: say(None, "T2 load", f"1-min load {load} at start: other processes on the node")
 else:
-    say(None, "T2 node", "no manifests (job before 2026-10-07)")
+    say(None, "T2 node", "no manifests (older job)")
 
 # T3 placement
 def numa_share(txt):
@@ -207,7 +207,7 @@ if qs or hl or af:
         f"{st.median(hl) if hl else float('nan'):.2f} max {max(hl, default=float('nan')):.2f}; arc passes: median {st.median(af) if af else float('nan'):.2f} "
         f"p95 {q(af, 0.95):.2f} max {max(af, default=float('nan')):.2f}")
 else:
-    say(None, "T11 node load", "no load records (job before 2026-10-08)")
+    say(None, "T11 node load", "no load records (older job)")
 
 # T10 cross-node
 if REF:

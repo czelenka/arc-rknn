@@ -1,17 +1,17 @@
-# N2 fast-tail re-time: bootstrap intervals (W-8)
+# Fast-tail re-time: bootstrap intervals
 
-Source `rankdomain/n2f_bootstrap.py` (ft mode), per-job partials in `rankdomain/out/n2f_boot/<job>.csv`, merged `rankdomain/out/n2f_bootstrap.csv`. Statistic = variant S of `p4_bootstrap.py`: 2,000 paired multinomial resamples of the test queries (seed 20261013 + offset of the Stage-1 job of the set, so the resampled query multiset equals the one of `p4_bootstrap.csv` / `n2_kprofile.csv`), both cells re-selected in every resample (each side's fastest timed cell whose resampled macro recall reaches the target), ratio = HRNN ms / arc ms, 95 % percentile interval; side = above / below / straddles 1. Variant `ft` = arc timed with `--fast_tail 1`, variant `code` = original decode, same job and node (anchor). References: `fast` = HRNN's fastest timed cell at k over every K of the job; `dp6` = DP-6 reference (served K = 256, else plain K = 500; at k = 500 the plain file, so fast = dp6). HRNN times are the job's own (3 passes, warm-up dropped, median of the resampled pass means).
+Source `rankdomain/n2f_bootstrap.py` (ft mode), per-job partials in `rankdomain/out/n2f_boot/<job>.csv`, merged `rankdomain/out/n2f_bootstrap.csv`. Statistic = variant S of `p4_bootstrap.py`: 2,000 paired multinomial resamples of the test queries (seed 20261013 + offset of the s1 job of the set, so the resampled query multiset equals the one of `p4_bootstrap.csv` / `n2_kprofile.csv`), both cells re-selected in every resample (each side's fastest timed cell whose resampled macro recall reaches the target), ratio = HRNN ms / arc ms, 95 % percentile interval; side = above / below / straddles 1. Variant `ft` = arc timed with `--fast_tail 1`, variant `code` = original decode, same job and node (anchor). References: `fast` = HRNN's fastest timed cell at k over every K of the job; `dp6` = matched HRNN index (served K = 256, else plain K = 500; at k = 500 the plain file, so fast = dp6). HRNN times are the job's own (3 passes, warm-up dropped, median of the resampled pass means).
 
-Restriction. The n2c2 jobs time the Stage-1 arc cells and the Stage-1 reference cells of HRNN, not the whole Stage-1 grid, so the re-selection in a resample runs over the cells timed in the job. Where a resample would pick a cell that was not timed, a slower timed cell (or none: ratio inf) takes its place; the interval can differ from one over the full grid (larger HRNN ms in those resamples, so ratios shifted up; or a wider spread). Column `s1_*` in the csv holds the point ratio and interval of the same reference from the Stage-1 timing (`n2_kprofile.csv`) for comparison; the `code` rows of this file are the like-for-like control.
+Restriction. The n2c2 jobs time the s1 arc cells and the s1 reference cells of HRNN, not the whole s1 grid, so the re-selection in a resample runs over the cells timed in the job. Where a resample would pick a cell that was not timed, a slower timed cell (or none: ratio inf) takes its place; the interval can differ from one over the full grid (larger HRNN ms in those resamples, so ratios shifted up; or a wider spread). Column `s1_*` in the csv holds the point ratio and interval of the same reference from the s1 timing (`n2_kprofile.csv`) for comparison; the `code` rows of this file are the like-for-like control.
 
 ## Acceptance checks
 
 - acceptance 2: 104 (job, k, target, variant) fast-reference point ratios compared with n2c_table.csv (variants code and ft): largest relative deviation 0.00e+00; 0 mismatches; 0 n2f rows without an n2c_table row
 - acceptance 3: 312 (job@group, k, target, variant, reference) point ratios compared with n2f_table.csv: largest relative deviation 0.00e+00; 0 bootstrap rows without an n2f_table row
 
-## Control: code variant of the job against the Stage-1 interval of the same reference
+## Control: code variant of the job against the s1 interval of the same reference
 
-Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side against Stage-1 side): msmarco k 100 / 0.98 fast below -> straddles; msmarco k 100 / 0.99 fast below -> straddles; msmarco k 256 / 0.98 fast below -> straddles; msmarco k 256 / 0.99 fast below -> straddles; sift k 256 / 0.98 fast straddles -> above; t2i k 256 / 0.9 fast below -> straddles; dbpedia k 256 / 0.95 fast above -> straddles; msmarco k 500 / 0.98 fast straddles -> above; msmarco k 500 / 0.98 dp6 straddles -> above. Differences come from the other node's timings, the HRNN and arc cells timed once more, and the restriction above.
+Of 157 cells with a s1 interval, 9 change side (job code-variant side against s1 side): msmarco k 100 / 0.98 fast below -> straddles; msmarco k 100 / 0.99 fast below -> straddles; msmarco k 256 / 0.98 fast below -> straddles; msmarco k 256 / 0.99 fast below -> straddles; sift k 256 / 0.98 fast straddles -> above; t2i k 256 / 0.9 fast below -> straddles; dbpedia k 256 / 0.95 fast above -> straddles; msmarco k 500 / 0.98 fast straddles -> above; msmarco k 500 / 0.98 dp6 straddles -> above. Differences come from the other node's timings, the HRNN and arc cells timed once more, and the restriction above.
 
 ## Variant ft: cells above / below / straddling 1
 
@@ -51,7 +51,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 | t2i | fast | 16 | 13 | 0 | 3 | 0 | 2 | 2 |
 | t2i | dp6 | 16 | 8 | 0 | 1 | 7 | 0 | 0 |
 
-## Cells without a DP-6 HRNN cell in the job (reference `dp6`, side `no_cell`; to come from the n2f jobs)
+## Cells without a dp6 HRNN cell in the job (reference `dp6`, side `no_cell`; to come from the n2f jobs)
 
 - gist: 0 cells
 - msmarco: 14 cells: k 10 / 0.95, k 10 / 0.98, k 10 / 0.99, k 50 / 0.95, k 50 / 0.98, k 50 / 0.99, k 100 / 0.9, k 100 / 0.95, k 100 / 0.98, k 100 / 0.99, k 256 / 0.9, k 256 / 0.95, k 256 / 0.98, k 256 / 0.99
@@ -65,7 +65,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### gist
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 3.15 (2.98-3.47) above P 1.00 | - | 3.17 (3.01-3.50) | K500 ef50 th500 m5 | 1.2000 | 3.7830 |
 | 10 | 0.9 | dp6 | 3.27 (3.09-4.82) above P 1.00 | - | 3.31 (3.13-3.80) | K256 ef50 th256 m10 | 1.2000 | 3.9251 |
@@ -110,7 +110,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### msmarco
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 0.92 (0.90-0.95) below P 0.00 | 0.94 (0.91-0.96) below P 0.00 | 0.94 (0.92-0.96) | K256 ef10 th10 m5 | 0.1016 | 0.0939 |
 | 10 | 0.9 | fast | 0.95 (0.93-0.97) below P 0.00 | 0.94 (0.91-0.96) below P 0.00 | 0.94 (0.92-0.96) | K256 ef10 th10 m5 | 0.0987 | 0.0935 |
@@ -187,7 +187,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### sift
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 1.67 (1.57-1.68) above P 1.00 | 1.59 (1.56-1.60) above P 1.00 | 1.64 (1.51-1.65) | K256 ef20 th256 m5 | 0.1323 | 0.2206 |
 | 10 | 0.9 | fast | 1.43 (1.36-1.44) above P 0.99 | 1.59 (1.56-1.60) above P 1.00 | 1.64 (1.51-1.65) | K256 ef20 th256 m5 | 0.1547 | 0.2206 |
@@ -264,7 +264,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### t2i
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 1.65 (1.60-2.54) above P 1.00 | 1.65 (1.61-2.54) above P 1.00 | 1.74 (1.61-1.80) | K256 ef10 th200 m3 | 0.0805 | 0.1328 |
 | 10 | 0.9 | fast | 1.53 (1.48-1.60) above P 1.00 | 1.65 (1.61-2.54) above P 1.00 | 1.74 (1.61-1.80) | K256 ef20 th100 m5 | 0.0873 | 0.1334 |
@@ -333,7 +333,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### dbpedia
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 1.26 (0.77-1.82) straddles P 0.61 | 1.44 (0.77-1.86) straddles P 0.61 | 1.48 (0.78-1.83) | K100 ef20 th100 m10 | 0.3864 | 0.4864 |
 | 10 | 0.9 | dp6 | 1.53 (0.94-1.91) straddles P 0.62 | 1.76 (0.94-1.90) straddles P 0.62 | 1.81 (0.95-1.92) | K256 ef20 th256 m5 | 0.3864 | 0.5928 |
@@ -370,7 +370,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### msong
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | fast | 1.76 (1.62-1.83) above P 1.00 | 1.75 (1.68-1.83) above P 1.00 | 1.84 (1.71-1.88) | K256 ef20 th50 m10 | 0.1355 | 0.2381 |
 | 10 | 0.9 | dp6 | 1.76 (1.62-1.83) above P 1.00 | 1.75 (1.68-1.83) above P 1.00 | 1.84 (1.73-1.91) | K256 ef20 th50 m10 | 0.1355 | 0.2381 |
@@ -407,7 +407,7 @@ Of 157 cells with a Stage-1 interval, 9 change side (job code-variant side again
 
 ### sift10m
 
-| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | Stage-1 (95 %) | HRNN cell | arc ms | HRNN ms |
+| k | target | ref | ft ratio (95 %) side P(>=1) | code ratio (95 %) | s1 (95 %) | HRNN cell | arc ms | HRNN ms |
 |---|---|---|---|---|---|---|---|---|
 | 10 | 0.95 | fast | 1.33 (1.32-1.51) above P 1.00 | 1.33 (1.32-1.51) above P 1.00 | - | K500 ef50 th300 m10 | 0.4017 | 0.5354 |
 | 10 | 0.95 | dp6 | 1.51 (1.50-1.52) above P 1.00 | 1.50 (1.49-1.51) above P 1.00 | 1.52 (---) | K256 ef100 th100 m30 | 0.4017 | 0.6057 |

@@ -63,7 +63,7 @@ def main():
     f3 = lambda x: "-" if x != x else f"{x:.3f}"
     L = ["# Distance computations at the final timed cells (rankdomain/a4_table_ft.py)", "",
          "Cells of `n2_kprofile_ft.csv` (jobs n2f_<set>@s1, table decode; HRNN = its fastest index). ARC counts on the test queries, HRNN counts "
-         "on the tuning queries (count csv of the Stage-1 job). count ratio = HRNN ndc / ARC ndc. Yield = members found per evaluated point.", ""]
+         "on the tuning queries (count csv of the s1 job). count ratio = HRNN ndc / ARC ndc. Yield = members found per evaluated point.", ""]
     if missing:
         L += [f"HRNN count cell not found for {len(missing)} cells: " + "; ".join(f"{a} k={b} t={c} ({d})" for a, b, c, d in missing), ""]
     for t in (0.9, 0.95, 0.98, 0.99):

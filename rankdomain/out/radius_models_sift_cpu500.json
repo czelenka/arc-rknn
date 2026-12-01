@@ -14,7 +14,7 @@
    256
   ],
   "tag": "cpu500",
-  "queries": "data/hrnn/sift-128-euclidean/query_test.fbin first 500; truth = own brute force (float64 expansion, d2 <= r_k^2, AG-3 semantics)",
+  "queries": "data/hrnn/sift-128-euclidean/query_test.fbin first 500; truth = own brute force (float64 expansion, d2 <= r_k^2)",
   "lid_median": 19.45963870575207,
   "device": "cpu",
   "c2m_decode_check_max_rel_diff": 1.9984014443252818e-15,
@@ -732,7 +732,7 @@
    "k": 10,
    "bytes_pp": 23.692744886935756,
    "bytes_pp_one_k": 23.692744886935756,
-   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B (J2 2.1)",
+   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B",
    "truth_per_q": 8.548,
    "pred_per_q": 8.954,
    "fp_per_q": 0.406,
@@ -761,7 +761,7 @@
    "k": 50,
    "bytes_pp": 23.692744886935756,
    "bytes_pp_one_k": 23.692744886935756,
-   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B (J2 2.1)",
+   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B",
    "truth_per_q": 45.656,
    "pred_per_q": 46.072,
    "fp_per_q": 0.518,
@@ -790,7 +790,7 @@
    "k": 100,
    "bytes_pp": 23.692744886935756,
    "bytes_pp_one_k": 23.692744886935756,
-   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B (J2 2.1)",
+   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B",
    "truth_per_q": 93.552,
    "pred_per_q": 94.02,
    "fp_per_q": 0.644,
@@ -819,7 +819,7 @@
    "k": 256,
    "bytes_pp": 23.692744886935756,
    "bytes_pp_one_k": 23.692744886935756,
-   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B (J2 2.1)",
+   "formula": "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B",
    "truth_per_q": 241.552,
    "pred_per_q": 241.906,
    "fp_per_q": 1.25,
@@ -2763,7 +2763,7 @@
   }
  ],
  "pending": {
-  "c2m_head": "AG-1 head keys not in data/cache/code_<ds>.npz yet"
+  "c2m_head": "head keys not in data/cache/code_<ds>.npz yet"
  },
  "done": [
   "cols",

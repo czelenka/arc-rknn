@@ -62,7 +62,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     hdr = "| set | variant | " + " | ".join(f"k {k}, {t}" for k in KS for t in TS) + " |"
     sep = "|---" * (2 + len(KS) * len(TS)) + "|"
-    md = ["# Table 7 on k_ref 100 graphs (rankdomain/w18_sim_table.py, W-18 items 1, 2, 9)", "", __doc__.split("\n\n")[0], "",
+    md = ["# Table 7 on k_ref 100 graphs (rankdomain/w18_sim_table.py)", "", __doc__.split("\n\n")[0], "",
           "## Top block: search of Arc-64 on the arc graph", "", hdr, sep]
     rows = []
     for ds, name in SETS:

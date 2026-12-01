@@ -223,30 +223,30 @@ def group_cols(ctx):
         dec = torch.exp(cc.decode(torch.tensor(np.asarray(z["c2m_hi"])[:2000].astype(np.int64), device=DEV), mq0)).cpu().numpy()   # codec.py (torch), k = 8..256
         ctx["c2m_decode_check"] = float(max(np.abs(cd.hi(np.arange(2000), k) / dec[:, k - KMIN] - 1).max() for k in KS))
         print(f"  c2m numpy decode (Code) vs torch Codec.decode, 2000 rows, k in KS: max rel diff {ctx['c2m_decode_check']:.2e}", flush=True)
-        out["c2m"] = info_of("center", float(z["c2m_bits"]) / 8, "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B (J2 2.1)", {k: cd.hi(idx, k) for k in KS})
+        out["c2m"] = info_of("center", float(z["c2m_bits"]) / 8, "entropy-coded c2m code: c2m_bits / 8 (39 knots, eta 0.005, class byte included); packed formats are 24-43 B", {k: cd.hi(idx, k) for k in KS})
         files = list(z.files); nk = len(z["c2m_ks"])
         if "c2m_hic" in files:      # packed variants (codepack.py --pack): P1-feasible tail, exact heads, row sizes of the block layout
             cp = Code(z, "c2m", hic=True)
-            out["c2m_P1"] = info_of("center", float(row_bytes(1, nk, 0, None)[2]), "P1 block row without head: format byte + class byte + int32 + 38 uint8 knot deltas = 44 B (AG-1/AG-2 layout)", {k: cp.hi(idx, k) for k in KS})
+            out["c2m_P1"] = info_of("center", float(row_bytes(1, nk, 0, None)[2]), "P1 block row without head: format byte + class byte + int32 + 38 uint8 knot deltas = 44 B", {k: cp.hi(idx, k) for k in KS})
             for KH in (32, 50):
                 if f"c2m_head{KH}" in files and f"c2m_meta_P1_KH{KH}" in files:
                     ch = Code(z, "c2m", head=KH, hic=True)
                     out[f"c2m_head{KH}_P1"] = info_of("center", float(z[f"c2m_meta_P1_KH{KH}"][3]), f"P1 block row with exact head K_H = {KH}: 2 + tail {row_bytes(1, nk, KH, None)[0]} + head {row_bytes(1, nk, KH, None)[1]} B; k <= {KH} from the lattice-rounded-up head, k > {KH} from the tail", {k: ch.hi(idx, k) for k in KS})
                     if KH == 50 and "c2m_meta_P1_KH50_drop" in files:
                         chd = Code(z, "c2m", head=KH, hic="_hic_d50")
-                        out["c2m_head50_P1_drop"] = info_of("center", float(z["c2m_meta_P1_KH50_drop"][3]), "as c2m_head50_P1 with the knots below K_H dropped (DP-1c); tail c2m_hic_d50, constrained on the stored knots (F-D4)", {k: chd.hi(idx, k) for k in KS})
+                        out["c2m_head50_P1_drop"] = info_of("center", float(z["c2m_meta_P1_KH50_drop"][3]), "as c2m_head50_P1 with the knots below K_H dropped; tail c2m_hic_d50, constrained on the stored knots", {k: chd.hi(idx, k) for k in KS})
                 else:
                     out[f"c2m_head{KH}_P1"] = dict(pending=f"c2m_head{KH} / c2m_meta_P1_KH{KH} not in data/cache/code_<ds>.npz yet")
         if "c2m48_hic" in files and "c2m48_head64" in files and "c2m48_meta_P1_KH64" in files:   # 48-knot tail, exact head K_H = 64; the index row
             nk48 = len(z["c2m48_ks"]); c48 = Code(z, "c2m48", head=64, hic=True)
-            out["c2m48_head64_P1"] = info_of("center", float(z["c2m48_meta_P1_KH64"][3]), f"P1 block row, 48-knot c2m tail with exact head K_H = 64 (DP-1 fallback): 2 + tail {row_bytes(1, nk48, 64, None)[0]} + head {row_bytes(1, nk48, 64, None)[1]} B", {k: c48.hi(idx, k) for k in KS})
+            out["c2m48_head64_P1"] = info_of("center", float(z["c2m48_meta_P1_KH64"][3]), f"P1 block row, 48-knot c2m tail with exact head K_H = 64: 2 + tail {row_bytes(1, nk48, 64, None)[0]} + head {row_bytes(1, nk48, 64, None)[1]} B", {k: c48.hi(idx, k) for k in KS})
             if "c2m48_meta_P1_KH64_drop" in files:
                 c48d = Code(z, "c2m48", head=64, hic="_hic_d64")
-                out["c2m48_head64_P1_drop"] = info_of("center", float(z["c2m48_meta_P1_KH64_drop"][3]), "as c2m48_head64_P1 with the knots below K_H dropped (DP-1c, the index row); tail c2m48_hic_d64 (F-D4)", {k: c48d.hi(idx, k) for k in KS})
+                out["c2m48_head64_P1_drop"] = info_of("center", float(z["c2m48_meta_P1_KH64_drop"][3]), "as c2m48_head64_P1 with the knots below K_H dropped (the index row); tail c2m48_hic_d64", {k: c48d.hi(idx, k) for k in KS})
         elif "c2m_hic" in files:
-            out["c2m48_head64_P1"] = dict(pending="AG-1's c2m48 keys (c2m48_hic, c2m48_head64, c2m48_meta_P1_KH64) not in data/cache/code_<ds>.npz yet")
+            out["c2m48_head64_P1"] = dict(pending="c2m48 keys (c2m48_hic, c2m48_head64, c2m48_meta_P1_KH64) not in data/cache/code_<ds>.npz yet")
         if "c2m_hic" not in files:
-            out["c2m_head50_P1"] = dict(pending="AG-1 keys (c2m_hic, c2m_head*) not in data/cache/code_<ds>.npz yet")
+            out["c2m_head50_P1"] = dict(pending="keys (c2m_hic, c2m_head*) not in data/cache/code_<ds>.npz yet")
     return out
 
 
@@ -373,7 +373,7 @@ def ag1_compare(ds, rows, nq):
     f = f"rankdomain/out/code_heldout_{ds}.json"
     if not os.path.exists(f): return "code_heldout json absent"
     r = json.load(open(f)); out = {}
-    if r.get("nq_done", r.get("nq")) != nq: return f"query count differs: AG-1 {r.get('nq_done')}, here {nq}"
+    if r.get("nq_done", r.get("nq")) != nq: return f"query count differs: earlier run {r.get('nq_done')}, here {nq}"
     f48 = f"rankdomain/out/code_heldout_{ds}_k48.json"
     if os.path.exists(f48):
         r48 = json.load(open(f48))
@@ -408,7 +408,7 @@ def run(a):
                cached_coeffs=(np.load(f"data/cache/{ds}_coeffs.npy", mmap_mode="r") if (not a.n and os.path.exists(f"data/cache/{ds}_coeffs.npy")) else None))
     Tk = {k: T[:, k - 1] for k in KS}
     res["meta"] = dict(ds=ds, n=n, d=int(X.shape[1]), nq=len(Q), sample=min(a.sample, n), n_subset=a.n, table_check_max_rel_dev=dev_chk, ks=KS, tag=a.tag,
-                       queries=f"data/hrnn/{STEM[ds]}/query_test.fbin first {len(Q)}; truth = own brute force (float64 expansion, d2 <= r_k^2, AG-3 semantics)",
+                       queries=f"data/hrnn/{STEM[ds]}/query_test.fbin first {len(Q)}; truth = own brute force (float64 expansion, d2 <= r_k^2)",
                        lid_median=float(np.median(m)), device=str(DEV))
     for g in groups:
         t1 = time.time(); print(f"group {g}", flush=True)

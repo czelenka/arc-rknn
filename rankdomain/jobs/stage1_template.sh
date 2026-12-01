@@ -49,6 +49,6 @@ case $what in
     echo "  --env QSPLIT=both --env HRNN_K=$HRNN_K --env HRNN_SERVE=1 --env HRNN_SELECT=10 --env SELECT=3 --env KREF=$KREF \\"
     echo "  --env W=$W --env KPD=$KPD --env TIER=compact --env CODE_NAME=$CODE_NAME --env CODE_FMT=$CODE_FMT --env KH=$KH --env CODE_DROP=$CODE_DROP \\"
     echo "  ${EXTRA[$set]} -- bash rankdomain/same_node_job.sh $ds"
-    echo "# readout: $RC fetch <job>; python rankdomain/stage_table.py results/s1_$set/out (AG-7)";;
+    echo "# readout: $RC fetch <job>; python rankdomain/stage1_table.py --job s1_$set";;
   *) echo "usage: $0 ship|launch <set>"; exit 2;;
 esac

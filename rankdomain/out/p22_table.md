@@ -1,6 +1,6 @@
-# P2.2 constant-memory baselines against the compact tier (DP-9)
+# Constant-memory baselines against the compact tier
 
-Baselines: first NQ test queries (SIFT 1,000, others 500; HAMG 100), single thread, numactl, same node type (AMD EPYC 7313) as the arc jobs, 30 min search budget per (set, method, k). Recall = the binary's macro recall; precision not measured (the dump patch is not applied). Arc: the DP-6 cell of the compact tier (k_ref 100), mean ms per query on the full test half. ratio = baseline ms / arc ms (> 1: the arc is faster). '-' = the target is not reached within the budget (best recall in brackets).
+Baselines: first NQ test queries (SIFT 1,000, others 500; HAMG 100), single thread, numactl, same node type (AMD EPYC 7313) as the arc jobs, 30 min search budget per (set, method, k). Recall = the binary's macro recall; precision not measured (the dump patch is not applied). Arc: the dp6 cell of the compact tier (k_ref 100), mean ms per query on the full test half. ratio = baseline ms / arc ms (> 1: the arc is faster). '-' = the target is not reached within the budget (best recall in brackets).
 
 ## sift (sift-128-euclidean)
 
@@ -84,7 +84,7 @@ Arc ms (compact tier, k_ref 100): k 10 @ 0.9: 0.324; k 10 @ 0.95: 0.610; k 10 @ 
 
 Memory (structure without vectors): hnsw 148.6 B/pt (build 438.4 s; M=16 efC=400 (SFT and RDT))
 
-## DP-9
+## Summary
 
 Smallest ratio at k = 10 over all sets, methods and targets: 18.0 (dbpedia, sft, target 0.99)
 Cells within 3x at k = 10: none

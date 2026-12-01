@@ -32,10 +32,10 @@ what=${1:-launch}; set=${2:-sift}
 launch_line() { echo "$RC run $HOST --name p33_$1 --time ${TIME[$1]} --cpus 32 --mem ${MEM[$1]} --env OMP_NUM_THREADS=32 -- bash rankdomain/jobs/p33_throughput.sh run $1"; }
 case $what in
   launch) if [ "$set" = all ]; then for s in $SETS; do launch_line $s; done; else [ -n "${DS[$set]:-}" ] || { echo "set: $SETS"; exit 2; }; launch_line $set; fi
-          echo "# readout after rc fetch p33_<set>: rskip/.venv/Scripts/python rankdomain/p33_table.py"; exit 0;;
+          echo "# readout after rc fetch p33_<set>: python rankdomain/p33_table.py"; exit 0;;
   smoke)  echo "$RC run $HOST --name p33_smoke --time 00:40:00 --cpus 32 --mem 120000 --env OMP_NUM_THREADS=32 --env SMOKE=1 --env REF=1 \\"
           echo "  --env THREADS=1,4 --env PASSES=1 --env TP_MIN_MS=300 --env QUIET_WAIT=6 -- bash rankdomain/jobs/p33_throughput.sh run sift"
-          echo "# readout: rc fetch p33_smoke; rskip/.venv/Scripts/python rankdomain/p33_table.py --job p33_smoke --ref"; exit 0;;
+          echo "# readout: rc fetch p33_smoke; python rankdomain/p33_table.py --job p33_smoke --ref"; exit 0;;
   run) ;;
   *) echo "usage: $0 launch <set>|all | smoke | run <set>"; exit 2;;
 esac

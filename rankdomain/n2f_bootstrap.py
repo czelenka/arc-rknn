@@ -3,14 +3,14 @@
 #   python -I rankdomain/n2f_bootstrap.py ft [--force] [job[@group]=set:k,k[:t,t] ...]   -> rankdomain/out/n2f_boot/<job>.csv,
 #                                                                       rankdomain/out/n2f_bootstrap.{csv,md}, acceptance 2 (anchor)
 # Statistic: variant S of p4_bootstrap.py / n2_kprofile.py. 2,000 paired multinomial resamples of the test queries (seed PB.SEED + offset of the
-# corresponding Stage-1 job: sift 0, gist 1, t2i 2, msmarco 3, msong 4, dbpedia 5, k = 500 jobs sift 100, msmarco 101, gist 102, sift10m 7, so
+# corresponding s1 job: sift 0, gist 1, t2i 2, msmarco 3, msong 4, dbpedia 5, k = 500 jobs sift 100, msmarco 101, gist 102, sift10m 7, so
 # the resampled query multiset is the one of p4_bootstrap.csv / n2_kprofile.csv); in every resample each side's fastest timed cell whose resampled
 # macro recall reaches the target is chosen; ratio = HRNN ms / arc ms (arc missing the target: 0, HRNN missing it: inf); 95 % interval, side
 # above / below / straddles 1, P(ratio >= 1). Two HRNN references: fast = fastest timed HRNN cell of the job at k over every K; dp6 = smallest
 # served K >= 256 reaching the target, else the plain K = 500 file (p4_bootstrap.py order).
 # ft mode: arc records from the job's arc_cpp_*_arc_kref100_dec_<variant>.json (+ _pq.bin, _cells.csv), HRNN records from the same job's
 # hrnn_time_K<K>.csv / _cells.csv / _pqc.bin (K < 500 served, K = 500 plain: --max_k_serve in rankdomain/jobs/n2c_decode.sh). Restriction: re-selection runs
-# over the cells timed in the job only (the n2c jobs time the Stage-1 arc cells and HRNN's reference cells, not the whole Stage-1 grid).
+# over the cells timed in the job only (the n2c jobs time the s1 arc cells and HRNN's reference cells, not the whole s1 grid).
 import sys, csv, json, math, pathlib, collections
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -195,14 +195,14 @@ def run_job(job, label, ks, targets, force):
                                    s1_ref_cell=rt.get(f"{rule}_cfg", ""), s1_ratio=rt.get(f"{rule}_ratio", ""), s1_lo=rt.get(f"{rule}_lo", ""), s1_hi=rt.get(f"{rule}_hi", ""))
                         s1cfg = rt.get(f"{rule}_cfg", "")
                         if h0 is None: row["note"] = "no HRNN cell reaches the target in the job"
-                        elif rule == "dp6" and s1cfg and (k, s1cfg) not in timed: row["note"] = "no DP-6 cell in job (Stage-1 DP-6 cell not timed)"; h0 = None
+                        elif rule == "dp6" and s1cfg and (k, s1cfg) not in timed: row["note"] = "no dp6 cell in job (s1 dp6 cell not timed)"; h0 = None
                         if h0 is None:
                             row["side"] = "no_cell"; rows.append(row); continue
                         r, am, hm, refK = sel(P, t, rule, dp6_order(H)); lo, hi = PB.ci(r)
                         row.update(hrnn_cell=h0["cfg"], hrnn_ms=h0["ms"], hrnn_recall=h0["recall"], ratio=h0["ms"] / a0["ms"], lo=lo, hi=hi, side=PB.side(lo, hi),
                                    p_ge1=float(np.mean(r >= 1)), arc_miss=am, hrnn_miss=hm,
                                    refK=" ".join(f"{K}:{np.mean(refK == K):.3f}" for K in sorted(set(refK.tolist()))) if rule == "dp6" else "")
-                        if s1cfg and s1cfg != h0["cfg"]: row["note"] = f"job's {rule} cell differs from the Stage-1 {rule} cell {s1cfg}"
+                        if s1cfg and s1cfg != h0["cfg"]: row["note"] = f"job's {rule} cell differs from the s1 {rule} cell {s1cfg}"
                         rows.append(row)
     BOOT.mkdir(exist_ok=True)
     for r in rows:
@@ -261,23 +261,23 @@ def fmt(x, n=3):
 
 
 def write_md(allrows, anc, jobspec, skipped):
-    L = ["# N2 fast-tail re-time: bootstrap intervals (W-8)", "",
+    L = ["# Fast-tail re-time: bootstrap intervals", "",
          "Source `rankdomain/n2f_bootstrap.py` (ft mode), per-job partials in `rankdomain/out/n2f_boot/<job>.csv`, merged `rankdomain/out/n2f_bootstrap.csv`. "
-         f"Statistic = variant S of `p4_bootstrap.py`: {PB.B:,} paired multinomial resamples of the test queries (seed {PB.SEED} + offset of the Stage-1 job of the set, so the resampled "
+         f"Statistic = variant S of `p4_bootstrap.py`: {PB.B:,} paired multinomial resamples of the test queries (seed {PB.SEED} + offset of the s1 job of the set, so the resampled "
          "query multiset equals the one of `p4_bootstrap.csv` / `n2_kprofile.csv`), both cells re-selected in every resample (each side's fastest timed cell whose resampled macro "
          "recall reaches the target), ratio = HRNN ms / arc ms, 95 % percentile interval; side = above / below / straddles 1. Variant `ft` = arc timed with `--fast_tail 1`, variant "
-         "`code` = original decode, same job and node (anchor). References: `fast` = HRNN's fastest timed cell at k over every K of the job; `dp6` = DP-6 reference (served K = 256, "
+         "`code` = original decode, same job and node (anchor). References: `fast` = HRNN's fastest timed cell at k over every K of the job; `dp6` = matched HRNN index (served K = 256, "
          "else plain K = 500; at k = 500 the plain file, so fast = dp6). HRNN times are the job's own (3 passes, warm-up dropped, median of the resampled pass means).", "",
-         "Restriction. The n2c2 jobs time the Stage-1 arc cells and the Stage-1 reference cells of HRNN, not the whole Stage-1 grid, so the re-selection in a resample runs over the "
+         "Restriction. The n2c2 jobs time the s1 arc cells and the s1 reference cells of HRNN, not the whole s1 grid, so the re-selection in a resample runs over the "
          "cells timed in the job. Where a resample would pick a cell that was not timed, a slower timed cell (or none: ratio inf) takes its place; the interval can differ from "
          "one over the full grid (larger HRNN ms in those resamples, so ratios shifted up; or a wider spread). Column `s1_*` in the csv holds the point ratio and interval of the same reference "
-         "from the Stage-1 timing (`n2_kprofile.csv`) for comparison; the `code` rows of this file are the like-for-like control.", ""]
+         "from the s1 timing (`n2_kprofile.csv`) for comparison; the `code` rows of this file are the like-for-like control.", ""]
     L += ["## Acceptance checks", ""] + [f"- {x}" for x in anc] + [""]
     sd = lambda lo, hi: "above" if lo > 1 else "below" if hi < 1 else "straddles"
     cc = [r for r in allrows if r["variant"] == "code" and r["side"] != "no_cell" and r["s1_lo"] != ""]
     diff = [r for r in cc if sd(float(r["s1_lo"]), float(r["s1_hi"])) != r["side"]]
-    L += ["## Control: code variant of the job against the Stage-1 interval of the same reference", "",
-          f"Of {len(cc)} cells with a Stage-1 interval, {len(diff)} change side (job code-variant side against Stage-1 side): "
+    L += ["## Control: code variant of the job against the s1 interval of the same reference", "",
+          f"Of {len(cc)} cells with a s1 interval, {len(diff)} change side (job code-variant side against s1 side): "
           + ("; ".join(f"{r['set']} k {r['k']} / {r['target']} {r['reference']} {sd(float(r['s1_lo']), float(r['s1_hi']))} -> {r['side']}" for r in diff) or "none")
           + ". Differences come from the other node's timings, the HRNN and arc cells timed once more, and the restriction above.", ""]
     if skipped: L += ["Skipped jobs (not on disk): " + ", ".join(skipped), ""]
@@ -292,7 +292,7 @@ def write_md(allrows, anc, jobspec, skipped):
             tb.append([s, ref, len(cs), c["above"], c["below"], c["straddles"], c["no_cell"], sum(1 for r in cs if r["side"] != "no_cell" and float(r["ratio"]) < 1),
                        sum(1 for r in cs if r["side"] != "no_cell" and float(r["p_ge1"]) < 0.5)])
         S.md(L, ["set", "reference", "cells", "above", "below", "straddles", "no cell", "point ratio < 1", "P(ratio >= 1) < 0.5"], tb)
-    L += ["## Cells without a DP-6 HRNN cell in the job (reference `dp6`, side `no_cell`; to come from the n2f jobs)", ""]
+    L += ["## Cells without a dp6 HRNN cell in the job (reference `dp6`, side `no_cell`; to come from the n2f jobs)", ""]
     for s in dict.fromkeys(r["set"] for r in allrows):
         nc = sorted({(int(r["k"]), float(r["target"])) for r in allrows if r["set"] == s and r["reference"] == "dp6" and r["side"] == "no_cell" and r["variant"] == "ft"})
         L.append(f"- {s}: {len(nc)} cells" + (": " + ", ".join(f"k {k} / {t}" for k, t in nc) if nc else ""))
@@ -306,7 +306,7 @@ def write_md(allrows, anc, jobspec, skipped):
             fm = lambda q: f"{fmt(q['ratio'], 2)} ({fmt(q['lo'], 2)}-{fmt(q['hi'], 2)}) {q['side']} P {fmt(q['p_ge1'], 2)}" if q and q["side"] != "no_cell" else "-"
             tb.append([r["k"], r["target"], r["reference"], fm(r), fm(code), f"{fmt(r['s1_ratio'], 2)} ({fmt(r['s1_lo'], 2)}-{fmt(r['s1_hi'], 2)})" if r["s1_ratio"] != "" else "-",
                        r["hrnn_cell"] or "-", fmt(r["arc_ms"], 4), fmt(r["hrnn_ms"], 4)])
-        S.md(L, ["k", "target", "ref", "ft ratio (95 %) side P(>=1)", "code ratio (95 %)", "Stage-1 (95 %)", "HRNN cell", "arc ms", "HRNN ms"], tb)
+        S.md(L, ["k", "target", "ref", "ft ratio (95 %) side P(>=1)", "code ratio (95 %)", "s1 (95 %)", "HRNN cell", "arc ms", "HRNN ms"], tb)
     (OUT / "n2f_bootstrap.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

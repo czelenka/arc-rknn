@@ -49,7 +49,7 @@ def have(J, keys): return J is not None and all(k in J["units"] for k in keys)
 def main():
     rs = json.load(open(f"{OUT}/radius_stats.json")) if os.path.exists(f"{OUT}/radius_stats.json") else {}
     dp2 = json.load(open("rankdomain/out/dp0/dp0.json"))["dp2"]
-    rows, md = [], ["# Lift ablation on six sets (AG-W16a, 2026-11-12)", "",
+    rows, md = [], ["# Lift ablation on six sets", "",
         "Simulator counts (`rankdomain/sim_search.py`), tuning queries, HNSW M 16, k_ref 256, code c2m48:64:drop. Arms: `raw` = HNSW over the",
         "original points (\"no lift\"), `plain` = lift [x, sqrt(R^2 - r^2), 0] without the arc, `arc` = the arc lift. Query distances and the",
         "filter are the same in every arm; only the graph differs. Cell = distance computations of the arm / of `arc` at the recall target;",

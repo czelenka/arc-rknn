@@ -1,4 +1,4 @@
-# AG-P26g (b1): MSMARCO kNN id cache, policy_probe.py's kNN block verbatim (lines 30-42 of rankdomain/policy_probe.py), outputs to scratch.
+# MSMARCO kNN id cache: the kNN block of policy_probe.py (not in this repository) verbatim, outputs to scratch.
 import sys, os, time, hashlib, numpy as np, torch
 sys.path.insert(0, "rankdomain")
 from arcdata import load
@@ -17,7 +17,7 @@ with torch.no_grad():
         G[torch.arange(e - s), torch.arange(s, e)] = float("inf")
         v, i = torch.topk(G, KH, dim=1, largest=False, sorted=True)
         I[s:e] = i.cpu().numpy(); D2[s:e] = v.clamp_(min=0).cpu().numpy()
-        del G, v, i   # AG-P26g run 2: free the previous chunk before the next addmm (peak under 10 GiB); arithmetic unchanged
+        del G, v, i   # free the previous chunk before the next addmm (peak under 10 GiB); arithmetic unchanged
         if s < 4096:   # first four chunks
             pk = torch.cuda.max_memory_reserved() / 2**30; print(f"after chunk {s // 1024 + 1}: GPU peak reserved {pk:.2f} GiB", flush=True)
             if pk > 10: sys.exit("over 10 GiB, stopped")

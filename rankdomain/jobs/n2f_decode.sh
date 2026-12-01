@@ -86,7 +86,7 @@ md5sum "$DIR"/base.fbin $QT $PF.off $PF.i32 > "$RD/inputs.md5"
 for g in ${SETGROUPS//,/ }; do
   group $g; mkdir -p "$GD/cells"; { tr -d '\r' < "$CF/$g/group.env"; echo "SHORT=$SHORT"; } > "$GD/group.env"
   for k in ${G_KS//,/ }; do for f in "$DIR/rknn_gt_test_k$k.bin" $([ "$G_MODE" = count ] && echo "$DIR/rknn_gt_tune_k$k.bin $QC"); do
-    [ -f "$f" ] || { echo "missing $f (k = 65 truth: rskip/.venv python -I rankdomain/jobs/n2f_cells.py truth65 <set>, then ship)"; exit 2; }; md5sum "$f" >> "$RD/inputs.md5"; done; done
+    [ -f "$f" ] || { echo "missing $f (k = 65 truth: python -I rankdomain/jobs/n2f_cells.py truth65 <set>, then ship)"; exit 2; }; md5sum "$f" >> "$RD/inputs.md5"; done; done
   if [ -n "${ARCIN_FROM:-}" ]; then   # pre-built export (SIFT-10M, as same_node_job.sh)
     run_logged "$RD/arc_export_$g.log" python rankdomain/big_prep.py arcincheck "$ARCIN_FROM" "$G_CODE_NAME" "${VARIANT#${G_CODE_NAME}_}" $KREF "$G_KS"
     mkdir -p $ARCIN; for f in "$ARCIN_FROM"/*; do ln -sf "$(readlink -f "$f")" $ARCIN/; done

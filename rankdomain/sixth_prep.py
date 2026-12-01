@@ -202,7 +202,7 @@ def cmd_manifest():
     own = g(f"{D}/*") + g(f"{C}_*") + g("data/cache/code_dbpedia_holdout*.npz")
     own = [p for p in own if not p.endswith(".log")]
     with open("data/hrnn/manifest_sixth.md5", "w") as f:
-        f.write(f"# md5  bytes  path  (AG-12, P0.11; files produced by rankdomain/sixth_prep.py, edges_cap.py; source {URL})\n")
+        f.write(f"# md5  bytes  path  (files produced by rankdomain/sixth_prep.py, edges_cap.py; source {URL})\n")
         for p in own:
             h = hashlib.md5()
             with open(p, "rb") as fh:

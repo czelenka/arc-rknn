@@ -1,6 +1,6 @@
-# Readout of the insert runs (rankdomain/jobs/ins_cluster.sh; not in the paper): per split the one-thread
+# Readout of the insert runs (rankdomain/jobs/ins_cluster.sh; Section 5.8 of the paper): per split the one-thread
 # insert time of the arc index (inserts, compaction amortised) against HRNN's dynamic insert at K = 256, and per k and recall target the query
-# time of the index after the inserts against each rebuild group (fastest timed cell with test-half macro recall >= target, as the Stage-1 tables;
+# time of the index after the inserts against each rebuild group (fastest timed cell with test-half macro recall >= target, as the s1 tables;
 # then the cells timed in both groups, same configuration: time and ndc ratio, recall difference).
 # Gates: insert time within 2x HRNN; query time within 5 % of the rebuild; every target the rebuild reaches is reached.
 #   python rankdomain/ins_readout.py <out dir of the job>          -> markdown on stdout

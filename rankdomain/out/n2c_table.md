@@ -1,10 +1,10 @@
-# N2 cost ratio: decode variants on one node
+# Cost ratio: decode variants on one node
 
-Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c2m48 as in Stage 1; ft = c2m48 with `arc_search --fast_tail 1` (P1 tail decode by a per-k table and one exp, same results); col = exact r_k column (float64 array lookup, no decode, no ratio gate). ns/ndc = ms_mean / ndc per timed cell (3 rounds, best round per query; ndc of the counting pass on the test half). HRNN: its fastest cell of every (k, target) from n2_kprofile.csv, timed in the same job (3 passes, warm-up dropped), ndc from the Stage-1 count csv (tuning half).
+Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c2m48 as in the s1 jobs; ft = c2m48 with `arc_search --fast_tail 1` (P1 tail decode by a per-k table and one exp, same results); col = exact r_k column (float64 array lookup, no decode, no ratio gate). ns/ndc = ms_mean / ndc per timed cell (3 rounds, best round per query; ndc of the counting pass on the test half). HRNN: its fastest cell of every (k, target) from n2_kprofile.csv, timed in the same job (3 passes, warm-up dropped), ndc from the s1 count csv (tuning half).
 
 ## n2c2_sift (1,000,000 x 128, 5000 test queries; node14, AMD EPYC 7313 16-Core Processor)
 
-- Anchor: code / Stage-1 ms over 68 common cells: median 1.001, range 0.964-1.074.
+- Anchor: code / s1 ms over 68 common cells: median 1.001, range 0.964-1.074.
 - ft vs code per-query records (every field but ms, 68 cells x 5000 queries): 0 differences.
 - dist_ns of the job (lifted d+2 hot / cold): 17.0 / 89.7.
 
@@ -77,7 +77,7 @@ Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c
 
 ## n2c2_sift500 (1,000,000 x 128, 5000 test queries; node21, AMD EPYC 7313 16-Core Processor)
 
-- Anchor: code / Stage-1 ms over 14 common cells: median 1.045, range 1.031-1.058.
+- Anchor: code / s1 ms over 14 common cells: median 1.045, range 1.031-1.058.
 - ft vs code per-query records (every field but ms, 14 cells x 5000 queries): 0 differences.
 - dist_ns of the job (lifted d+2 hot / cold): 16.2 / 140.4.
 
@@ -108,7 +108,7 @@ Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c
 
 ## n2c2_t2i (998,000 x 200, 1000 test queries; node34, AMD EPYC 7313 16-Core Processor)
 
-- Anchor: code / Stage-1 ms over 62 common cells: median 1.037, range 1.010-1.093.
+- Anchor: code / s1 ms over 62 common cells: median 1.037, range 1.010-1.093.
 - ft vs code per-query records (every field but ms, 62 cells x 1000 queries): 0 differences.
 - dist_ns of the job (lifted d+2 hot / cold): 25.7 / 242.3.
 
@@ -177,7 +177,7 @@ Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c
 
 ## n2c2_msmarco (999,000 x 1024, 500 test queries; node34, AMD EPYC 7313 16-Core Processor)
 
-- Anchor: code / Stage-1 ms over 65 common cells: median 0.990, range 0.964-1.007.
+- Anchor: code / s1 ms over 65 common cells: median 0.990, range 0.964-1.007.
 - ft vs code per-query records (every field but ms, 65 cells x 500 queries): 0 differences.
 - dist_ns of the job (lifted d+2 hot / cold): 107.0 / 419.4.
 

@@ -59,14 +59,14 @@ def main():
                         same_hrnn_cell=-1))
     with open(OUT / "n2f_inventory.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, list(out[0])); w.writeheader(); w.writerows(out)
-    L = ["# N2 fast-tail inventory", "", "Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in the ft json; HRNN cell in hrnn_time_K<K>.csv of the same job). "
-         "arc_cfg / dp6_cfg / fast_cfg from `out/n2_kprofile.csv` (dp6 = HRNN DP-6 reference cell, fast = HRNN's fastest cell at any K); SIFT-10M from `out/stage2_p23_sift10m_hm.csv` "
-         "(hrnn_cfg = DP-6 cell; the fastest-K cell config is not stored there, only its ms).", "", "## Job record counts", "",
+    L = ["# Fast-tail inventory", "", "Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in the ft json; HRNN cell in hrnn_time_K<K>.csv of the same job). "
+         "arc_cfg / dp6_cfg / fast_cfg from `out/n2_kprofile.csv` (dp6 = HRNN cell of the matched index, fast = HRNN's fastest cell at any K); SIFT-10M from `out/stage2_p23_sift10m_hm.csv` "
+         "(hrnn_cfg = dp6 cell; the fastest-K cell config is not stored there, only its ms).", "", "## Job record counts", "",
          "| job | ft cells | nq | ft pq records (cells x nq) | code cells | code pq records | HRNN cells per K (distinct timed / cells.csv rows) |", "|---|---|---|---|---|---|---|"]
     for key, j in J.items():
         c = j["counts"]; L.append(f"| {j['job']} | {c['ft'][0]} | {c['ft'][1]} | {c['ft'][2]} = {c['ft'][0]} x {c['ft'][2] // c['ft'][0]} | {c['code'][0]} | {c['code'][2]} | "
                                   + "; ".join(f"K{K}: {v[1]}" for K, v in sorted(c['hrnn'].items())) + " |")
-    L += ["", "## Coverage per set and k", "", "| set | k | targets | arc ft | arc code | HRNN fast timed | HRNN DP-6 timed | fast = DP-6 cell | job |", "|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Coverage per set and k", "", "| set | k | targets | arc ft | arc code | HRNN fast timed | HRNN dp6 timed | fast = dp6 cell | job |", "|---|---|---|---|---|---|---|---|---|"]
     gr = collections.OrderedDict()
     for o in out: gr.setdefault((o["set"], o["k"]), []).append(o)
     for (s, k), l in gr.items():
@@ -85,7 +85,7 @@ def main():
             for c, f in ((o["dp6_cfg"], o["hrnn_dp6_timed"]), (o["fast_cfg"], o["hrnn_fast_timed"])):
                 if c.startswith("K") and not f: need[s][int(c.split()[0][1:])].add((o["k"], c))
         L.append("")
-    L += ["## Untimed HRNN cells to time, per set and index K (distinct (k, cell); sift10m lists only the DP-6 cells, its fastest-K cells are not stored)", ""]
+    L += ["## Untimed HRNN cells to time, per set and index K (distinct (k, cell); sift10m lists only the dp6 cells, its fastest-K cells are not stored)", ""]
     for s, d in need.items(): L.append(f"- {s}: " + "; ".join(f"K{K}: {len(v)} cells" for K, v in sorted(d.items())) + f"; total {sum(len(v) for v in d.values())}")
     (OUT / "n2f_inventory.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

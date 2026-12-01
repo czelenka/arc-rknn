@@ -3,7 +3,7 @@
  "n": 990272,
  "d": 420,
  "nq": 1000,
- "queries": "data/hrnn/msong_holdout2/query_test.fbin (AG-3 test half)",
+ "queries": "data/hrnn/msong_holdout2/query_test.fbin (test half)",
  "eta": 0.005,
  "ks": [
   8,

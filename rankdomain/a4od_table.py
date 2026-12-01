@@ -11,7 +11,7 @@ import n2_kprofile as N, p4_memory as PM, stage1_table as S
 
 OUT = PM.OUT
 OD, NAME = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ("a4od_msmarco", "a4od_table")
-JOBS = [("msmarco (Stage-1 queries)", "s1_msmarco", 3), ("msmarco (out-of-document queries)", OD, 200)]
+JOBS = [("msmarco (s1 queries)", "s1_msmarco", 3), ("msmarco (out-of-document queries)", OD, 200)]
 
 
 def phases(job, rows):
@@ -34,10 +34,10 @@ def main():
     for label, job, off in JOBS:
         rows = N.run_job(label, job, off); phases(job, rows); allr += rows
     g = N.g
-    L = ["# A4 measured counterfactual: MSMARCO queries with and without same-document segments in the base", "",
-         "Source `rankdomain/a4od_table.py`; jobs s1_msmarco (Stage 1) and a4od_msmarco (queries `rankdomain/a4_outdoc_prep.py`, same base, "
+    L = ["# Measured counterfactual: MSMARCO queries with and without same-document segments in the base", "",
+         "Source `rankdomain/a4od_table.py`; jobs s1_msmarco and a4od_msmarco (queries `rankdomain/a4_outdoc_prep.py`, same base, "
          "indexes, lists and settings, KREF 100, compact tier). Ratio = HRNN ms / arc ms of the fastest cells reaching the target (test half), "
-         "'fast' against HRNN's fastest timed index, 'dp6' against the DP-6 reference; 95 % paired bootstrap as n2_kprofile.py. "
+         "'fast' against HRNN's fastest timed index, 'dp6' against the matched HRNN index; 95 % paired bootstrap as n2_kprofile.py. "
          "count = HRNN ndc / arc ndc, cost = HRNN ns per ndc / arc ns per ndc. Arc phases: beam / lists / continuation evaluations "
          "(members found); HRNN: navigation / candidates (yield = members / candidates).", ""]
     for t in N.T:
@@ -48,7 +48,7 @@ def main():
                (f"{r['arc_ph'][0]:.0f} / {r['arc_ph'][1]:.0f} / {r['arc_ph'][2]:.0f} ({r['arc_mem'][0]:.0f} / {r['arc_mem'][1]:.0f} / {r['arc_mem'][2]:.0f})" if "arc_ph" in r else "-"),
                r["fast_cfg"] or "none", (f"{r['hrnn_nav']:.0f} / {r['hrnn_cand']:.0f} ({r['hrnn_yield']:.3f})" if "hrnn_nav" in r else "-")]
               for r in sorted((r for r in allr if r["target"] == t), key=lambda r: (r["k"], r["job"]))])
-    L += ["## DP-6 cells (k 10 / 50 / 100 / 256 x 0.9-0.99): cells where the arc reaches the target, cells at least as fast, median ratio, 95 % sides", ""]
+    L += ["## Cells (k 10 / 50 / 100 / 256 x 0.9-0.99): cells where the arc reaches the target, cells at least as fast, median ratio, 95 % sides", ""]
     rows = []
     for label, job, _ in JOBS:
         for rule in ("fast", "dp6"):

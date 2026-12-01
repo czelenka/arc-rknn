@@ -1,6 +1,6 @@
-# Build cost (J2 P2.6)
+# Build cost
 
-Readout of existing logs by `rankdomain/build_cost.py` (no compute). Wall seconds per stage. Cluster stages ran on one node of 32 CPUs (AMD EPYC 7313), multi-threaded and unpinned, and are untimed in the protocol's sense (one run each). Local stages ran on the workstation (RTX 4090 GPU, Ryzen 7 5800X CPU), several of them while other agents shared the GPU. GPU and CPU numbers come from different hardware and are not comparable one to one. 'derived' = difference of two logged stamps. Stages the original logs left untimed (SIFT K = 256 table, MSMARCO kNN id cache and W 128 lists, the W 64 cuts) were re-run alone on the workstation on 2026-10-12 with outputs byte-equal to the shipped caches (`rankdomain/out/build_cost_src/gaps/`).
+Readout of existing logs by `rankdomain/build_cost.py` (no compute). Wall seconds per stage. Cluster stages ran on one node of 32 CPUs (AMD EPYC 7313), multi-threaded and unpinned, and are untimed in the protocol's sense (one run each). Local stages ran on the workstation (RTX 4090 GPU, Ryzen 7 5800X CPU), several of them while other processes shared the GPU. GPU and CPU numbers come from different hardware and are not comparable one to one. 'derived' = difference of two logged stamps. Stages the original logs left untimed (SIFT K = 256 table, MSMARCO kNN id cache and W 128 lists, the W 64 cuts) were re-run alone on the workstation with outputs byte-equal to the shipped caches (`rankdomain/out/build_cost_src/gaps/`).
 
 ## Summary per set (shipped compact tier: c2m48 code, 78 B row; edges k_pd 100, W 64; arc graph k_ref 100)
 
@@ -15,13 +15,13 @@ Readout of existing logs by `rankdomain/build_cost.py` (no compute). Wall second
 
 (*) HRNN time from another job on the same node type (no build in the protocol job, which loaded a prebuilt index): SIFT K=256 = job a13_sift (driver flags, 32 threads; job p010 measured 175.5 s), MSMARCO K=500 = job same_node_msmarco_holdout_c2m (node37). GIST K=500 and SIFT K=500: job a13_gist / a13_sift_hrnn (A13x) when fetched, else no build time anywhere.
 
-CPU-only path (A13, SIFT, cluster node17): HRNN build K=256 + extract + code + edges + arc graph = 1004 s (the HRNN K=256 build alone 139 s), against HRNN K=256 139 s on the same node (ratio 7.2). Quality (review/K_stage2.md, A13): held-out recall 0.9997 / 0.9982 / 0.9972 vs 0.9998 / 0.9982 / 0.9967 (exact), precision 0.9970 / 0.9933 / 0.9942 vs 0.9971 / 0.9937 / 0.9952 at k = 10 / 100 / 256; edges entry recall 0.9993, precision 0.9995 against the exact lists; simulator distance computations NN-descent / exact 0.952-1.003.
+CPU-only path (SIFT, cluster node17): HRNN build K=256 + extract + code + edges + arc graph = 1004 s (the HRNN K=256 build alone 139 s), against HRNN K=256 139 s on the same node (ratio 7.2). Quality: held-out recall 0.9997 / 0.9982 / 0.9972 vs 0.9998 / 0.9982 / 0.9967 (exact), precision 0.9970 / 0.9933 / 0.9942 vs 0.9971 / 0.9937 / 0.9952 at k = 10 / 100 / 256; edges entry recall 0.9993, precision 0.9995 against the exact lists; simulator distance computations NN-descent / exact 0.952-1.003.
 
 - sift: with the K=512 table instead: 1156 s (that table is a K=512 rebuild, a superset of the K=256 table, so an upper bound).
 
 ## CPU-only path on one node (A13x)
 
-Jobs `a13_<set>` (`rankdomain/jobs/a13_set.sh`): HRNN's NN-descent kNN graph (hrnn_build K_knng 256, driver flags) -> extract -> code (codepack CLI on the CPU: c2m48, P1, K_H 64, knot drop) -> edges (pd_lists.py, k_pd 100, W 64) -> arc graph (simulator build, k_ref 100, M 16, efC 200), and HRNN's own builds at K = 256 and 500, all in one job on one cluster node (32 CPUs, AMD EPYC 7313), no GPU, untimed in the protocol's sense (one run each). The first arc stage is the K = 256 build itself, so the arc total contains HRNN's K = 256 build. SIFT: arc stages from A13 (job a13_sift), HRNN K = 256 / 500 from job a13_sift_hrnn (another node of the same type; its K = 256 time shows the node-to-node spread). total / HRNN 256 divides by the arc job's own K = 256 build (same node); total / HRNN 500 by the K = 500 column. Wall seconds; '-' = job not fetched yet.
+Jobs `a13_<set>` (`rankdomain/jobs/a13_set.sh`): HRNN's NN-descent kNN graph (hrnn_build K_knng 256, driver flags) -> extract -> code (codepack CLI on the CPU: c2m48, P1, K_H 64, knot drop) -> edges (pd_lists.py, k_pd 100, W 64) -> arc graph (simulator build, k_ref 100, M 16, efC 200), and HRNN's own builds at K = 256 and 500, all in one job on one cluster node (32 CPUs, AMD EPYC 7313), no GPU, untimed in the protocol's sense (one run each). The first arc stage is the K = 256 build itself, so the arc total contains HRNN's K = 256 build. SIFT: arc stages from job a13_sift, HRNN K = 256 / 500 from job a13_sift_hrnn (another node of the same type; its K = 256 time shows the node-to-node spread). total / HRNN 256 divides by the arc job's own K = 256 build (same node); total / HRNN 500 by the K = 500 column. Wall seconds; '-' = job not fetched yet.
 
 | set | kNN graph (HRNN K=256 build) | extract | code (encode + pack) | edges | arc graph | arc total (CPU) | HRNN K=256 | HRNN K=500 | total / HRNN 256 | total / HRNN 500 | nodes (arc / HRNN) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -73,8 +73,8 @@ Quality of the CPU path (held-out test half, arc_search's membership test, micro
 | dbpedia | HRNN build K=100 | 516 | cluster node, 32 CPUs (AMD EPYC 7313), node43 | `results/p21_dbpedia/out/build_K100.time` | peak RSS 13.6 GiB |
 | dbpedia | HRNN build K=256 | 591 | cluster node, 32 CPUs (AMD EPYC 7313), node43 | `results/p21_dbpedia/out/build_K256.time` | peak RSS 15.6 GiB |
 | dbpedia | HRNN build K=500 | 693 | cluster node, 32 CPUs (AMD EPYC 7313), node43 | `results/p21_dbpedia/out/build_K500.time` | peak RSS 18.8 GiB |
-| sift | HRNN build K=50 (other job) | 103 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/hrnn_kcurve_50/out/build_K50.time` | job hrnn_kcurve_50 (C2 record); build flags not in out/ |
-| sift | HRNN build K=100 (other job) | 114 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/hrnn_kcurve_100/out/build_K100.time` | job hrnn_kcurve_100 (C2 record); build flags not in out/ |
+| sift | HRNN build K=50 (other job) | 103 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/hrnn_kcurve_50/out/build_K50.time` | job hrnn_kcurve_50; build flags not in out/ |
+| sift | HRNN build K=100 (other job) | 114 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/hrnn_kcurve_100/out/build_K100.time` | job hrnn_kcurve_100; build flags not in out/ |
 | sift | HRNN build K=256 (other job) | 139 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/a13_sift/out/build_K256.time` | job a13_sift (node17), driver flags, 32 threads |
 | sift | HRNN build K=256 (other job) | 176 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/p010_hrnn_k256/out/build_K256.time` | job p010 (node04); p010.env THREADS=16 |
 | msmarco | HRNN build K=500 (other job) | 619 | cluster node, 32 CPUs (AMD EPYC 7313) | `results/same_node_msmarco_holdout_c2m/out/build_K500.time` | older same-node job (node37), same msmarco_holdout base |
@@ -90,53 +90,53 @@ Quality of the CPU path (held-out test half, arc_search's membership test, micro
 | msong | arc_export (node) | 18 | cluster node, 32 CPUs (AMD EPYC 7313), node02 | `results/p21_msong/out/exit_codes.txt` | derived: arc_export.log has no time; end stamp minus previous step's end stamp |
 | dbpedia | arc graph (k_ref 100, M 16, efC 200) | 234 | cluster node, 32 CPUs (AMD EPYC 7313), node43 | `results/p21_dbpedia/out/arc_build_arc_kref100_dec.json` |  |
 | dbpedia | arc_export (node) | 20 | cluster node, 32 CPUs (AMD EPYC 7313), node43 | `results/p21_dbpedia/out/exit_codes.txt` | derived: arc_export.log has no time; end stamp minus previous step's end stamp |
-| sift | exact kNN table | 374 | local RTX 4090 GPU | `rankdomain/out/build_cost_src/gaps/sift_table_K256.log` | K = 256 table (knn_graph_gpu, float64): re-run 2026-10-12 (AG-P26g), GPU alone, output byte-equal to sift_knn256_f64.npy (2026-09-08 build untimed) |
-| gist | exact kNN table | 3034 | local RTX 4090 GPU | `rankdomain/out/pre_j2/tables_gist1m.log` | K = 400 table rd_gist_knn400.npy (codepack reads it), 2026-09-18 |
+| sift | exact kNN table | 374 | local RTX 4090 GPU | `rankdomain/out/build_cost_src/gaps/sift_table_K256.log` | K = 256 table (knn_graph_gpu, float64): re-run, GPU alone, output byte-equal to sift_knn256_f64.npy (original build untimed) |
+| gist | exact kNN table | 3034 | local RTX 4090 GPU | `rankdomain/out/pre_j2/tables_gist1m.log` | K = 400 table rd_gist_knn400.npy (codepack reads it) |
 | t2i | exact kNN table | 524 | local RTX 4090 GPU | `data/hrnn/split_prep_table_t2i.log` | K = 257 + kNN id cache; restart after a killed first run (data/hrnn/split_prep_table.log, 1353 s lost at row 896064) |
-| msmarco | exact kNN table | 1787 | local RTX 4090 GPU | `rankdomain/out/pre_j2/holdout_cols_msmarco.log` | K = 256 (knn_graph_gpu via codepack.base_table), 2026-09-23 |
+| msmarco | exact kNN table | 1787 | local RTX 4090 GPU | `rankdomain/out/pre_j2/holdout_cols_msmarco.log` | K = 256 (knn_graph_gpu via codepack.base_table) |
 | msong | exact kNN table | 906 | local RTX 4090 GPU | `data/hrnn/split_prep_table.log` | K = 257 + kNN id cache |
 | dbpedia | exact kNN table | 2693 | local RTX 4090 GPU | `data/hrnn/dbpedia_holdout/table.log` | K = 257 float64 streamed + kNN id cache |
 | sift | exact kNN table K=512 (P2.5 rebuild) | 587 | local RTX 4090 GPU | `rankdomain/jobs/p25_prep.log` | columns 1..256 bitwise equal to sift_knn256_f64.npy; GPU shared |
-| msmarco | exact kNN table K=512 (P2.5 rebuild) | 8726 | local RTX 4090 GPU | `rankdomain/jobs/p25_prep.log` | columns 1..256 bitwise equal; GPU shared (AG-15 budget incident) |
+| msmarco | exact kNN table K=512 (P2.5 rebuild) | 8726 | local RTX 4090 GPU | `rankdomain/jobs/p25_prep.log` | columns 1..256 bitwise equal; GPU shared |
 | sift | kNN id cache (edges input) | 59 | local RTX 4090 GPU | `data/hrnn/split_prep_truth_b.log` | split_prep.py knncache |
 | gist | kNN id cache (edges input) | 116 | local RTX 4090 GPU | `data/hrnn/split_prep_truth_b.log` | derived: cumulative counter minus the sift stamp |
-| msmarco | kNN id cache (edges input) | 87 | local RTX 4090 GPU | `rankdomain/out/build_cost_src/gaps/msmarco_knncache.log` | policy_probe.py kNN block re-run 2026-10-12 (AG-P26g), GPU alone, load + GPU pass + writes; byte-equal to the shipped cache (2026-10-06 build untimed) |
-| sift | code encode (c2m48) | 72 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_sift.log` |  |
-| sift | code pack (head, P1 constraint, rows) | 292 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_sift.log` |  |
-| gist | code encode (c2m48) | 115 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_gist.log` |  |
-| gist | code pack (head, P1 constraint, rows) | 258 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_gist.log` |  |
-| t2i | code encode (c2m48) | 71 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_t2i_holdout2.log` |  |
-| t2i | code pack (head, P1 constraint, rows) | 163 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_t2i_holdout2.log` |  |
-| msmarco | code encode (c2m48) | 67 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_msmarco_holdout.log` |  |
-| msmarco | code pack (head, P1 constraint, rows) | 1447 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_msmarco_holdout.log` | P1 all-knot constraint 1263 s of it |
-| msong | code encode (c2m48) | 67 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_msong_holdout2.log` |  |
-| msong | code pack (head, P1 constraint, rows) | 188 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_msong_holdout2.log` |  |
-| dbpedia | code encode (c2m48) | 96 | local RTX 4090 GPU | `<AG-1 scratchpad>/ag1/pack48_dbpedia_holdout.log` |  |
-| dbpedia | code pack (head, P1 constraint, rows) | 196 | local CPU (Ryzen 7 5800X) | `<AG-1 scratchpad>/ag1/pack48_dbpedia_holdout.log` |  |
+| msmarco | kNN id cache (edges input) | 87 | local RTX 4090 GPU | `rankdomain/out/build_cost_src/gaps/msmarco_knncache.log` | policy_probe.py kNN block re-run, GPU alone, load + GPU pass + writes; byte-equal to the shipped cache (original build untimed) |
+| sift | code encode (c2m48) | 72 | local RTX 4090 GPU | `ag1/pack48_sift.log` |  |
+| sift | code pack (head, P1 constraint, rows) | 292 | local CPU (Ryzen 7 5800X) | `ag1/pack48_sift.log` |  |
+| gist | code encode (c2m48) | 115 | local RTX 4090 GPU | `ag1/pack48_gist.log` |  |
+| gist | code pack (head, P1 constraint, rows) | 258 | local CPU (Ryzen 7 5800X) | `ag1/pack48_gist.log` |  |
+| t2i | code encode (c2m48) | 71 | local RTX 4090 GPU | `ag1/pack48_t2i_holdout2.log` |  |
+| t2i | code pack (head, P1 constraint, rows) | 163 | local CPU (Ryzen 7 5800X) | `ag1/pack48_t2i_holdout2.log` |  |
+| msmarco | code encode (c2m48) | 67 | local RTX 4090 GPU | `ag1/pack48_msmarco_holdout.log` |  |
+| msmarco | code pack (head, P1 constraint, rows) | 1447 | local CPU (Ryzen 7 5800X) | `ag1/pack48_msmarco_holdout.log` | P1 all-knot constraint 1263 s of it |
+| msong | code encode (c2m48) | 67 | local RTX 4090 GPU | `ag1/pack48_msong_holdout2.log` |  |
+| msong | code pack (head, P1 constraint, rows) | 188 | local CPU (Ryzen 7 5800X) | `ag1/pack48_msong_holdout2.log` |  |
+| dbpedia | code encode (c2m48) | 96 | local RTX 4090 GPU | `ag1/pack48_dbpedia_holdout.log` |  |
+| dbpedia | code pack (head, P1 constraint, rows) | 196 | local CPU (Ryzen 7 5800X) | `ag1/pack48_dbpedia_holdout.log` |  |
 | sift | edges (k_pd 100, W 128 lists) | 97 | local CPU (Ryzen 7 5800X) | `data/hrnn/edges_cap_b.log` | pd_lists.py from rd_sift_knnI256 (process counter) |
-| sift | edges cut to W 64 (edges_cap.py) | 1.6 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_sift.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| sift | edges cut to W 64 (edges_cap.py) | 1.6 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_sift.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
 | gist | edges (k_pd 100, W 128 lists) | 110 | local CPU (Ryzen 7 5800X) | `data/hrnn/edges_cap_b.log` | pd_lists.py from rd_gist_knnI256 (process counter) |
-| gist | edges cut to W 64 (edges_cap.py) | 1.3 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_gist.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| gist | edges cut to W 64 (edges_cap.py) | 1.3 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_gist.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
 | t2i | edges (k_pd 100, W 128 lists) | 96 | local CPU (Ryzen 7 5800X) | `data/hrnn/split_prep_pdc_t2i.log` | derived: pdc100 stamp minus the pdc256 stamp of the same process |
-| t2i | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_t2i_holdout2.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
-| msmarco | edges (k_pd 100, W 128 lists) | 36 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/msmarco_edges_W128.log` | pd_lists.py from rd_msmarco_holdout_knnI256 (process counter), re-run 2026-10-12 (AG-P26g), md5-equal to the shipped lists |
-| msmarco | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_msmarco_holdout.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| t2i | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_t2i_holdout2.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| msmarco | edges (k_pd 100, W 128 lists) | 36 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/msmarco_edges_W128.log` | pd_lists.py from rd_msmarco_holdout_knnI256 (process counter), re-run, md5-equal to the shipped lists |
+| msmarco | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_msmarco_holdout.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
 | msong | edges (k_pd 100, W 128 lists) | 50 | local CPU (Ryzen 7 5800X) | `data/hrnn/split_prep_pdc_msong.log` | derived: pdc100 stamp minus the pdc256 stamp of the same process |
-| msong | edges cut to W 64 (edges_cap.py) | 1.6 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_msong_holdout2.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| msong | edges cut to W 64 (edges_cap.py) | 1.6 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_msong_holdout2.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
 | dbpedia | edges (k_pd 100, W 128 lists) | 90 | local CPU (Ryzen 7 5800X) | `data/hrnn/dbpedia_holdout/pdc_cap.log` | derived: pdc100 stamp minus the pdc256 stamp of the same process |
-| dbpedia | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_dbpedia_holdout.log` | re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
-| sift10m | exact kNN table K=257 + kNN ids | 11162 | local RTX 4090 GPU | `data/sift10m/table_10m.log` | GPU shared with other agents for the first part (AG-9 20:30) |
+| dbpedia | edges cut to W 64 (edges_cap.py) | 1.7 | local CPU (Ryzen 7 5800X) | `rankdomain/out/build_cost_src/gaps/edges_cap_W64_dbpedia_holdout.log` | re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp) |
+| sift10m | exact kNN table K=257 + kNN ids | 11162 | local RTX 4090 GPU | `data/sift10m/table_10m.log` | GPU shared with other processes for the first part |
 | sift10m | table check (1,000 rows brute force) | 5.0 | local RTX 4090 GPU | `data/sift10m/checktable_10m.log` | check, not a build stage |
-| sift10m | code (c2m48 encode + pack) | 2242 | local RTX 4090 GPU + local CPU (Ryzen 7 5800X) | `data/sift10m/code_10m.log` | encode 584 s (AG-9.md), pack phase 1037 s (log), rest load / check |
+| sift10m | code (c2m48 encode + pack) | 2242 | local RTX 4090 GPU + local CPU (Ryzen 7 5800X) | `data/sift10m/code_10m.log` | encode 584 s, pack phase 1037 s (log), rest load / check |
 | sift10m | edges (k_pd 100, W 64) | 304 | local CPU (Ryzen 7 5800X) | `data/sift10m/edges_10m.log` | big_prep.py edges, bucketed sort |
 | sift10m | arc_export (local) | 61 | local RTX 4090 GPU | `data/sift10m/export_10m.log` |  |
 | sift10m | truth k 10/100/256 (both halves) | 34 | local RTX 4090 GPU | `data/sift10m/truth_10m.log` | evaluation input, not a build stage |
-| sift10m | arc graph / HRNN build (cluster) | not logged | cluster node, 32 CPUs (AMD EPYC 7313) | `review/J2_progress.md (SIFT-10M submitted)` | not returned yet |
+| sift10m | arc graph / HRNN build (cluster) | not logged | cluster node, 32 CPUs (AMD EPYC 7313) | `-` | not returned yet |
 | sift (A13) | HRNN build K=256 (NN-descent graph) | 139 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_build.time` | hrnn_build, driver flags |
 | sift (A13) | extract kNN lists from hrnn index | 46 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_extract.time` |  |
 | sift (A13) | code from NN-descent lists (CPU) | 715 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_code.time` | encode 466 s + pack 169 s (codepack_sift_nd.log) |
 | sift (A13) | edges from NN-descent lists (CPU) | 56 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_edges.time` | pd_lists wall 51.5 s inside (a13_sift_nd_edges.json) |
-| sift (A13) | code from the exact table (CPU, comparison) | 788 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_code_exact.time` | reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ (K_stage2 A13) |
+| sift (A13) | code from the exact table (CPU, comparison) | 788 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/stage_code_exact.time` | reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ |
 | sift (A13) | arc graph (simulator build, k_ref 100, M 16) | 48 | cluster node, 32 CPUs (AMD EPYC 7313), node17 | `results/a13_sift/out/a13_sift_nd_sim.json` | units.sift_nd.graph_wall_s; sim_graph.py, 32 threads, 'built in 41s' in a13_sim_graph_sift_nd.log |
 | sift (A13x) | HRNN build K=256 (same-node pair) | 143 | cluster node, 32 CPUs (AMD EPYC 7313), node42 | `results/a13_sift_hrnn/out/build_K256.time` |  |
 | sift (A13x) | HRNN build K=500 (same-node pair) | 190 | cluster node, 32 CPUs (AMD EPYC 7313), node42 | `results/a13_sift_hrnn/out/build_K500.time` |  |
@@ -171,4 +171,4 @@ Quality of the CPU path (held-out test half, arc_search's membership test, micro
 | dbpedia (A13x) | arc graph (simulator build, k_ref 100, M 16, efC 200) | 247 | cluster node, 32 CPUs (AMD EPYC 7313), node41 | `results/a13_dbpedia/out/a13_dbpedia_holdout_nd_sim.json` |  |
 | dbpedia (A13x) | HRNN build K=500 (same-node pair) | 700 | cluster node, 32 CPUs (AMD EPYC 7313), node41 | `results/a13_dbpedia/out/build_K500.time` |  |
 
-`<AG-1 scratchpad>` = rankdomain/out/build_cost_src/ag1 (session scratchpad, not in the repository).
+`ag1/` = rankdomain/out/build_cost_src/ag1 (logs of the code encode and pack runs, not in the repository).

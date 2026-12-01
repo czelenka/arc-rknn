@@ -3,7 +3,7 @@
 # truth at k 20, 30, 75 on the CPU (w16_truth.py), arc_export.py (as n2f_decode.sh), then w16_run.sh in WSL (graph build, counting run).
 #   bash rankdomain/w16_queue.sh gist msmarco t2i msong dbpedia        log: data/w16b/queue.log
 set -uo pipefail
-PY=rskip/.venv/Scripts/python.exe; export PYTHONIOENCODING=utf-8 W16_THREADS=6 OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
+PY=python; export PYTHONIOENCODING=utf-8 W16_THREADS=6 OMP_NUM_THREADS=6 MKL_NUM_THREADS=6
 mkdir -p data/w16b; LOG=data/w16b/queue.log
 for S in "$@"; do
   case $S in sift) DS=sift;; gist) DS=gist;; msmarco) DS=msmarco_holdout;; t2i) DS=t2i_holdout2;; msong) DS=msong_holdout2;; dbpedia) DS=dbpedia_holdout;; esac

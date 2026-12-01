@@ -45,7 +45,7 @@ inputs() { echo $DIR/base.fbin; [ "$set" = sift ] && return 0
 
 case $what in
   ship)
-    echo "# $set: nothing to ship; the job reads (on cluster since Stage 1 / P2.1, sizes checked 2026-10-12):"
+    echo "# $set: nothing to ship; the job reads (already on the cluster):"
     for f in $(inputs); do echo "#   $f"; done
     echo "# read-only check: $RC sh $HOST -- 'cd /cluster/arc-rknn && stat -c \"%s %n\" $(inputs | tr '\n' ' ')'"
     exit 0;;

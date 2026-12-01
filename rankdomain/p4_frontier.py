@@ -54,7 +54,7 @@ def main():
         abytes = {t: (r["tiers"][t]["total"] if t in r["tiers"] and r["tiers"][t] else PM.arc_tier(job, t)["total"]) for t in tiers}
         L_tab += [f"### {label} (job {job}; HRNN K timed: " + ", ".join(f"{K} {'served' if H[K]['served'] else 'plain'}" for K in H)
                   + "; arc tiers " + ", ".join(f"{t} {abytes[t]:.1f} B/pt" for t in tiers) + ")", ""]
-        head = ["k", "target"] + [f"HRNN K{K} ms" for K in H] + ["fastest K", "DP-6 ref K"] + sum(([f"{t} ms", f"{t} (i)", f"{t} (ii)", f"{t} (iii) [K]", f"{t} (iii-b) [K]"] for t in tiers), [])
+        head = ["k", "target"] + [f"HRNN K{K} ms" for K in H] + ["fastest K", "dp6 ref K"] + sum(([f"{t} ms", f"{t} (i)", f"{t} (ii)", f"{t} (iii) [K]", f"{t} (iii-b) [K]"] for t in tiers), [])
         trows = []
         for k in KS:
             for t in T:
@@ -99,23 +99,23 @@ def main():
             wi, ni, medi, _, _, _ = wins([dict(c, ref_interp_ms=c["ref_ms"]) for c in cs], "ref_interp")
             line.append(f"{wi}/{ni}, median {f(medi)}")
             summ.append(line)
-    L = ["# P4 memory-latency frontier (reviewer M3): every timed HRNN K against the arc tiers", "",
+    L = ["# Memory-latency frontier: every timed HRNN K against the arc tiers", "",
          "Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = median over its passes after dropping each pass's warm-up cell; arc ms = "
          "mean over queries of the best round, the driver's `ms_mean`; fastest timed cell with macro recall >= target; test half) applied to "
          "`results/{s1_sift,s1_gistm,s1_t2i,s1_msmarco,p21_msong,p21_dbpedia,p21_msmarco_list2,p23_sift10m_hm}/out/` "
-         "(`hrnn_time_K<K>.csv`, `arc_cpp_*_arc_kref100_dec{,_list,_graph}.json`). Arc graph k_ref 100 (DP-3), compact tier W 64 / k_pd 100, list tier k_pd 256 / W 512, "
-         "graph tier W 0. HRNN K timed: 50 / 100 / 256 served and 500 plain on the six 1M sets (Stage 1 and P2.1 layout); 256 and 500 served on SIFT-10M "
+         "(`hrnn_time_K<K>.csv`, `arc_cpp_*_arc_kref100_dec{,_list,_graph}.json`). Arc graph k_ref 100, compact tier W 64 / k_pd 100, list tier k_pd 256 / W 512, "
+         "graph tier W 0. HRNN K timed: 50 / 100 / 256 served and 500 plain on the six 1M sets (layout of the s1 and p21 jobs); 256 and 500 served on SIFT-10M "
          "(highmem re-time, HRNN_SERVE=2). Bytes per point for (iii) from `rankdomain/p4_memory.py`: HRNN accounting (a) full served 140 + 4K + 4K + 8 "
          "(548 / 948 / 2,196 / 4,148 at K = 50 / 100 / 256 / 500; for the plain K = 500 file the served value is used, the file itself is 6,161), "
          "(iii-b) Table 5 140 + 4K (340 / 540 / 1,164 / 2,140); arc tier bytes at k_max 256. Ratios = HRNN ms / arc ms of the best cells; a cell counts for "
-         "the arc if the arc reaches the target and the HRNN comparator does not, or the ratio is >= 1 (DP-6 rule); medians over cells where both reach. "
-         "'interp' = at equal recall by linear interpolation on the two Pareto fronts (stage1_table.ms_at). MSMARCO appears twice: the Stage-1 job "
-         "(s1_msmarco, node03, the DP-6/DP-7 reference) and the P2.1 job that re-timed HRNN and both tiers on node01.", "",
+         "the arc if the arc reaches the target and the HRNN comparator does not, or the ratio is >= 1; medians over cells where both reach. "
+         "'interp' = at equal recall by linear interpolation on the two Pareto fronts (stage1_table.ms_at). MSMARCO appears twice: the s1 job "
+         "(s1_msmarco, node03, the dp6 reference) and the p21 job that re-timed HRNN and both tiers on node01.", "",
          "## Summary per set and tier (cells won / cells decided, median ratio (min-max))", ""]
-    S.md(L, ["set", "tier", "arc B/pt", "cells", "(i) vs DP-6 ref", "(ii) vs fastest HRNN K", "(iii) vs fastest HRNN K with (a) bytes <= arc", "(iii-b) same under Table 5 bytes",
+    S.md(L, ["set", "tier", "arc B/pt", "cells", "(i) vs dp6 ref", "(ii) vs fastest HRNN K", "(iii) vs fastest HRNN K with (a) bytes <= arc", "(iii-b) same under Table 5 bytes",
              "(i) interp"], summ)
     chk = {r[0]: r[4] for r in summ if r[1] == "compact"}
-    L += ["Check against K_stage1 / K_stage2 DP-6 counts under (i) (SIFT 14/16, GIST 16/16, T2I 15/16, Msong 16/16, DBpedia 15/16, MSMARCO median 0.99): "
+    L += ["Check against the earlier dp6 counts under (i) (SIFT 14/16, GIST 16/16, T2I 15/16, Msong 16/16, DBpedia 15/16, MSMARCO median 0.99): "
           + "; ".join(f"{s} {chk[s]}" for s in ["sift", "gist", "t2i", "msong", "dbpedia", "msmarco"]) + ".", "",
           "Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger than every compact tier (388-467 B/pt) and every graph tier "
           "(234.5 B/pt), so for these tiers no HRNN configuration with at most the arc's bytes exists ('none'). The list tiers (1,124-1,223 B/pt) are compared "

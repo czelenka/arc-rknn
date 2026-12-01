@@ -1,6 +1,6 @@
-# N2 restated with the table tail decode (Plan W W-8; `rankdomain/n2_kprofile.py --ft`)
+# Speed ratio against k with the table tail decode (`rankdomain/n2_kprofile.py --ft`)
 
-Source: `rankdomain/out/n2f_bootstrap.csv` (variant ft, interval S, 2,000 paired resamples, both cells re-selected), one job per set and group as `rankdomain/n2f_summary.py` (n2f jobs; SIFT k = 500 from n2c2_sift500). Same-job ratios HRNN ms / arc ms; 'fast' = HRNN's fastest timed index, 'dp6' = the DP-6 reference. The original-decode values are in `n2_kprofile.md`.
+Source: `rankdomain/out/n2f_bootstrap.csv` (variant ft, interval S, 2,000 paired resamples, both cells re-selected), one job per set and group as `rankdomain/n2f_summary.py` (n2f jobs; SIFT k = 500 from n2c2_sift500). Same-job ratios HRNN ms / arc ms; 'fast' = HRNN's fastest timed index, 'dp6' = the matched HRNN index. The original-decode values are in `n2_kprofile.md`.
 
 ## Target 0.9
 

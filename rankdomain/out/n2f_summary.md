@@ -25,7 +25,7 @@ Sources: sift/s1: n2f_sift@s1, sift/k500: n2c2_sift500, gist/s1: n2f_gist@s1, gi
 | sift10m | s1 | fast | 6 | 6 | 1.38 | 1.01 | 5 / 0 / 1 | nan |
 | sift10m | s1 | dp6 | 6 | 6 | 1.44 | 1.01 | 5 / 0 / 1 | 1.47 |
 
-## D8 list (point ratio in [1 / 1.13, 1) = [0.885, 1))
+## Cells just below 1 (point ratio in [1 / 1.13, 1) = [0.885, 1))
 
 - t2i k 256 / 0.9 fast: 0.933 [0.914-0.956] (n2f_t2i@s1)
 - t2i k 256 / 0.9 dp6: 0.956 [0.939-1.153] (n2f_t2i@s1)

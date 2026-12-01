@@ -1,4 +1,4 @@
-# Stage-1 readout p23_sift10m (sift10m; n = 10,000,000, d = 128, test queries 5000; W = 64, k_pd = 100, k_ref [100], HRNN K [256, 500], served at every K)
+# Readout p23_sift10m (sift10m; n = 10,000,000, d = 128, test queries 5000; W = 64, k_pd = 100, k_ref [100], HRNN K [256, 500], served at every K)
 
 HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
 
@@ -13,7 +13,7 @@ HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; H
 | 256 | 1387 | 54.1 | 3233 | 3216 | 1164 | 2196 | 2188 | 1164 | 2296 |
 | 500 | 2170 | 103.2 | 8160 | 6144 | 2140 | 6148 | 4140 | 2140 | 6248 |
 
-Served measured = `[compactForServing] elem_size` after compaction minus 4d, plus the `kdist_matrix` bytes per point (from `hrnn_time_K<K>.log`); the kdist matrix is float32 x K, so that column equals the Table 5 convention 140 + 4K. It leaves out the RkNN graph (CSR of n K_knng entries, 4 B each, plus 8 B offsets per point), which compactForServing keeps and every query reads; 'served incl. RkNN graph' adds it (AG-V_p25 N4, 2026-10-12) and equals the J2 1.3 served formula 140 + 8K plus 8.
+Served measured = `[compactForServing] elem_size` after compaction minus 4d, plus the `kdist_matrix` bytes per point (from `hrnn_time_K<K>.log`); the kdist matrix is float32 x K, so that column equals the Table 5 convention 140 + 4K. It leaves out the RkNN graph (CSR of n K_knng entries, 4 B each, plus 8 B offsets per point), which compactForServing keeps and every query reads; 'served incl. RkNN graph' adds it and equals the served formula 140 + 8K plus 8.
 
 ## Speed per k and target: HRNN reference and the compact tier per k_ref
 
@@ -38,13 +38,13 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 | 0.95 | K256 ef100 th256 m50 | 1.548 | 11632 | 0.9561 | 1.517 (7977) r 0.9711 | 1.02 [1.06] |
 | 0.99 | K256 ef200 th256 m150 | 3.563 | 24926 | 0.9906 | 2.471 (12793) r 0.9903 | 1.44 [1.42] |
 
-## DP-6 cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference
+## Cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference
 
 | k_ref | cells decided | arc at least as fast (best cell) | same [interp] | HRNN does not reach | arc does not reach | min ratio | median ratio | max ratio | information: vs HRNN's fastest over every K incl. plain 500 |
 |---|---|---|---|---|---|---|---|---|---|
 | 100 | 6 | 6 (100 %) | 6 (100 %) | 0 | 0 | 1.02 | 1.48 | 1.65 | 6 (100 %), median 1.48 |
 
-## DP-3: compact-tier time per k_ref relative to the best k_ref at the cell (k in {10, 50, 100, 256} x targets 0.95, 0.99)
+## Compact-tier time per k_ref relative to the best k_ref at the cell (k in {10, 50, 100, 256} x targets 0.95, 0.99)
 
 | k_ref | k10 t0.95 | k10 t0.99 | k50 t0.95 | k50 t0.99 | k100 t0.95 | k100 t0.99 | k256 t0.95 | k256 t0.99 | worst |
 |---|---|---|---|---|---|---|---|---|---|
@@ -73,14 +73,14 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 | 0.95 | 100 | 0.9711 | 0.9561 | 0.996 | 0.997 | 0.987 | 0.980 | 0.996 | 0.996 | 0.852 | 0.917 | 0.939 | 0.980 | 0.059 | 0.975 | 0.985 | 0.997 | 0.778 | 0.865 | 0.966 | 600/166/7211 | 1.406/3.655 | 1.509/2.683 |
 | 0.99 | 100 | 0.9903 | 0.9906 | 0.996 | 0.996 | 0.994 | 0.994 | 0.995 | 0.995 | 0.943 | 0.968 | 0.977 | 0.994 | 0.254 | 0.974 | 0.985 | 0.997 | 0.910 | 0.961 | 0.964 | 600/166/12027 | 2.291/5.748 | 3.473/6.253 |
 
-## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref (P1.3 confirmation of DP-4; simulator values in K_stage0 9b)
+## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref
 
 | target | k_ref | k10 | k100 | k256 |
 |---|---|---|---|---|
 | 0.95 | 100 | 2472 | 5320 | 8123 |
 | 0.99 | 100 | 5074 | 9098 | 12989 |
 
-EN-6 (HRNN): rank of the fastest timed cell among the timed cells reaching the target, ordered by the counting-pass ndc (1 = fewest); per (k, target) at the reference K:
+HRNN: rank of the fastest timed cell among the timed cells reaching the target, ordered by the counting-pass ndc (1 = fewest); per (k, target) at the reference K:
 
 | k | 0.95 | 0.99 |
 |---|---|---|

@@ -1,4 +1,4 @@
-# AG-P26g (a): SIFT K=256 exact kNN table, the producer of data/cache/sift_knn256_f64.npy (rskip.scale.ground_truth -> knn_graph_gpu), output to scratch.
+# SIFT K=256 exact kNN table, the producer of data/cache/sift_knn256_f64.npy (rskip.scale.ground_truth -> knn_graph_gpu), output to scratch.
 import sys, time, hashlib, numpy as np, torch
 sys.path.insert(0, "rskip/src")
 from rskip.scale import knn_graph_gpu, load_dataset, settings

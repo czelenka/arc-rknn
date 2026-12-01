@@ -106,7 +106,7 @@ def gen():
             if env["MODE"] == "count":   # cells come from the job's own counting pass; estimate: s1 counting of the 9 k / 9, cells as one timed k
                 tot["count_s"] += 120; ms = [o["ms_mean"] for k in ("50", "100") for key, mm in js["runs"][k].items() for o in mm.values()]
                 n = 17; tot["arc_cells"] += n; tot["arc_calls"] += n * nv; tot["arc_s"] += nv * (n * OVH[s] + (ROUNDS + 1) * nq * sum(ms) / len(ms) * n / 1000 * CAL)
-                rep.append(f"  {s}/{g['g']}: k = 65 counting on the tuning half (Stage-1 grid, SELECT 3), about {n} cells x {nv} variants (estimate)")
+                rep.append(f"  {s}/{g['g']}: k = 65 counting on the tuning half (s1 grid, SELECT 3), about {n} cells x {nv} variants (estimate)")
                 continue
             lines = []
             for k in map(str, g["ks"]):

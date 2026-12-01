@@ -174,7 +174,7 @@ def main():
     H = {K: h for K in HK if (h := load_hrnn(D, K, serve and (K < 500 or sv == "2")))}
     e0 = A[krefs[-1]]["env"]; n, d, nq = e0["n"], e0["d"], e0["nq"]; truth = e0["truth"]
     ds = env.get("DS", a.job)
-    L = [f"# Stage-1 readout {a.job} ({ds}; n = {n:,}, d = {d}, test queries {nq}; W = {W}, k_pd = {KPD}, k_ref {krefs}, HRNN K {HK}{(', served at every K' if sv == '2' else ', served below 500') if serve else ''})", "",
+    L = [f"# Readout {a.job} ({ds}; n = {n:,}, d = {d}, test queries {nq}; W = {W}, k_pd = {KPD}, k_ref {krefs}, HRNN K {HK}{(', served at every K' if sv == '2' else ', served below 500') if serve else ''})", "",
          "HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, "
          "else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). "
          "ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.", ""]
@@ -205,7 +205,7 @@ def main():
         rows.append([K, f(float(bs[1]), 0) if bs else "-", f(int(brss[1]) / 2 ** 20, 1) if brss else "-", f(plain, 0), f(144 + 12 * K, 0),
                      f(served, 0) if h and h["served"] else "(plain)", f(served + rg, 0) if h and h["served"] else "(plain)", f(140 + 8 * K, 0), f(140 + 4 * K, 0), f(m["rss_kb"] * 1024 / n - 4 * d, 0) if "rss_kb" in m else "-"])
     md(L, ["K", "build s", "build RSS GB", "plain file B/pt", "plain formula 144+12K", "served measured B/pt (compacted block + float32 kdist)", "served incl. RkNN graph B/pt", "served formula 140+8K", "Table 5 140+4K", "timed RSS B/pt - 4d"], rows)
-    L += ["Served measured = `[compactForServing] elem_size` after compaction minus 4d, plus the `kdist_matrix` bytes per point (from `hrnn_time_K<K>.log`); the kdist matrix is float32 x K, so that column equals the Table 5 convention 140 + 4K. It leaves out the RkNN graph (CSR of n K_knng entries, 4 B each, plus 8 B offsets per point), which compactForServing keeps and every query reads; 'served incl. RkNN graph' adds it (AG-V_p25 N4, 2026-10-12) and equals the J2 1.3 served formula 140 + 8K plus 8.", ""]
+    L += ["Served measured = `[compactForServing] elem_size` after compaction minus 4d, plus the `kdist_matrix` bytes per point (from `hrnn_time_K<K>.log`); the kdist matrix is float32 x K, so that column equals the Table 5 convention 140 + 4K. It leaves out the RkNN graph (CSR of n K_knng entries, 4 B each, plus 8 B offsets per point), which compactForServing keeps and every query reads; 'served incl. RkNN graph' adds it and equals the served formula 140 + 8K plus 8.", ""]
     # ---- cells
     cells_out = []
     L += ["## Speed per k and target: HRNN reference and the compact tier per k_ref", ""]
@@ -232,7 +232,7 @@ def main():
             rows.append(r)
         L += [f"### k = {k} (truth {tot:,} members over {nq} queries, mean {tot / nq:.1f})", ""]; md(L, head, rows)
     # ---- count of the 16 headline cells per kref
-    L += ["## DP-6 cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference", ""]
+    L += ["## Cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference", ""]
     rows = []
     for K in krefs:
         cs = [c for c in cells_out if c["kref"] == K and c["k"] in DP6_KS and c["target"] in DP6_T]
@@ -248,7 +248,7 @@ def main():
     md(L, ["k_ref", "cells decided", "arc at least as fast (best cell)", "same [interp]", "HRNN does not reach", "arc does not reach", "min ratio", "median ratio", "max ratio",
            "information: vs HRNN's fastest over every K incl. plain 500"], rows)
     # ---- compact-tier time per k_ref relative to the best k_ref
-    L += ["## DP-3: compact-tier time per k_ref relative to the best k_ref at the cell (k in {10, 50, 100, 256} x targets 0.95, 0.99)", ""]
+    L += ["## Compact-tier time per k_ref relative to the best k_ref at the cell (k in {10, 50, 100, 256} x targets 0.95, 0.99)", ""]
     head = ["k_ref"] + [f"k{k} t{t}" for k in DP6_KS for t in DP3_T] + ["worst"]; rows = []
     for K in krefs:
         r = [K]; worst = 0
@@ -282,7 +282,7 @@ def main():
         md(L, ["target", "k_ref", "arc R", "HRNN R", "arc P", "HRNN P", "arc F1", "HRNN F1", "arc macro P", "HRNN macro P", "arc R p1", "R p5", "R p10", "R p50", "R=1 frac",
                "arc P p1", "P p5", "P p50", "HRNN R p1", "HRNN R p5", "HRNN P p1", "arc ndc nav/list/cont", "arc ms p50/p99", "HRNN ms p50/p99"], rows)
     # ---- counting pass (tuning half): compact count at 0.99 per k and kref; rank of the fastest HRNN cell by counting-pass ndc
-    L += ["## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref (P1.3 confirmation of DP-4; simulator values in K_stage0 9b)", ""]
+    L += ["## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref", ""]
     kk = sorted({int(x) for K in krefs if A[K]["cnt"] for x in A[K]["cnt"]["explore"]})
     rows = []
     for t in (0.95, 0.99):
@@ -294,7 +294,7 @@ def main():
                 r.append(f(min(v), 0) if v else "-")
             rows.append(r)
     md(L, ["target", "k_ref"] + [f"k{k}" for k in kk], rows)
-    L += ["EN-6 (HRNN): rank of the fastest timed cell among the timed cells reaching the target, ordered by the counting-pass ndc (1 = fewest); per (k, target) at the reference K:", ""]
+    L += ["HRNN: rank of the fastest timed cell among the timed cells reaching the target, ordered by the counting-pass ndc (1 = fewest); per (k, target) at the reference K:", ""]
     rows = []
     for k in KS:
         r = [k]

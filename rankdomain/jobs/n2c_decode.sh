@@ -60,7 +60,7 @@ ARCIN=${RC_RUN_DIR:-rankdomain}/arcin
 run_logged "$OUT/arc_export.log" env KREF=$KREF DEC=$CODE_NAME ${KTAB:+KTAB=$KTAB} python rankdomain/arc_export.py $SHORT $KS_TIMED $ARCIN --fmt P1 --kh 64 --kref $KREF --drop
 md5sum $ARCIN/* >> "$OUT/inputs.md5"
 name=arc_kref${KREF}_dec; CACHE=data/cache/arcidx_${SHORT}_${name}_M${M}_efC${EFC}_${VARIANT}.idx
-[ -f $CACHE ] || { echo "missing index cache $CACHE (Stage-1 graph)"; exit 2; }
+[ -f $CACHE ] || { echo "missing index cache $CACHE (s1 graph)"; exit 2; }
 md5sum $CACHE.sum >> "$OUT/inputs.md5"; ls -la --time-style=full-iso $CACHE >> "$OUT/inputs.md5"
 LC=${RC_RUN_DIR:-/tmp/n2c_$$}/arcidx.idx; cp $CACHE $LC; cp $CACHE.sum $LC.sum; CACHE=$LC   # job-local copy: no arm can write the shared cache
 PDCD=${RC_RUN_DIR:-/tmp/n2c_$$}/pdc; mkdir -p "$PDCD"; f=data/cache/rd_${SHORT}_pdc${KPD}_W$W

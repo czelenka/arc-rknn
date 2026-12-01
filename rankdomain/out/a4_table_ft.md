@@ -1,6 +1,6 @@
 # Distance computations at the final timed cells (rankdomain/a4_table_ft.py)
 
-Cells of `n2_kprofile_ft.csv` (jobs n2f_<set>@s1, table decode; HRNN = its fastest index). ARC counts on the test queries, HRNN counts on the tuning queries (count csv of the Stage-1 job). count ratio = HRNN ndc / ARC ndc. Yield = members found per evaluated point.
+Cells of `n2_kprofile_ft.csv` (jobs n2f_<set>@s1, table decode; HRNN = its fastest index). ARC counts on the test queries, HRNN counts on the tuning queries (count csv of the s1 job). count ratio = HRNN ndc / ARC ndc. Yield = members found per evaluated point.
 
 ## Target 0.9
 

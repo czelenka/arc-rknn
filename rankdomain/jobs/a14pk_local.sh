@@ -4,6 +4,6 @@
 #   bash rankdomain/jobs/a14pk_local.sh  -> rankdomain/out/a14pk/topo_<ds>_arc_M16_kref256.json (unit a14pk|kpd100|W64|k<k>)
 set -euo pipefail
 export SIM_CODE=c2m48:64:drop SIM_OUT=rankdomain/out/a14pk THREADS=${THREADS:-8} TIERS=a14pk KPDS=100 WS=64 KS=10,100,256
-export PYTHON=${PYTHON:-rskip/.venv/Scripts/python.exe}
+export PYTHON=${PYTHON:-python}
 for ds in sift gist msmarco_holdout; do bash rankdomain/sim_job.sh $ds arc; done
 echo "a14pk done"

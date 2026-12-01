@@ -1,6 +1,6 @@
-# Table 7 on k_ref 100 graphs (rankdomain/w18_sim_table.py, W-18 items 1, 2, 9)
+# Table 7 on k_ref 100 graphs (rankdomain/w18_sim_table.py)
 
-Readout of the W-18 simulator jobs (rankdomain/jobs/w18_sim.sh; 2026-11-14): Table 7 on graphs with k_ref 100, six sets.
+Readout of the simulator jobs (rankdomain/jobs/w18_sim.sh): Table 7 on graphs with k_ref 100, six sets.
 
 ## Top block: search of Arc-64 on the arc graph
 

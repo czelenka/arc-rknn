@@ -45,7 +45,7 @@
  "n": 973000,
  "d": 1536,
  "nq": 1000,
- "queries": "data/hrnn/dbpedia_holdout/query_test.fbin (AG-3 test half)",
+ "queries": "data/hrnn/dbpedia_holdout/query_test.fbin (test half)",
  "eta": 0.005,
  "ks": [
   8,

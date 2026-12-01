@@ -325,7 +325,7 @@ def check_n2c(mode):
         else: t = repr(float(r["fam"])); cmp((job, "ratio", k, t, v), float(r["value"])); cmp((job, "cost", k, t, v), float(r["cells"]))
     for job in txt:
         sec = refmd.split(f"## {job} ")[1].split("\n## ")[0]
-        a_ref = re.search(r"- Anchor: code / Stage-1 ms over (\d+) common cells: median ([\d.]+), range ([\d.]+)-([\d.]+)\.", sec)
+        a_ref = re.search(r"- Anchor: code / s1 ms over (\d+) common cells: median ([\d.]+), range ([\d.]+)-([\d.]+)\.", sec)
         a_new = re.search(r"- Anchor \(a\): code / source job \S+ ms over (\d+) common cells: median ([\d.]+), range ([\d.]+)-([\d.]+) ", txt[job])
         e_ref = re.search(r"\(every field but ms, (\d+) cells x (\d+) queries\): (\d+) differences", sec)
         e_new = re.search(r"\(every field but ms, within the job, (\d+) cells x (\d+) queries\): (\d+) differing records", txt[job])

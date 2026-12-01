@@ -1,4 +1,4 @@
-# Lift ablation on six sets (AG-W16a, 2026-11-12)
+# Lift ablation on six sets
 
 Simulator counts (`rankdomain/sim_search.py`), tuning queries, HNSW M 16, k_ref 256, code c2m48:64:drop. Arms: `raw` = HNSW over the
 original points ("no lift"), `plain` = lift [x, sqrt(R^2 - r^2), 0] without the arc, `arc` = the arc lift. Query distances and the

@@ -7,10 +7,10 @@
 # (served K = 256 on every set and cell used here) and the arc compact tier at k_ref 100, from rankdomain/out/stage1_s1_<set>.csv
 # (stage2_p21_<set>_compact.csv for msong, dbpedia). Readout per set, k, target, method and thread count: QPS = reps x nq / wall of a
 # timed pass, median over the passes; speedup over one thread (same placement: first T CPUs, memory interleaved over all NUMA nodes);
-# QPS ratio arc / HRNN; the bridge run (one thread, CPU 0, memory on node 0 = the Stage-1 placement) against 1000 / Stage-1 ms.
-# Determinism: every throughput line's macro recall, micro recall, macro precision and mean returned equal the Stage-1 timed run of the
+# QPS ratio arc / HRNN; the bridge run (one thread, CPU 0, memory on node 0 = the s1 placement) against 1000 / s1 ms.
+# Determinism: every throughput line's macro recall, micro recall, macro precision and mean returned equal the s1 timed run of the
 # same cell (HRNN: hrnn_time_K256.csv; arc: arc_cpp_*_kref100 JSON, precision from its per-query records), and the result hash is equal
-# across thread counts and placements; for HRNN the hash also equals the FNV hash of the Stage-1 result dump of pass 0.
+# across thread counts and placements; for HRNN the hash also equals the FNV hash of the s1 result dump of pass 0.
 import sys, re, csv, argparse, pathlib, statistics
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -99,7 +99,7 @@ def rss_gb(D):
 
 
 def refs(st, D, use_ref):
-    """Stage-1 (or in-job ref/) values per cell: recall, micro, precision, returned (+ HRNN dump hash)"""
+    """s1 (or in-job ref/) values per cell: recall, micro, precision, returned (+ HRNN dump hash)"""
     sys.path.insert(0, str(ROOT / "rankdomain")); import stage1_table as s1
     R = D / "ref" if use_ref else ROOT / "results" / STAGE1[st] / "out"
     out = {}
@@ -120,18 +120,18 @@ def fmt(x, n=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sets", default=",".join(SETS)); ap.add_argument("--suffix", default="", help="job dirs p33_<set><suffix>, e.g. _r2 for the re-runs"); ap.add_argument("--prefix", default="p33_", help="job dirs <prefix><set><suffix>, e.g. p33f_ for the table-decode re-time (D12)"); ap.add_argument("--job", default="", help="one job dir (results/<job>/out), e.g. p33_smoke")
-    ap.add_argument("--ref", action="store_true", help="compare against the job's own ref/ runs instead of the Stage-1 dirs")
+    ap.add_argument("--sets", default=",".join(SETS)); ap.add_argument("--suffix", default="", help="job dirs p33_<set><suffix>, e.g. _r2 for the re-runs"); ap.add_argument("--prefix", default="p33_", help="job dirs <prefix><set><suffix>, e.g. p33f_ for the table-decode re-time"); ap.add_argument("--job", default="", help="one job dir (results/<job>/out), e.g. p33_smoke")
+    ap.add_argument("--ref", action="store_true", help="compare against the job's own ref/ runs instead of the s1 dirs")
     ap.add_argument("--out", default=str(ROOT / "rankdomain/out/p33_throughput"))
     ap.add_argument("--results", default=str(ROOT / "results"), help="where the fetched p33 job dirs are (<results>/<job>/out)")
     a = ap.parse_args()
     jobs = [("sift" if a.job == "p33_smoke" else a.job.removeprefix("p33_"), a.job)] if a.job else [(s, f"{a.prefix}{s}{a.suffix}") for s in a.sets.split(",")]
-    L = ["# P3.3 multi-thread throughput (inter-query parallelism, one node per set)", "",
+    L = ["# Multi-thread throughput (inter-query parallelism, one node per set)", "",
          "QPS = reps x nq / wall time of one timed pass over the test half (each thread answers whole queries; dynamic schedule, one query per "
          "iteration), median over the passes. Placement: T threads on the first T CPUs (numactl --physcpubind, OMP_PROC_BIND=close, "
          "OMP_PLACES=threads), memory interleaved over all NUMA nodes; speedup = QPS(T) / QPS(1) in that placement. Bridge = one thread on "
-         "CPU 0 with memory on node 0 (the Stage-1 placement), shown as QPS x Stage-1 ms / 1000 (1.00: the throughput mode at one thread "
-         "matches the Stage-1 latency). ratio = QPS arc / QPS HRNN at equal thread count. HRNN: served K = 256 (DP-6 reference); arc: compact "
+         "CPU 0 with memory on node 0 (the s1 placement), shown as QPS x s1 ms / 1000 (1.00: the throughput mode at one thread "
+         "matches the s1 latency). ratio = QPS arc / QPS HRNN at equal thread count. HRNN: served K = 256 (matched HRNN index); arc: compact "
          "tier k_ref 100, W 64, k_pd 100, c2m48. Configurations: the single-thread readout's fastest cell reaching the target.", ""]
     rows_csv = []
     for st, job in jobs:
@@ -181,7 +181,7 @@ def main():
             if m_ == "hrnn" and s and b: drift.append(s[0] / statistics.median(b) - 1)
         if drift: L += [f"Sentinel (HRNN T{Ts[-1]} once more at the end of the job): QPS change {min(drift):+.1%} to {max(drift):+.1%} over {len(drift)} cells.", ""]
         L += ["Determinism: " + ("every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across "
-                                 "thread counts and placements; HRNN hash = Stage-1 dump hash)" if not det_bad else "DIFF:"), ""]
+                                 "thread counts and placements; HRNN hash = s1 dump hash)" if not det_bad else "DIFF:"), ""]
         L += [f"- {x}" for x in det_bad] + ([""] if det_bad else [])
         nl = numa_lines(D)
         L += ["Placement ([numa] lines of the job):", ""] + [f"- `{x[:220]}`" for x in nl] + [""] if nl else ["Placement: numa.txt missing", ""]

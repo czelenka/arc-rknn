@@ -387,7 +387,7 @@ int main(int argc, char* argv[]) {
         ("code", po::value<std::string>(&code_pre)->default_value(""), "code file prefix without _<filter>")
         ("M", po::value<int>(&M)->default_value(16), "HNSW M")
         ("efC", po::value<int>(&efC)->default_value(200), "HNSW ef_construction")
-        ("seed", po::value<int>(&seed)->default_value(1), "HNSW level-generator seed (P2.7 build variance; part of the cache key when not 1)")
+        ("seed", po::value<int>(&seed)->default_value(1), "HNSW level-generator seed (build variance runs; part of the cache key when not 1)")
         ("mgrid", po::value<std::string>(&mgrid_str)->default_value("10,20,50,100,200,500,1000"), "m values (ef = max(m, 16))")
         ("fixed", po::value<int>(&fixed)->default_value(1), "run the fixed-m runs (top-m by lifted distance, then filter)")
         ("patience", po::value<std::string>(&pat_str)->default_value(""), "best-first runs: patience values in pops (empty: none)")
@@ -416,19 +416,19 @@ int main(int argc, char* argv[]) {
         ("pq", po::value<int>(&pq)->default_value(1), "write per-query records of the timed cells (<out>_pq.bin)")
         ("code_fmt", po::value<std::string>(&code_fmt)->default_value(""), "tail format of the block rows U|P1|P2 (empty: the export's _fmt.txt, else U)")
         ("selfcheck", po::value<size_t>(&selfcheck)->default_value(997), "block decode vs array decode on every N-th point, k = 8..max(256, last knot), all tail formats and the head (0: off)")
-        ("build_extra", po::value<std::string>(&bextra_path)->default_value(""), "EN-4: build the graph on these n x 2 extra coordinates, then store --extra in the blocks")
+        ("build_extra", po::value<std::string>(&bextra_path)->default_value(""), "build the graph on these n x 2 extra coordinates, then store --extra in the blocks")
         ("graph_from", po::value<std::string>(&gfrom_path)->default_value(""), "copy the topology of this hnswlib file over d+2 floats instead of building (arc_insert --export)")
-        ("build_only", po::value<int>(&build_only)->default_value(0), "EN-3: stop after the build (and the cache save); the JSON holds the build record")
-        ("count_threads", po::value<int>(&cthreads)->default_value(0), "EN-1: OpenMP threads of the counting passes (0: --threads)")
+        ("build_only", po::value<int>(&build_only)->default_value(0), "stop after the build (and the cache save); the JSON holds the build record")
+        ("count_threads", po::value<int>(&cthreads)->default_value(0), "OpenMP threads of the counting passes (0: --threads)")
         ("count_only", po::value<int>(&count_only)->default_value(0), "count every cell on every query (explore_nq = nq), select, write, stop: no timed rounds")
         ("cells_from", po::value<std::string>(&cells_path)->default_value(""), "time these cells (lines 'k key g', the _sel.txt of a counting run) instead of exploring")
-        ("decode_bench", po::value<std::string>(&bench_path)->default_value(""), "EN-9: ns per head / tail decode (U, P1, P2) and per distance, written to this JSON")
+        ("decode_bench", po::value<std::string>(&bench_path)->default_value(""), "ns per head / tail decode (U, P1, P2) and per distance, written to this JSON")
         // multi-thread throughput mode; off (0) nothing below changes
-        ("tp_threads", po::value<int>(&tp_threads)->default_value(0), "P3.3 throughput: instead of the timed rounds and the counting pass, "
+        ("tp_threads", po::value<int>(&tp_threads)->default_value(0), "throughput mode: instead of the timed rounds and the counting pass, "
          "--rounds passes over the --cells_from cells on this many OpenMP threads, each answering whole queries (0: off; needs --pin -1). "
          "Per cell, two untimed passes over the queries before round 0 (warm-up, calibration: reps = ceil(tp_min_ms / its wall)); every timed pass "
          "answers the query set reps times in one loop (query i % nq); results of the first repetition are evaluated. Lines in <out>_tp.csv")
-        ("tp_min_ms", po::value<double>(&tp_min_ms)->default_value(2000.0), "P3.3: minimum wall time of a timed pass in throughput mode (sets reps)")
+        ("tp_min_ms", po::value<double>(&tp_min_ms)->default_value(2000.0), "minimum wall time of a timed pass in throughput mode (sets reps)")
         // table decode of the tail: off (0) nothing below changes
         ("fast_tail", po::value<int>(&fast_tail)->default_value(0), "tail decode (P1, k > KH) as exp(h_{j-1} eta / m + L[b] / m) with a per-k table "
          "L[b] = log((1 - s) + s exp(eta (b + lo))) over the knot byte b: one exp per decode instead of exp, log, exp and the bracket exp; same radii up to rounding")

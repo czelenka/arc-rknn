@@ -1,4 +1,4 @@
-# Insertion prototype, C++ side (side experiment, not in the paper): inputs of arc_insert.cpp
+# Insertion prototype, C++ side: inputs of arc_insert.cpp
 # (rskip/third_party/hrnn/src) and the readout of the state it leaves.
 #   export: the start state of ins_e2e.py as raw arrays (vectors, split, code of the 90 % set, frozen codec with its rate tables,
 #           lift, power-distance lists pdc100_W64 with their keys) plus two self-checks for the C++ side (served radii of the 90 %

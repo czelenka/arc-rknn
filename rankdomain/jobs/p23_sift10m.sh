@@ -38,7 +38,7 @@ case ${1:-launch} in
   launch)
     e=; for v in "${ENVS[@]}"; do e="$e --env $v"; done
     echo "$RC run $HOST --name $NAME --time $TIME --cpus 32 --mem $MEM${PART:+ --partition $PART}$e -- bash rankdomain/jobs/p23_sift10m.sh run"
-    echo "# before launch: apply review/agents/AG-9_driver.diff to rankdomain/same_node_job.sh (ARCIN_FROM, HRNN_OPTIONAL) and commit/push the rev"
+    echo "# rankdomain/same_node_job.sh reads ARCIN_FROM and HRNN_OPTIONAL"
     echo "# readout: $RC fetch $NAME; python rankdomain/stage1_table.py results/$NAME/out; python rankdomain/check_timing.py results/$NAME/out";;
   run)
     D=data/hrnn/$DS

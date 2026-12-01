@@ -1,6 +1,6 @@
-# Order of the continuation, timed: power distance (D / kk) against plain distance (pl) (W-18 item 7)
+# Order of the continuation, timed: power distance (D / kk) against plain distance (pl)
 
-Source `rankdomain/w18t_table.py popkey`; jobs `w18pk_<set>` (n2f_decode.sh count group, cells rankdomain/jobs/w18t/pk_<set>): Stage-1 grid (W 64, k_pd 100, E 8-24, L 2-5, patience 0-384) counted on the tuning half with the continuation in D, kk and pl order, SELECT 3 per family and target, the selection timed on the test half (ft). Power arm: families `sl pl` (no continuation) and `sl pl +o`; plain arm: `sl pl` and `sl pl +opl`. Timed: the fastest timed cell of the arm reaching the target on the test half; count: the lowest ndc of the arm reaching the target on the tuning half (every counted cell, the quantity of Table 7). Ratios plain / power.
+Source `rankdomain/w18t_table.py popkey`; jobs `w18pk_<set>` (n2f_decode.sh count group, cells rankdomain/jobs/w18t/pk_<set>): s1 grid (W 64, k_pd 100, E 8-24, L 2-5, patience 0-384) counted on the tuning half with the continuation in D, kk and pl order, SELECT 3 per family and target, the selection timed on the test half (ft). Power arm: families `sl pl` (no continuation) and `sl pl +o`; plain arm: `sl pl` and `sl pl +opl`. Timed: the fastest timed cell of the arm reaching the target on the test half; count: the lowest ndc of the arm reaching the target on the tuning half (every counted cell, the quantity of Table 7). Ratios plain / power.
 
 ## sift (node35)
 

@@ -39,7 +39,7 @@ def load_base(ds):
 
 def load_test_queries(ds):
     f = f"data/hrnn/{DIR[ds]}/query_test.fbin"
-    if os.path.exists(f): return np.ascontiguousarray(fbin(f)), f + " (AG-3 test half)"
+    if os.path.exists(f): return np.ascontiguousarray(fbin(f)), f + " (test half)"
     from arcdata import load
     return np.ascontiguousarray(load(ds)[1]), "standard queries via arcdata.load (no test half yet)"
 

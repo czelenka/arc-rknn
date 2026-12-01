@@ -1,4 +1,4 @@
-# One Arc configuration per recall target at every tuned k, timed (W-19, D25)
+# One Arc configuration per recall target at every tuned k, timed
 
 Source `rankdomain/w19_timed.py`; jobs w19o_sift_r2b, w19o_gist, w19o_t2i, w19o_msong, w19o_dbpedia, w19o_msmarco (rankdomain/jobs/n2f_decode.sh group o, cells rankdomain/jobs/w19/o_<set>): per tuned k (10, 50, 100, 256) and target, Arc with the one configuration of the target (rankdomain/out/w19/onecfg.csv, chosen on the tuning queries), Arc's cell tuned per k and HRNN's fastest index and cell (both from n2f, re-timed), all in one job on one node, test queries. Speed-up = HRNN ms / Arc ms; interval from 2,000 paired resamples of the test queries with both cells fixed. `n2f`: speed-up of the tuned cells in the n2f jobs (the paper's numbers, fastest index). `predicted`: n2f speed-up divided by the ratio of distance computations one / tuned on the tuning queries. Bold recall: target missed on the test queries.
 

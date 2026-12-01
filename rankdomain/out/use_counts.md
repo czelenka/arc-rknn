@@ -1,4 +1,4 @@
-# P2.8: reverse-neighbour counts of the test queries at k in {10, 50, 100, 256} (arc compact tier, k_ref 100, vs HRNN served K = 256)
+# Reverse-neighbour counts of the test queries at k in {10, 50, 100, 256} (arc compact tier, k_ref 100, vs HRNN served K = 256)
 
 Counts = `returned` per query in the timed cell the readout picks (fastest timed cell with macro recall >= t); no search was rerun. Exact counts from `data/hrnn/<ds>/rknn_gt_test_k<k>.bin`. rho = Spearman correlation of the counts with the exact counts over the test queries (ties averaged). err = mean over queries with exact > 0 of |count - exact| / exact. bias = sum(count) / sum(exact) - 1 (false positives inflate it). ms = timed cell mean ms per query. 'sum' rows: ms per query added over the four k, and the ratio HRNN / arc.
 

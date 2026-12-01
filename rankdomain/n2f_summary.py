@@ -4,7 +4,7 @@
 # One source job per (set, group): the n2f jobs (one node, both methods, ft) for k <= 256 and k = 500; SIFT k = 500 from n2c2_sift500 (ft
 # already timed there). Per set and reference (fast = HRNN's fastest timed index at any K; dp6 = smallest served K >= 256 reaching
 # the target, else plain K = 500): cells at least as fast (point ratio >= 1), median ratio, bootstrap side counts (above / below / straddles 1;
-# variant S, rankdomain/n2f_bootstrap.py). D8 list: cells with a point ratio in [1 / 1.13, 1).
+# variant S, rankdomain/n2f_bootstrap.py). Also listed: cells with a point ratio in [1 / 1.13, 1).
 import csv, sys, pathlib, statistics
 OUT = pathlib.Path(__file__).resolve().parent / "out"
 TAB = pathlib.Path(__file__).resolve().parent / "paper" / "tab"
@@ -47,7 +47,7 @@ def main():
          "| set | group | reference | cells | at least as fast | median | min | above / below / straddles | source-job median |", "|---|---|---|---|---|---|---|---|---|"]
     for r in summ:
         L.append(f"| {r['set']} | {r['group']} | {r['reference']} | {r['cells']} | {r['won']} | {r['median']:.2f} | {r['min']:.2f} | {r['above']} / {r['below']} / {r['straddles']} | {r['s1_median']:.2f} |")
-    L += ["", f"## D8 list (point ratio in [1 / 1.13, 1) = [{D8:.3f}, 1))", ""]
+    L += ["", f"## Cells just below 1 (point ratio in [1 / 1.13, 1) = [{D8:.3f}, 1))", ""]
     L += [f"- {d['set']} k {d['k']} / {d['target']} {d['reference']}: {d['ratio']:.3f} [{d['lo']:.3f}-{d['hi']:.3f}] ({d['job']})" for d in d8] or ["- none"]
     (OUT / "n2f_summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Simulator job: HNSW builds of the requested arms, then the tier searches (graph, compact, A14, list) at
+# Simulator job: HNSW builds of the requested arms, then the tier searches (graph, compact, queue-key ablation, list) at
 # k in {10, 100, 256} on the tuning half, then the --dp readout. Resumable: graphs are cached as data/cache/sim_<ds>_<arm>_kref<kref>_M<M>.npz
 # (skipped when present), every (tier, kpd, W, k) unit is one entry of <out>/topo_<ds>_<arm>_M<M>_kref<kref>.json, flushed after
 # each unit and skipped when present. One python process per arm and stage, so memory is freed between arms.

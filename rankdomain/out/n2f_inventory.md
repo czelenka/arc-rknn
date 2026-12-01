@@ -1,6 +1,6 @@
-# N2 fast-tail inventory
+# Fast-tail inventory
 
-Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in the ft json; HRNN cell in hrnn_time_K<K>.csv of the same job). arc_cfg / dp6_cfg / fast_cfg from `out/n2_kprofile.csv` (dp6 = HRNN DP-6 reference cell, fast = HRNN's fastest cell at any K); SIFT-10M from `out/stage2_p23_sift10m_hm.csv` (hrnn_cfg = DP-6 cell; the fastest-K cell config is not stored there, only its ms).
+Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in the ft json; HRNN cell in hrnn_time_K<K>.csv of the same job). arc_cfg / dp6_cfg / fast_cfg from `out/n2_kprofile.csv` (dp6 = HRNN cell of the matched index, fast = HRNN's fastest cell at any K); SIFT-10M from `out/stage2_p23_sift10m_hm.csv` (hrnn_cfg = dp6 cell; the fastest-K cell config is not stored there, only its ms).
 
 ## Job record counts
 
@@ -13,7 +13,7 @@ Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in
 
 ## Coverage per set and k
 
-| set | k | targets | arc ft | arc code | HRNN fast timed | HRNN DP-6 timed | fast = DP-6 cell | job |
+| set | k | targets | arc ft | arc code | HRNN fast timed | HRNN dp6 timed | fast = dp6 cell | job |
 |---|---|---|---|---|---|---|---|---|
 | sift | 10 | 4 | 4/4 | 4/4 | 4/4 | 3/4 | 3/4 | n2c2_sift |
 | sift | 50 | 4 | 4/4 | 4/4 | 4/4 | 1/4 | 1/4 | n2c2_sift |
@@ -172,7 +172,7 @@ Source `rankdomain/jobs/n2f_inventory.py`. Timed = in an n2c2_* job (arc cell in
 | 256 | 0.95 | arc_ft,hrnn_fast,hrnn_dp6 | sl_k100_e24_l5_o64p32D:pl g64 | K256 ef100 th256 m50 | (not listed; bestK ms 1.5961894 at K256) |
 | 256 | 0.99 | arc_ft,hrnn_fast,hrnn_dp6 | sl_k100_e24_l5_o64p96D:pl g64 | K256 ef200 th256 m150 | (not listed; bestK ms 3.6844578 at K256) |
 
-## Untimed HRNN cells to time, per set and index K (distinct (k, cell); sift10m lists only the DP-6 cells, its fastest-K cells are not stored)
+## Untimed HRNN cells to time, per set and index K (distinct (k, cell); sift10m lists only the dp6 cells, its fastest-K cells are not stored)
 
 - sift: K256: 6 cells; total 6
 - gist: K256: 16 cells; K500: 17 cells; total 33

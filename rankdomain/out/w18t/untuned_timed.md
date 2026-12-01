@@ -1,4 +1,4 @@
-# Untuned k timed: each method at k' with its configuration of the next larger tuned k (W-18 item 5)
+# Untuned k timed: each method at k' with its configuration of the next larger tuned k
 
 Source `rankdomain/w18t_table.py untuned`; jobs `w18u_<set>` (rankdomain/jobs/n2f_decode.sh, cells rankdomain/jobs/w18t/u_<set>, map.csv there); Arc and HRNN timed in the same job on one node. Arc: its selected cell (n2f, variant ft) at the next larger tuned k and the target; HRNN: its fastest index and cell there (n2_kprofile_ft.csv fast_cfg); both unchanged at k'. `reached`: recall at k' >= target. `tuned ratio`: the n2f ratio of the same two cells at their tuned k.
 

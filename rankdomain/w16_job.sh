@@ -9,7 +9,7 @@
 #                                                       the dp2 readout "best over kpd and W <= 64" needs
 #   -> rankdomain/out/w16/topo_<ds>_<arm>_M16_kref256.json, logs next to them; readout: rankdomain/w16_lift_table.py
 set -uo pipefail
-export SIM_CODE=c2m48:64:drop SIM_OUT=rankdomain/out/w16 THREADS=${THREADS:-6} PYTHON=rskip/.venv/Scripts/python.exe
+export SIM_CODE=c2m48:64:drop SIM_OUT=rankdomain/out/w16 THREADS=${THREADS:-6} PYTHON=python
 export TIERS=graph,compact WS=${WS:-16,32,64} PYTHONIOENCODING=utf-8 CUDA_VISIBLE_DEVICES=
 mkdir -p $SIM_OUT
 one() { ds=$1; shift; echo "$(date '+%F %T') start $ds $* KPDS=${KPDS:-} WS=$WS"; bash rankdomain/sim_job.sh $ds ${@:-arc raw plain}; echo "$(date '+%F %T') end $ds $* rc=$?"; }

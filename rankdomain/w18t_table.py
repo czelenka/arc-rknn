@@ -45,7 +45,7 @@ def rsuf(sets):  # a set given as <set>_r<n> reads the rerun job w18u_<set>_r<n>
 
 
 def untuned(sets):
-    rows, L = [], ["# Untuned k timed: each method at k' with its configuration of the next larger tuned k (W-18 item 5)", "",
+    rows, L = [], ["# Untuned k timed: each method at k' with its configuration of the next larger tuned k", "",
                    "Source `rankdomain/w18t_table.py untuned`; jobs `w18u_<set>` (rankdomain/jobs/n2f_decode.sh, cells rankdomain/jobs/w18t/u_<set>, "
                    "map.csv there); Arc and HRNN timed in the same job on one node. Arc: its selected cell (n2f, variant ft) at the next larger tuned k and the "
                    "target; HRNN: its fastest index and cell there (n2_kprofile_ft.csv fast_cfg); both unchanged at k'. `reached`: recall at k' >= target. "
@@ -82,8 +82,8 @@ def untuned(sets):
 
 def popkey(sets):
     PW, PL = {"sl pl", "sl pl +o"}, {"sl pl", "sl pl +opl"}
-    rows, L = [], ["# Order of the continuation, timed: power distance (D / kk) against plain distance (pl) (W-18 item 7)", "",
-                   "Source `rankdomain/w18t_table.py popkey`; jobs `w18pk_<set>` (n2f_decode.sh count group, cells rankdomain/jobs/w18t/pk_<set>): Stage-1 grid "
+    rows, L = [], ["# Order of the continuation, timed: power distance (D / kk) against plain distance (pl)", "",
+                   "Source `rankdomain/w18t_table.py popkey`; jobs `w18pk_<set>` (n2f_decode.sh count group, cells rankdomain/jobs/w18t/pk_<set>): s1 grid "
                    "(W 64, k_pd 100, E 8-24, L 2-5, patience 0-384) counted on the tuning half with the continuation in D, kk and pl order, SELECT 3 per family "
                    "and target, the selection timed on the test half (ft). Power arm: families `sl pl` (no continuation) and `sl pl +o`; plain arm: `sl pl` "
                    "and `sl pl +opl`. Timed: the fastest timed cell of the arm reaching the target on the test half; count: the lowest ndc of the arm reaching "
@@ -120,10 +120,10 @@ def list500(job="w18m_msmarco"):
     D = RES / job / "out"; env = S.load_env(D); sv2 = env.get("HRNN_SERVE", "1") == "2"
     Ar = S.load_arc(D, 100, 100, "_list"); A = [c for c in Ar["cells"] if c["tier"] == "list"]; H = hrnn_all(D, sv2)
     ft = Ar["env"].get("fast_tail", 0); rows = []
-    L = [f"# Arc-512 (list tier) against HRNN K = 500 on MSMARCO, one job ({job}, W-18 item 6)", "",
+    L = [f"# Arc-512 (list tier) against HRNN K = 500 on MSMARCO, one job ({job})", "",
          f"Source `rankdomain/w18t_table.py list500 {job}`; Arc list tier (k_pd 256, up to 512 entries, continuation 64 from the --pd list), "
          f"arc_search fast_tail {ft}; HRNN K timed {sorted(H)} ({'served at every K' if sv2 else 'served below 500, plain K = 500 file'}). "
-         "Arc: fastest timed list cell reaching the target; K500: fastest timed K = 500 cell; ref: DP-6 (smallest served K >= 256 reaching the target, "
+         "Arc: fastest timed list cell reaching the target; K500: fastest timed K = 500 cell; ref: dp6 (smallest served K >= 256 reaching the target, "
          "the matched index of the paper); fast: fastest over every timed K. Ratios HRNN ms / Arc ms.", "",
          "| k | target | Arc cell | Arc ms | Arc recall | K500 cell | K500 ms | ratio K500 | ref cell | ratio ref | fast cell | ratio fast |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k in sorted({c["k"] for c in A}):

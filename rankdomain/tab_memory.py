@@ -51,11 +51,11 @@ for key, srckey, lab in (("hrnn_a_used", "hrnn_a_source", "HRNN served"), ("hrnn
         cs.append(rng([float(r[key]) for r in rr], 0, any(r[srckey] == "formula" for r in rr)))
     line(lab, cs)
 L.append(r"\midrule")
-L.append(r"\multicolumn{4}{l}{\emph{ratio to HRNN (140 + 8$K$ + 8)}} \\"); blk[0] = "ratio served"
+L.append(r"\multicolumn{4}{l}{\emph{ratio to HRNN ($140 + 8K + 8$)}} \\"); blk[0] = "ratio served"
 for t in TIERS:
     cs = [rng([float(r["ratio_a"]) for r in rows_of(t, K)], 3, any(r["arc_source"] not in MEAS or r["hrnn_a_source"] == "formula" for r in rows_of(t, K))) for K in KS]
     line(t, cs)
-L.append(r"\multicolumn{4}{l}{\emph{ratio to HRNN own count (140 + 4$K$)}} \\"); blk[0] = "ratio T5"
+L.append(r"\multicolumn{4}{l}{\emph{ratio to HRNN, own count ($140 + 4K$)}} \\"); blk[0] = "ratio T5"
 for t in TIERS:
     cs = [rng([float(r["ratio_b"]) for r in rows_of(t, K)], 3, any(r["arc_source"] not in MEAS or r["hrnn_a_source"] == "formula" for r in rows_of(t, K))) for K in KS]
     line(t, cs)
@@ -69,7 +69,7 @@ for t in TIERS:
 L += [r"\bottomrule", r"\end{tabular}"]
 
 out = pathlib.Path("rankdomain/paper/tab"); out.mkdir(parents=True, exist_ok=True)
-# T2 memory (from rankdomain/out/p4_memory.csv). Ranges over the six 1M sets. Compact / list / graph are the k_max 256 index
+# Table 4, memory (from rankdomain/out/p4_memory.csv). Ranges over the six 1M sets. Compact / list / graph are the k_max 256 index
 # (at K = 500 the k_max 500 row); HRNN served and Table 5 at build depth K.  \dag: at least one of the six values is a formula or derived
 # value (arc at K = 500 on four sets: k_max 256 + 4 B, list / graph at K = 500 on all sets: delta measured on the compact tier; HRNN at K = 500
 # on four sets: no timed K = 500 file). HRNN served: the RkNN-graph term is formula on every set.

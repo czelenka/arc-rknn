@@ -1,6 +1,6 @@
-# P2.7 SIFT build-to-build variance (compact tier, k_ref 100, Stage-1 cells, one node)
+# SIFT build-to-build variance (compact tier, k_ref 100, s1 cells, one node)
 
-| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | Stage-1 ratio | ratio seed 2 | ratio seed 3 |
+| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | s1 ratio | ratio seed 2 | ratio seed 3 |
 |---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.131 | 1.017 | 1.032 | 1.426 | 1.402 | 1.382 |
 | 10 | 0.95 | 0.194 | 1.011 | 1.029 | 1.490 | 1.473 | 1.447 |

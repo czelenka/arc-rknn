@@ -10,10 +10,10 @@ SETS = [("sift", "sift-128-euclidean", "stage1_s1_sift.csv"), ("gist", "gist-960
         ("msong", "msong_holdout2", "stage2_p21_msong_compact.csv"), ("dbpedia", "dbpedia_holdout", "stage2_p21_dbpedia_compact.csv")]
 T = [0.9, 0.95, 0.98, 0.99]
 sys.stdout.reconfigure(encoding="utf-8")
-rows, L = [], ["# P2.2 constant-memory baselines against the compact tier (DP-9)", "",
+rows, L = [], ["# Constant-memory baselines against the compact tier", "",
                "Baselines: first NQ test queries (SIFT 1,000, others 500; HAMG 100), single thread, numactl, same node type (AMD EPYC 7313) as the arc jobs, "
                "30 min search budget per (set, method, k). Recall = the binary's macro recall; precision not measured (the dump patch is not applied). "
-               "Arc: the DP-6 cell of the compact tier (k_ref 100), mean ms per query on the full test half. ratio = baseline ms / arc ms (> 1: the arc is faster). "
+               "Arc: the dp6 cell of the compact tier (k_ref 100), mean ms per query on the full test half. ratio = baseline ms / arc ms (> 1: the arc is faster). "
                "'-' = the target is not reached within the budget (best recall in brackets).", ""]
 for key, ds, arcf in SETS:
     D = ROOT / "results" / f"p22_{key}" / "out"
@@ -43,7 +43,7 @@ for key, ds, arcf in SETS:
           "Memory (structure without vectors): " + "; ".join(f"{mm} {r['struct_bytes_per_pt']} B/pt (build {r['build_s']} s; {r['note']})" for mm, r in mem.items()), ""]
 k10 = [r for r in rows if r["k"] == 10 and r["ratio"] is not None]
 close = [r for r in k10 if r["ratio"] <= 3]
-L += ["## DP-9", "", f"Smallest ratio at k = 10 over all sets, methods and targets: "
+L += ["## Summary", "", f"Smallest ratio at k = 10 over all sets, methods and targets: "
       + (f"{min(r['ratio'] for r in k10):.1f} ({min(k10, key=lambda r: r['ratio'])['set']}, {min(k10, key=lambda r: r['ratio'])['method']}, "
          f"target {min(k10, key=lambda r: r['ratio'])['target']})" if k10 else "none reached"),
       "Cells within 3x at k = 10: " + (", ".join(f"{r['set']} {r['method']} {r['target']} ({r['ratio']:.1f})" for r in close) if close else "none"), ""]

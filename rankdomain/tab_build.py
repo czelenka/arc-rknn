@@ -78,11 +78,11 @@ for s in SETS:
     g, c = gpu[s], cpu[s]
     print(f"{s:8s}{g['tot']:8.0f}{g['r256']:7.2f}{g['r500']:7.2f}{c['tot']:8.0f}{c['r256']:7.2f}{c['r500']:7.2f}   {g['h256']:.0f}{g['star'][0]} / {g['h500']:.0f}{g['star'][1]}   {c['h500']:.0f}")
 r = lambda d, k: (min(d[s][k] for s in SETS), max(d[s][k] for s in SETS))
-print("GPU path as run: /256 %.2f-%.2f (KW:115 as run 5.6-7.0), /500 %.2f-%.2f (as run 4.5-5.8)" % (*r(gpu, "r256"), *r(gpu, "r500")))
-print("MSMARCO GPU path served variant only (as run minus the %.0f s all-knot step): /256 %.2f, /500 %.2f  (KW:115 low ends 4.5 / 3.7 over six sets)" % (unserved_gpu, *gpu_served_msmarco))
+print("GPU path as run: /256 %.2f-%.2f (as run 5.6-7.0), /500 %.2f-%.2f (as run 4.5-5.8)" % (*r(gpu, "r256"), *r(gpu, "r500")))
+print("MSMARCO GPU path served variant only (as run minus the %.0f s all-knot step): /256 %.2f, /500 %.2f  (low ends 4.5 / 3.7 over six sets)" % (unserved_gpu, *gpu_served_msmarco))
 others = [s for s in SETS if s != "msmarco"]
 lo256 = min(min(gpu[s]["r256"] for s in others), gpu_served_msmarco[0]); lo500 = min(min(gpu[s]["r500"] for s in others), gpu_served_msmarco[1])
 print("GPU path with MSMARCO served: low end /256 %.2f, /500 %.2f" % (lo256, lo500))
-print("CPU path as run: /256 %.2f-%.2f without MSMARCO, MSMARCO %.1f (KW:115 3.4-7.6, MSMARCO 19.0); /500 %.2f-%.2f without MSMARCO, MSMARCO %.1f (2.9-5.4; 16.2)" % (
+print("CPU path as run: /256 %.2f-%.2f without MSMARCO, MSMARCO %.1f (3.4-7.6, MSMARCO 19.0); /500 %.2f-%.2f without MSMARCO, MSMARCO %.1f (2.9-5.4; 16.2)" % (
     min(cpu[s]["r256"] for s in others), max(cpu[s]["r256"] for s in others), cpu["msmarco"]["r256"], min(cpu[s]["r500"] for s in others), max(cpu[s]["r500"] for s in others), cpu["msmarco"]["r500"]))
-print("MSMARCO CPU path served variant (minus %.0f s from K2:167): /256 %.2f, /500 %.2f (KW:115 about 3.4 / 2.9)" % (UNSERVED_CPU, *cpu_served_msmarco))
+print("MSMARCO CPU path served variant (minus the %.0f s all-knot step): /256 %.2f, /500 %.2f (about 3.4 / 2.9)" % (UNSERVED_CPU, *cpu_served_msmarco))

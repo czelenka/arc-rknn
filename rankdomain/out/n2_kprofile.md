@@ -1,6 +1,6 @@
-# N2: speed ratio against k (compact tier, k_ref 100), with paired bootstrap intervals
+# Speed ratio against k (compact tier, k_ref 100), with paired bootstrap intervals
 
-Source: `rankdomain/n2_kprofile.py`. Jobs s1_sift, s1_gistm, s1_t2i, s1_msmarco, p21_msong, p21_dbpedia, p4m2_sift, p4m2_msmarco, p4m2_gist. Ratio = HRNN ms / arc ms of the fastest cell reaching the target (test half). 'fast' = HRNN's fastest timed cell over every K of the job (k <= 256: served 50 / 100 / 256 and plain 500; k = 500: plain 500); 'dp6' = the DP-6 reference (served 256, else plain 500). Interval = 95 % of 2,000 paired resamples with both cells re-selected per resample (S of p4_bootstrap.py, same seeds). Checks: dp6 intervals against p4_bootstrap.csv, largest |lo| + |hi| deviation 0.00e+00; fast point ratio against p4_frontier.csv 'fast', largest deviation 0.00e+00. P(< k 10) = share of resamples in which the ratio at this k is below the ratio at k = 10 of the same job (paired; k = 500 comes from another job and has no paired value). count = HRNN ndc / arc ndc, cost = HRNN ns per ndc / arc ns per ndc; ratio = count x cost. W-2 (N7, 2026-10-19): the csv also gives macro recall (_rec), macro precision (_prec) and F1 (_f1) of the arc, dp6 and fast cells; recall and precision from the cells' EN-8 per-query records (recall: mean over queries with a non-empty truth; precision: mean over queries that returned something), F1 = harmonic mean of the cell's macro precision and macro recall (not the mean of per-query F1); last section of this file.
+Source: `rankdomain/n2_kprofile.py`. Jobs s1_sift, s1_gistm, s1_t2i, s1_msmarco, p21_msong, p21_dbpedia, p4m2_sift, p4m2_msmarco, p4m2_gist. Ratio = HRNN ms / arc ms of the fastest cell reaching the target (test half). 'fast' = HRNN's fastest timed cell over every K of the job (k <= 256: served 50 / 100 / 256 and plain 500; k = 500: plain 500); 'dp6' = the matched HRNN index (served 256, else plain 500). Interval = 95 % of 2,000 paired resamples with both cells re-selected per resample (S of p4_bootstrap.py, same seeds). Checks: dp6 intervals against p4_bootstrap.csv, largest |lo| + |hi| deviation 0.00e+00; fast point ratio against p4_frontier.csv 'fast', largest deviation 0.00e+00. P(< k 10) = share of resamples in which the ratio at this k is below the ratio at k = 10 of the same job (paired; k = 500 comes from another job and has no paired value). count = HRNN ndc / arc ndc, cost = HRNN ns per ndc / arc ns per ndc; ratio = count x cost. The csv also gives macro recall (_rec), macro precision (_prec) and F1 (_f1) of the arc, dp6 and fast cells; recall and precision from the cells' per-query records (recall: mean over queries with a non-empty truth; precision: mean over queries that returned something), F1 = harmonic mean of the cell's macro precision and macro recall (not the mean of per-query F1); last section of this file.
 
 ## Target 0.9
 
@@ -147,7 +147,7 @@ Source: `rankdomain/n2_kprofile.py`. Jobs s1_sift, s1_gistm, s1_t2i, s1_msmarco,
 | gist | 0.98 | 3.15 [3.02-3.93] | above | 1.00 |
 | gist | 0.99 | 3.02 [2.47-4.00] | above | 1.00 |
 
-## Macro recall R, precision P and F1 of the compared cells (arc / HRNN fastest timed cell / HRNN DP-6 reference)
+## Macro recall R, precision P and F1 of the compared cells (arc / HRNN fastest timed cell / HRNN matched index)
 
 ### Target 0.9
 

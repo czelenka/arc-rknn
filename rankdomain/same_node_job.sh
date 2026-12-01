@@ -133,7 +133,7 @@ loaded() {  # LOCAL_CACHE=1: stop if the arc call did not load the copy (cache k
 }
 manifest start
 bash rskip/experiments/hrnn/build_cluster.sh $BUILD   # once per job: HRNN and arc_search from one compile on this node
-for f in $QC $QT; do [ -f "$f" ] || { echo "missing $f (AG-3's split files)"; exit 2; }; done
+for f in $QC $QT; do [ -f "$f" ] || { echo "missing $f (split files)"; exit 2; }; done
 for k in ${KS//,/ }; do for s in $CSPLIT $TSPLIT; do [ -f "$DIR/rknn_gt_${s}${QSUF}_k$k.bin" ] || { echo "missing $DIR/rknn_gt_${s}${QSUF}_k$k.bin"; exit 2; }; done; done
 md5sum "$DIR"/base.fbin $QC $QT "$DIR"/rknn_gt_{${CSPLIT},${TSPLIT}}${QSUF}_k*.bin | sort -u | tee "$OUT/inputs.md5"
 idx_of() { [ "$1" = 500 ] && echo hrnn.idx || echo hrnn_K$1.idx; }

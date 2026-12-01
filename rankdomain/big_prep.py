@@ -198,7 +198,7 @@ def exec_patched(path, reps, glb):
 
 
 BT_DOC = 'def base_table(ds):\n    """K=256 float64 table in the runner\'s row order."""\n'
-BT_NEW = BT_DOC + '    if ds.startswith("sift10m"): return np.load(f"data/cache/rd_{ds}_knn257.npy", mmap_mode="r")   # AG-9 big_prep.py\n'
+BT_NEW = BT_DOC + '    if ds.startswith("sift10m"): return np.load(f"data/cache/rd_{ds}_knn257.npy", mmap_mode="r")   # big_prep.py\n'
 
 
 def cmd_code(key):

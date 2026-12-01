@@ -1,4 +1,4 @@
-# P4 code arms: held-out precision / recall of the code alone, every k in 8..256 (micro; AG-P4c, `rankdomain/p4_code_arms.py`)
+# Code arms: held-out precision / recall of the code alone, every k in 8..256 (micro; `rankdomain/p4_code_arms.py`)
 
 Arms: base = served c2m48 P1_KH64_drop; A = one-sided tail (same 15 stored knots 62..256, same P1 layout); B = served tail, uint16 head increments; AB = both. 'below' = base rows (entries x, k over k = 8..256) with decoded radius < r_k (1 - 1e-9).
 
@@ -99,6 +99,6 @@ Arms: base = served c2m48 P1_KH64_drop; A = one-sided tail (same 15 stored knots
 
 ## Reading
 
-- One-sided tail (A): false positives per query 2.37-2.65x the served tail at k = 100 and 2.66-2.94x at k = 256 (K_stage0 expected about 2x; the envelope must also hold between the 15 knots, which this run does not separate from the lattice rounding); recall 1 at every k > 64 on every set; row unchanged (78 B).
+- One-sided tail (A): false positives per query 2.37-2.65x the served tail at k = 100 and 2.66-2.94x at k = 256 (expected about 2x; the envelope must also hold between the 15 knots, which this run does not separate from the lattice rounding); recall 1 at every k > 64 on every set; row unchanged (78 B).
 - uint16 head (B): recall 1 at every k <= 64 on every set; +56 B per row (134 B). Only MSMARCO needs it (22 % clipped rows); elsewhere the clipped rows cost at most 0.0005 recall at k <= 64.
 - End to end: arc_search answers d^2 <= r_hat^2 without verification against the exact radius ('verified': 0 in the timed records; 'rechecked' is only the float32 tolerance band), so the extra radius of a one-sided code returns non-members: lower precision of the answer, not extra verification work (the search may also evaluate somewhat more nodes before its patience stop).

@@ -1,6 +1,6 @@
-# P2.7 GIST build-to-build variance (compact tier, k_ref 100, Stage-1 cells, one node)
+# GIST build-to-build variance (compact tier, k_ref 100, s1 cells, one node)
 
-| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | Stage-1 ratio | ratio seed 2 | ratio seed 3 |
+| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | s1 ratio | ratio seed 2 | ratio seed 3 |
 |---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 1.199 | 0.994 | 1.001 | 3.240 | 3.261 | 3.235 |
 | 10 | 0.95 | 1.620 | 0.993 | 0.998 | 3.576 | 3.602 | 3.584 |

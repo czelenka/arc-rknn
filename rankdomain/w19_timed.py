@@ -98,7 +98,7 @@ def main(sets, name="onecfg_timed"):
                        f"{f(x['cost_ms'], 2)} ({f(x['cost_lo'], 2)}-{f(x['cost_hi'], 2)}) | {f(x['cost_ndc_test'], 2)} | {f(x['cost_ndc_tune'], 2)} |")
         per.append("")
     five = [x for x in rows if x["set"] != "msmarco"]
-    L = ["# One Arc configuration per recall target at every tuned k, timed (W-19, D25)", "",
+    L = ["# One Arc configuration per recall target at every tuned k, timed", "",
          "Source `rankdomain/w19_timed.py`; jobs " + ", ".join(JOB.get(s, f"w19o_{s}") for s in sets) + " (rankdomain/jobs/n2f_decode.sh group o, cells rankdomain/jobs/w19/o_<set>): per tuned k (10, 50, 100, 256) and "
          "target, Arc with the one configuration of the target (rankdomain/out/w19/onecfg.csv, chosen on the tuning queries), Arc's cell tuned per k and HRNN's fastest "
          "index and cell (both from n2f, re-timed), all in one job on one node, test queries. Speed-up = HRNN ms / Arc ms; interval from 2,000 paired resamples "

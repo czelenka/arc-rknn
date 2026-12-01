@@ -39,7 +39,7 @@ Paths relative to `rankdomain/`.
 | `sim_search.py` | simulator part 2: arc_search policies in numba, ndc per phase; `--dp` readout, `--accept`, `--distcheck` | `<out>/topo_*.json`, `<out>/dp0.json`, `out/sim_<ds>_mix2.json` |
 | `check_timing.py` | comparability checks T1-T11 of one job's timings (arc vs HRNN), exit 1 on FAIL; called at the end of `same_node_job.sh` | `check.txt` in the job dir |
 | `lift_same_node.py` | Python same-node runner; the timed runs use `rskip/third_party/hrnn/src/arc_search.cpp` and `same_node_job.sh` | `$RC_RUN_DIR/out/lift_same_node_<ds>.json` |
-| `ins_proto.py` | inserts, phase 1 (side experiment, not part of the paper's evaluation): `prep`/`build` the 90 % split (`uni`, `clu`) and its code, `run` update arms (lazy, oracle, buffer, Viterbi) on exact merged tables; env `INS_LOW` (`keep`, `store` with `INS_LOWT`, `INS_LOWS`), `INS_DS` (`sift`, `t2i`) | `data/cache/ins/<ds>_*_<split>.*`, `out/ins/p1_<tag>.json` |
+| `ins_proto.py` | inserts, phase 1: `prep`/`build` the 90 % split (`uni`, `clu`) and its code, `run` update arms (lazy, oracle, buffer, Viterbi) on exact merged tables; env `INS_LOW` (`keep`, `store` with `INS_LOWT`, `INS_LOWS`), `INS_DS` (`sift`, `t2i`) | `data/cache/ins/<ds>_*_<split>.*`, `out/ins/p1_<tag>.json` |
 | `ins_e2e.py` | inserts, phase 2: end-to-end batches (self-query, buffers, lists, graph) against a rebuild on the simulator grid | `out/ins/p2_<split>_<mode>.json` |
 | `ins_export.py` | inserts, C++ side: `export` inputs of `rskip/third_party/hrnn/src/arc_insert.cpp` (and `order.bin` for `hrnn_dynamic_test --order`), `eval` its dumped states on the simulator grid | `data/cache/ins/cpp_[t2i_]<split>/`, `out/ins/p3_<split>_<state>.json` |
 | `ins_readout.py` | insertion runs: insert time against HRNN's dynamic insert, query time after the inserts against the rebuild, gates | `results/ins_<set>/out/readout.md` |
@@ -106,7 +106,7 @@ Paths relative to `rankdomain/`.
 | `f1_cells.py` | macro recall, precision and F1 of a timed cell from its per-query records; imported by `n2_kprofile.py` | - |
 | `n2f_table.py` | per-job readout of the n2f re-time: anchors, ft = code, ns per evaluation, ratios | `out/n2f_tab/<job>.*`, `out/n2f_table.*` |
 | `n2f_bootstrap.py` | paired-bootstrap intervals of the n2f cells against both HRNN references | `out/n2f_bootstrap.*`, `out/n2f_boot/*` |
-| `n2f_summary.py` | consolidated speed summary; paper tables T1 and A5 | `out/n2f_summary.*`, `paper/tab/{speed,k500}.tex` |
+| `n2f_summary.py` | consolidated speed summary; Table 5 of the paper and Table 2 of the supplement | `out/n2f_summary.*`, `paper/tab/{speed,k500}.tex` |
 | `tab_memory.py` | paper table: structure bytes per point and total footprint | `paper/tab/memory.tex` |
 | `w19_onecfg.py` | readout: one ARC configuration per recall target for all tuned k, distance computations against tuning per k (Section 5.4) | `out/w19/onecfg.*` |
 | `jobs/w19_cells.py` | cell lists of the timed run with one ARC configuration per recall target: per tuned k and target the one-configuration cell, ARC's per-k cell and HRNN's fastest cell, for `jobs/n2f_decode.sh` | `jobs/w19/o_<set>/` |
@@ -115,7 +115,7 @@ Paths relative to `rankdomain/`.
 | `tab_msmarco.py` | paper table: MSMARCO mechanism and speed | `paper/tab/msmarco.tex` |
 | `tab_build.py` | build cost table; not included in the paper (ranges in Section 5.8) | `paper/tab/build.tex` |
 | `tab_throughput.py` | multi-thread throughput table; not included in the paper (range in Section 5.8) | `paper/tab/throughput.tex` |
-| `tab_appendix.py` | paper appendix tables A2, A3, A3b, A6 | `paper/tab/a*.tex` |
+| `tab_appendix.py` | supplement Tables 1 and 3, and two tables not in the paper (constant-memory baselines, decode cost) | `paper/tab/a*.tex` |
 | `overall_table.py` | overall comparison of all methods (time and bytes per point, k 10 / 100, recall 0.95 / 0.99); paper Table 3 and the data of Figure 1 | `out/overall.csv`, `paper/tab/overall.tex` |
 | `out/build_cost_src/gaps/msmarco_knncache.py` | local re-run of the untimed GPU-path stage "MSMARCO kNN cache" | logs under `out/build_cost_src/gaps/` |
 | `out/build_cost_src/gaps/sift_table_K256.py` | local re-run of the SIFT K = 256 table stage | logs under `out/build_cost_src/gaps/` |
@@ -125,14 +125,14 @@ Paths relative to `rankdomain/`.
 | file | what it is | writes |
 |---|---|---|
 | `fig_bytes_kmax.py` | paper figure: structure bytes per point against k_max | `paper/fig/bytes_kmax.pdf` |
-| `fig_code_k.py` | paper appendix figure: held-out precision / recall of the code against k | `paper/fig/code_precision_k.pdf` |
+| `fig_code_k.py` | supplement Figure 1: held-out precision / recall of the code against k | `paper/fig/code_precision_k.pdf` |
 | `fig_tiers.py` | paper figure: absolute ms against k of ARC-0 / ARC / ARC-512 and HRNN K = 256 at recall 0.95 / 0.99, table-decode tier jobs lgf_<set> (`out/stage2_lgf_*`); prints the win counts over 16 combinations | `paper/fig/tiers.pdf` |
 | `fig_overall.py` | paper Figure 1 (teaser, SIFT) and the all-set version: query time against bytes per point for every method | `paper/fig/overall_{sift,all}.pdf` |
 | `fig_toy.py` | paper Figure 2: toy example (k = 2) of RkNN as balls containing q, and the lift seen from q; prints the data of Examples 1 and 2 | `paper/fig/toy.pdf` |
 | `fig_kcurve.py` | paper Figure 4: k-distance curve of one SIFT point with its decoded code and knots; relative decode error, point and 5-95 % band over 20,000 points (`data/cache/rd_sift_knn512.npy`, `code_sift.npz`) | `paper/fig/kcurve.pdf` |
 | `fig_arc_hrnn.py` | paper Figures 5 and 6: ARC against HRNN in absolute ms, time against recall at k 10 / 100 / 256 (every timed configuration, Pareto fronts; n2f s1 jobs) and time against k at recall 0.95 / 0.99 (`out/n2f_bootstrap.csv`) | `paper/fig/tradeoff.pdf`, `paper/fig/vsk.pdf` |
 | `tab_datasets.py` | paper Table 2: n, d, test queries, median LID class per set | `paper/tab/datasets.tex` |
-| `a7_margin.py` | paper appendix: recall margin, cells whose 95 % recall interval (n2f_bootstrap resamples) reaches below the target, ARC and HRNN fast, n2f s1 jobs | `out/a7_margin.{csv,md}`, `paper/tab/a7_margin.tex` |
+| `a7_margin.py` | supplement Table 4: recall margin, cells whose 95 % recall interval (n2f_bootstrap resamples) reaches below the target, ARC and HRNN fast, n2f s1 jobs | `out/a7_margin.{csv,md}`, `paper/tab/a7_margin.tex` |
 
 ## Further scripts (described in their header)
 

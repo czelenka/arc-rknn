@@ -44,8 +44,8 @@ def main():
                          hrnn_y=hmem / float(h["candidates"]) if float(h["candidates"]) else float("nan"), truth=truth))
     with open(OUT / "a4_table.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, list(rows[0])); w.writeheader(); w.writerows(rows)
-    L = ["# A4: where each method spends its distance computations, and why MSMARCO differs", "",
-         "Source `rankdomain/a4_table.py` (measured: n2_kprofile.csv cells, arc json ph_ndc / ph_mem, HRNN Stage-1 count csv) and "
+    L = ["# MSMARCO: where each method spends its distance computations, and why MSMARCO differs", "",
+         "Source `rankdomain/a4_table.py` (measured: n2_kprofile.csv cells, arc json ph_ndc / ph_mem, HRNN s1 count csv) and "
          "`rankdomain/a4_concentration.py` (exact, test half). Yield = answer members found per evaluated point.", ""]
     for t in (0.95, 0.99):
         L += [f"## Measured at target {t} (fastest cell of each side; arc counts on the test half, HRNN on the tuning half)", ""]

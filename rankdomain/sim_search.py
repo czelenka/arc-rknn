@@ -12,14 +12,14 @@
 #             run (snapshot when the streak first reaches each value, which is where a run with that patience stops).
 # Tiers per (arm, M, kref) graph and k: graph (W = 0: fixm, bf, lifted beam + continuation without edges),
 # compact (plain beam, kpd in {100, 256}, P = P2 = W in {16, 32, 64, 128}), list (kpd 256, W 512, P in {128, 256, 512},
-# P2 = 64); A14 (queue-key ablation): rank-ordered reverse lists truncated to W (a14i without / a14i_cont with continuation), power-distance
+# P2 = 64); queue-key ablation: rank-ordered reverse lists truncated to W (a14i without / a14i_cont with continuation), power-distance
 # lists without continuation (a14ii, the pat = 0 cells of compact), with continuation (compact).
 # a14pk (pop-key ablation): the compact tier's cells with the continuation popped in plain d^2 (family pl)
 # next to the power-distance keys D and kk, same graph and lists; best of D / kk vs pl answers whether the key matters.
 #   python rankdomain/sim_search.py <ds> <arm> [kref=256] [M=16] [--query f.fbin --gt rknn_gt_k{k}.bin] [--nq N]
 #          [--tiers graph,compact,a14,list] [--ks 10,100,256] [--kpds 100,256] [--ws 16,32,64,128] [--out DIR] [--force]  -> <out>/topo_<ds>_<arm>_M<M>_kref<kref>.json
 #   python rankdomain/sim_search.py --dp [--out DIR] [--alias DS]   -> <out>/dp0.json + tables (compact vs list tier, raw vs arc arm,
-#          GIST M=16 vs M=32, A14 ablation)
+#          GIST M=16 vs M=32, queue-key ablation)
 #   python rankdomain/sim_search.py --accept               -> MSMARCO mix2 cells on the older graph (acceptance check)
 #   python rankdomain/sim_search.py --distcheck <ds> [kref] [M]   -> query distances of raw / plain / arc on 100 pairs
 import sys, os, json, time, heapq, numpy as np, numba as nb
@@ -389,7 +389,7 @@ def accept():
     S = setup(DS, "arc", 32, 16, ks)
     old = np.load(f"data/cache/sim_{DS}_truth.npz")
     for k in ks:
-        sz = np.diff(S["truth"][k][0]); log(f"truth k={k}: sizes equal to the 2026-10-06 truth for {(sz == old[f'k{k}']).mean():.4f} of queries, mean {sz.mean():.2f} vs {old[f'k{k}'].mean():.2f}")
+        sz = np.diff(S["truth"][k][0]); log(f"truth k={k}: sizes equal to the earlier truth for {(sz == old[f'k{k}']).mean():.4f} of queries, mean {sz.mean():.2f} vs {old[f'k{k}'].mean():.2f}")
     f = lambda kp, W: (np.fromfile(f"data/cache/rd_{DS}_pdc{kp}_W{W}.off", np.int64), np.fromfile(f"data/cache/rd_{DS}_pdc{kp}_W{W}.i32", np.int32))
     Ls = {"c100": f(100, 256), "c256": f(256, 512)}
     p32 = np.fromfile(f"data/cache/rd_{DS}_pd100_P32.i32", np.int32).reshape(-1, 32); ln = (p32 >= 0).sum(1)
@@ -443,7 +443,7 @@ def dp(outdir, alias=None):
         return min(c, key=lambda z: z[0]) if c else None
     def pat(cell): return int(cell["cfg"].split("pat")[-1]) if cell else None
     res = dict(dp0={}, dp2={}, dp10={}, a14={})
-    lines = ["DP-0 (k=256, arc, kref=256): best compact ndc (W<=64 | W=128) vs list tier; ratio; patience of the cell"]
+    lines = ["k=256, arc, kref=256: best compact ndc (W<=64 | W=128) vs list tier; ratio; patience of the cell"]
     p64, p128 = {}, {}                               # (ds, M) -> rule met at both targets with W <= 64 / with W <= 128
     for ds, M in (("sift", 16), ("gist", 16), ("gist", 32)):
         u = U(ds, "arc", M, 256)
@@ -469,7 +469,7 @@ def dp(outdir, alias=None):
     vd = lambda Mg: "incomplete" if None in (p64[("sift", 16)], p64[("gist", Mg)]) else "pass" if p64[("sift", 16)] and p64[("gist", Mg)] else ("pass at W=128" if p128[("sift", 16)] and p128[("gist", Mg)] else "fail")
     res["dp0"]["verdict"] = vd(16); res["dp0"]["verdict_gist_M32"] = vd(32) if U("gist", "arc", 32, 256) else None   # the latter applies if GIST uses M=32
     lines.append(f"  verdict (M=16 cells, ratio <= 1.5 at both targets on both sets, 0.99 reached with patience <= 384): {res['dp0']['verdict']} (GIST at M=32: {res['dp0']['verdict_gist_M32']})")
-    lines.append("DP-2 raw/arc ndc ratio, median over k in {10,100,256} x {0.95,0.99} (compact: best over W<=64 and kpd)")
+    lines.append("Raw/arc ndc ratio, median over k in {10,100,256} x {0.95,0.99} (compact: best over W<=64 and kpd)")
     for ds in ("sift", "gist", "msmarco_holdout"):
         kref = 256 if U(ds, "arc", 16, 256) else 32
         ua, ur = U(ds, "arc", 16, kref), U(ds, "raw", 16, kref)
@@ -492,10 +492,10 @@ def dp(outdir, alias=None):
         elif all(within(m(ds, "compact")) for ds in sets) and m("gist", "graph") >= 1.15: br = "B"
         elif all(within(m(ds, "compact")) for ds in sets) and all(0.9 <= m(ds, "graph") <= 1.1 for ds in sets): br = "C"
         else: br = "A (otherwise rule, both arms reported)"
-        res["dp2"]["branch"] = br; lines.append(f"  DP-2 branch: {br}")
+        res["dp2"]["branch"] = br; lines.append(f"  branch: {br}")
     ug16, ug32 = U("gist", "arc", 16, 256), U("gist", "arc", 32, 256)
     if ug16 and ug32:
-        lines.append("DP-10 GIST compact tier at 0.99, M=16 / M=32 ndc (best over W<=64)")
+        lines.append("GIST compact tier at 0.99, M=16 / M=32 ndc (best over W<=64)")
         for k in (10, 100, 256):
             keys = [f"compact|kpd{kp}|W{W}|k{k}" for kp in (100, 256) for W in (16, 32, 64)]
             a, b = bestof(ug16, keys, 0.99), bestof(ug32, keys, 0.99)
@@ -504,8 +504,8 @@ def dp(outdir, alias=None):
     if res["dp10"]:
         rr = [x["ratio"] for x in res["dp10"].values()]
         res["dp10"]["verdict"] = "M=16" if all(x is not None and x <= 1.15 for x in rr) else "M=32"
-        lines.append(f"  DP-10 (M=16 within 15 % of M=32 at every k): {res['dp10']['verdict']}")
-    lines.append("A14 (arc kref 256 M=16): best ndc at 0.95 / 0.99 per W (kpd best of 100/256): rank no-cont | rank+cont | pd no-cont | pd+cont")
+        lines.append(f"  M=16 within 15 % of M=32 at every k: {res['dp10']['verdict']}")
+    lines.append("Queue-key ablation (arc kref 256 M=16): best ndc at 0.95 / 0.99 per W (kpd best of 100/256): rank no-cont | rank+cont | pd no-cont | pd+cont")
     for ds in ("sift", "gist", "msmarco_holdout"):
         kref = 256 if U(ds, "arc", 16, 256) else 32; u = U(ds, "arc", 16, kref)
         if not u: continue

@@ -1,6 +1,6 @@
-# Arc-512 (list tier) against HRNN K = 500 on MSMARCO, one job (w18m_msmarco_r2, W-18 item 6)
+# Arc-512 (list tier) against HRNN K = 500 on MSMARCO, one job (w18m_msmarco_r2)
 
-Source `rankdomain/w18t_table.py list500 w18m_msmarco_r2`; Arc list tier (k_pd 256, up to 512 entries, continuation 64 from the --pd list), arc_search fast_tail 1; HRNN K timed [10, 50, 100, 256, 500] (served below 500, plain K = 500 file). Arc: fastest timed list cell reaching the target; K500: fastest timed K = 500 cell; ref: DP-6 (smallest served K >= 256 reaching the target, the matched index of the paper); fast: fastest over every timed K. Ratios HRNN ms / Arc ms.
+Source `rankdomain/w18t_table.py list500 w18m_msmarco_r2`; Arc list tier (k_pd 256, up to 512 entries, continuation 64 from the --pd list), arc_search fast_tail 1; HRNN K timed [10, 50, 100, 256, 500] (served below 500, plain K = 500 file). Arc: fastest timed list cell reaching the target; K500: fastest timed K = 500 cell; ref: dp6 (smallest served K >= 256 reaching the target, the matched index of the paper); fast: fastest over every timed K. Ratios HRNN ms / Arc ms.
 
 | k | target | Arc cell | Arc ms | Arc recall | K500 cell | K500 ms | ratio K500 | ref cell | ratio ref | fast cell | ratio fast |
 |---|---|---|---|---|---|---|---|---|---|---|---|

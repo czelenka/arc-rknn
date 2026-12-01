@@ -1,9 +1,9 @@
-# Appendix tables: A2 build variance, A3 constant-memory baselines (+ radius models), A6 decode cost. LaTeX fragments (tabular only)
-# into rankdomain/paper/tab/: a2_variance.tex, a3_baselines.tex, a3b_radius.tex, a6_decode.tex. Original decode except A2 and the ft column of A6.
-#   A2: SIFT and GIST (jobs p27_sift, p27_gist). The readout rankdomain/p27_table.py writes markdown only, so this script repeats its
+# Supplement tables: build variance (supplement Table 3), constant-memory baselines, radius models (supplement Table 1), decode cost. LaTeX fragments (tabular only)
+# into rankdomain/paper/tab/: a2_variance.tex, a3_baselines.tex, a3b_radius.tex, a6_decode.tex. Original decode except the build variance and the ft column of the decode cost.
+#   Build variance: SIFT and GIST (jobs p27_sift, p27_gist). The readout rankdomain/p27_table.py writes markdown only, so this script repeats its
 #       reading of results/p27_<set>/out/s{1,2,3}/arc_cpp_*_arc_kref100_dec.json and rankdomain/out/stage1_s1_{sift,gistm}.csv.
-#   A3: rankdomain/out/p22_table.csv (rows best ratio) and rankdomain/out/radius_models_{sift,gist,msmarco_holdout}.json.
-#   A6: rankdomain/out/n2c_table.csv.
+#   Baselines and radius models: rankdomain/out/p22_table.csv (rows best ratio) and rankdomain/out/radius_models_{sift,gist,msmarco_holdout}.json.
+#   Decode cost: rankdomain/out/n2c_table.csv.
 #   python -I rankdomain/tab_appendix.py
 import csv, json, math, pathlib, statistics
 
@@ -13,7 +13,7 @@ NM = dict(sift="SIFT", gist="GIST", t2i="T2I", msong="Msong", dbpedia="DBpedia",
 def write(name, header, lines):
     (OUT / name).write_text(header + "\n".join(lines) + "\n", encoding="utf-8"); print("wrote", OUT / name)
 
-# =============================================================== A2
+# =============================================================== build variance
 KS, TS = (10, 50, 100, 256), (0.9, 0.95, 0.98, 0.99)
 S1CSV = dict(sift="stage1_s1_sift.csv", gist="stage1_s1_gistm.csv")
 
@@ -57,11 +57,11 @@ L += [r"\bottomrule", r"\end{tabular}"]
 write("a2_variance.tex", "% A2 build variance (rankdomain/tab_appendix.py; results/p27f_{sift,gist}/out/s1..s3 and out/n2f_bootstrap.csv, n2f_<set>@s1 ft dp6). 16 DP-6 cells, compact tier, k_ref 100, three\n"
       "% a: lowest ratio of the cells above 1 in Stage 1, on the two new graphs; b: cells below 1 out of 16 cells x 3 graphs (Stage-1 graph included); lowest: over all three graphs.\n"
       "% arc graphs (seed 1 = Stage-1 graph) timed in one job on one node; ratio = Stage-1 speed ratio against HRNN scaled by arc(seed 1) / arc(seed s). Table decode (D12); HRNN is not re-timed.\n", L)
-print("A2 table decode (compare out/p27f_sift.md, out/p27f_gist.md; original decode K2:59-65 SIFT 6 of 48 below 1, K2:209-214 GIST 0 of 48)")
+print("Build variance, table decode (compare out/p27f_sift.md, out/p27f_gist.md; original decode SIFT 6 of 48 below 1, GIST 0 of 48)")
 for r in a2:
     print("  ", r)
 
-# =============================================================== A3: baselines
+# =============================================================== baselines
 P = rdcsv("p22_table.csv")
 ABBR = dict(sft="S", rdt="R", hamg="H")
 SETS = ["sift", "gist", "t2i", "msong", "dbpedia", "msmarco"]
@@ -87,15 +87,15 @@ write("a3_baselines.tex", "% A3 constant-memory RkNN baselines (rankdomain/tab_a
       "% fastest baseline reaching the target / compact tier (k_ref 100), letter = which baseline; -- = no baseline reaches the target in the budget (GIST: best recall 0.679 at k = 10;\n"
       "% Msong 0.98 / 0.99: best recall 0.950). k = 100: min--max over all baselines and targets where reached (30 min budget per cell, K2:80). HAMG on SIFT and Msong only.\n"
       "% Original decode (D1). First 1,000 (SIFT) / 500 test queries (HAMG 100) for the baselines, full test half for the arc.\n", L)
-print("A3 baselines (K2:82-84: SIFT 36.8/25.3/73.3/50.5, T2I 54.1/60.6/38.7/169.0, MSMARCO 60.5/73.4/90.5/29.3, DBpedia 62.4/42.7/41.1/18.0, Msong 287.8/184.5/-/-; k=100 168-12,705)")
+print("Baselines (SIFT 36.8/25.3/73.3/50.5, T2I 54.1/60.6/38.7/169.0, MSMARCO 60.5/73.4/90.5/29.3, DBpedia 62.4/42.7/41.1/18.0, Msong 287.8/184.5/-/-; k=100 168-12,705)")
 for s, cs, br in a3:
     print(f"  {s:8s}", " | ".join(c.replace("$^{\\mathrm{", "^").replace("}}$", "") for c in cs), f"  best recall k=10 {br:.3f}")
 allk10 = [(float(r["ratio"]), r["set"], r["method"], r["target"]) for r in P if r["k"] == "10" and r["ratio"] != ""]
-print("  smallest ratio over all baselines at k = 10:", min(allk10), "(K2:84: 18.0 DBpedia SFT 0.99)")
+print("  smallest ratio over all baselines at k = 10:", min(allk10), "(18.0 DBpedia SFT 0.99)")
 allk100 = [float(r["ratio"]) for r in P if r["k"] == "100" and r["ratio"] != ""]
-print("  k = 100 range over all rows where reached: %.0f-%.0f (K2:84: 168-12,705)" % (min(allk100), max(allk100)))
+print("  k = 100 range over all rows where reached: %.0f-%.0f (168-12,705)" % (min(allk100), max(allk100)))
 
-# =============================================================== A3b: radius models
+# =============================================================== radius models
 RM = {s: json.load(open(f"rankdomain/out/radius_models_{f}.json")) for s, f in (("sift", "sift"), ("gist", "gist"), ("msmarco", "msmarco_holdout"))}
 MODELS = [("8-bit radius per $k$", "8bit"), ("MRkNNCoP upper line", "mrknncop_up"), ("best log-log line", "best_line"), (r"AMRkNN, fit on $[8, 256]$", "amrknn"),
           (r"AMRkNN, fit on $[1, 256]$", "amrknn_k1"), (r"\sys code", "c2m48_head64_P1_drop")]
@@ -119,13 +119,13 @@ for k in (10, 100, 256):
 L += [r"\bottomrule", r"\end{tabular}"]
 write("a3b_radius.tex", "% A3 (second part) radius models at constant memory (rankdomain/tab_appendix.py from rankdomain/out/radius_models_{sift,gist,msmarco_holdout}.json, K0:85). Micro precision / recall of the\n"
       "% membership test d^2 <= r_hat^2 on the held-out test queries (SIFT 5000, GIST 1000, MSMARCO 500). Upper-bound rows have recall 1 by construction.\n", L)
-print("A3b radius models (K0:85, k=256 precision: 8-bit .926/.727/.897; MRkNNCoP .879/.274/.085; best log-log .975/.953/.497; AMRkNN .976@.977 / .253@.966 / .233@.994; [1,256] .64/.11/.12; v=0.5 .952/.995/.998 at k=10/100/256)")
+print("Radius models (k=256 precision: 8-bit .926/.727/.897; MRkNNCoP .879/.274/.085; best log-log .975/.953/.497; AMRkNN .976@.977 / .253@.966 / .233@.994; [1,256] .64/.11/.12; v=0.5 .952/.995/.998 at k=10/100/256)")
 for k in (10, 100, 256):
     for lab, key in MODELS:
         print(f"  k={k:3d} {key:22s}", " ".join(f"{rm[(k, key, s)][0]:.4f}/{rm[(k, key, s)][1]:.4f}" for s in ("sift", "gist", "msmarco")))
-print("  MSMARCO k=100: amrknn_k1 precision %.4f recall %.4f vs code %.4f (K2:282: 0.9953 > 0.9934 at recall 0.75)" % (*rm[(100, 'amrknn_k1', 'msmarco')], rm[(100, 'c2m48_head64_P1_drop', 'msmarco')][0]))
+print("  MSMARCO k=100: amrknn_k1 precision %.4f recall %.4f vs code %.4f (0.9953 > 0.9934 at recall 0.75)" % (*rm[(100, 'amrknn_k1', 'msmarco')], rm[(100, 'c2m48_head64_P1_drop', 'msmarco')][0]))
 
-# =============================================================== A6: decode cost
+# =============================================================== decode cost
 N = rdcsv("n2c_table.csv")
 def ns(job, k, fam, var):
     return next(float(r["value"]) for r in N if r["job"] == job and r["table"] == "ns_per_ndc" and int(r["k"]) == k and r["fam"] == fam and r["variant"] == var)
@@ -148,8 +148,8 @@ L += [r"\bottomrule", r"\end{tabular}"]
 write("a6_decode.tex", "% A6 decode cost (rankdomain/tab_appendix.py from rankdomain/out/n2c_table.csv; jobs n2c2_sift, n2c2_sift500, n2c2_t2i, n2c2_msmarco). Median ns per distance computation of the cells ordered by\n"
       "% the k-key (d^2 - r_k^2), original decode (code) against the table decode (ft); saved = code - ft; cost ratio = HRNN ns per evaluation / arc ns per evaluation at the fastest cells of\n"
       "% the four targets (min--max). KW:11-30. SIFT k = 500 is the plain K = 500 HRNN file (n2c2_sift500).\n", L)
-print("A6 (KW:21-25: decode 39-49 ns SIFT / 36-40 T2I / 27 MSMARCO at k>=100 (19-22 % / 16-17 % / 8 %); SIFT k-key code->ft 156->156, 162->162, 209->170, 213->172, 224->175; SIFT cost ratio code 0.75-0.78 / 0.69-0.80 / 0.69-0.77 / 0.59-0.65 / 0.57-0.60, ft 0.75-0.79 / 0.69-0.81 / 0.73-0.80 / 0.74-0.79 / 0.73-0.77; T2I k=256 0.76-0.80 -> 0.90-0.98; MSMARCO 0.81-0.86 -> 0.88-0.93)")
+print("Decode cost (decode 39-49 ns SIFT / 36-40 T2I / 27 MSMARCO at k>=100 (19-22 % / 16-17 % / 8 %); SIFT k-key code->ft 156->156, 162->162, 209->170, 213->172, 224->175; SIFT cost ratio code 0.75-0.78 / 0.69-0.80 / 0.69-0.77 / 0.59-0.65 / 0.57-0.60, ft 0.75-0.79 / 0.69-0.81 / 0.73-0.80 / 0.74-0.79 / 0.73-0.77; T2I k=256 0.76-0.80 -> 0.90-0.98; MSMARCO 0.81-0.86 -> 0.88-0.93)")
 for s, k, c, f, d, sh, cr, fr in a6:
     print(f"  {s:8s} k={k:3d} code {c:6.1f} ft {f:6.1f} saved {d:5.1f} ({100 * sh:4.1f} %)  cost ratio code {cr[0]:.2f}-{cr[1]:.2f}  ft {fr[0]:.2f}-{fr[1]:.2f}")
 for job, k in (("n2c2_sift", 256), ("n2c2_sift500", 500)):
-    print(f"  speed ratio {job} k={k} (target: code -> ft):", [(t, round(a, 2), round(b, 2)) for (t, a), (_, b) in zip(spd(job, k, "code"), spd(job, k, "ft"))], " (KW:23: k=256 0.93/0.97/1.18/1.27 -> 1.17/1.19/1.43/1.54; k=500 1.05/0.89/1.12/1.13 -> 1.35/1.14/1.44/1.44)")
+    print(f"  speed ratio {job} k={k} (target: code -> ft):", [(t, round(a, 2), round(b, 2)) for (t, a), (_, b) in zip(spd(job, k, "code"), spd(job, k, "ft"))], " (k=256 0.93/0.97/1.18/1.27 -> 1.17/1.19/1.43/1.54; k=500 1.05/0.89/1.12/1.13 -> 1.35/1.14/1.44/1.44)")

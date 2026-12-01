@@ -1,12 +1,12 @@
-# Readout of the cost-ratio jobs (rankdomain/jobs/n2c_decode.sh): the Stage-1 compact cells re-timed on one node in
-# three decode variants (code = c2m48 as timed in Stage 1, col = exact r_k column, ft = c2m48 with --fast_tail) and HRNN's fastest
+# Readout of the cost-ratio jobs (rankdomain/jobs/n2c_decode.sh): the s1 compact cells re-timed on one node in
+# three decode variants (code = c2m48 as timed in the s1 jobs, col = exact r_k column, ft = c2m48 with --fast_tail) and HRNN's fastest
 # cell of every (k, target).
 #   python -I rankdomain/n2c_table.py n2c_sift [n2c_t2i n2c_msmarco]   -> rankdomain/out/n2c_table.{md,csv}
 # Per variant: ns per distance computation (ms_mean / ndc of each timed cell, ndc of the counting pass on the test half) by k and
 # continuation order; a per-query least-squares split of the time over the phases (beam, lists, continuation, pops; records _pq.bin
 # for ms, _pqc.bin for the counts); per (k, target) the fastest cell reaching the target in each variant and HRNN's timed cell,
-# speed ratio HRNN ms / arc ms and its split into count ratio x cost ratio (HRNN ndc from the Stage-1 count csv, tuning half, as
-# n2_kprofile.py). Checks: code vs Stage-1 ms of the same cells (anchor); ft vs code per-query records equal in every field but ms.
+# speed ratio HRNN ms / arc ms and its split into count ratio x cost ratio (HRNN ndc from the s1 count csv, tuning half, as
+# n2_kprofile.py). Checks: code vs s1 ms of the same cells (anchor); ft vs code per-query records equal in every field but ms.
 import sys, csv, json, pathlib, statistics
 import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -49,7 +49,7 @@ def stage1(job):
 
 
 def hrnn(D, s1job):
-    """HRNN timed cells of the n2c job (median over passes, warm-up dropped) with ndc from the Stage-1 count csv"""
+    """HRNN timed cells of the n2c job (median over passes, warm-up dropped) with ndc from the s1 count csv"""
     out = {}
     for tf in D.glob("hrnn_time_K*.csv"):
         if "_cells" in tf.name: continue
@@ -77,11 +77,11 @@ def g(x, n=1): return "-" if x is None or x != x else f"{x:.{n}f}"
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    L = ["# N2 cost ratio: decode variants on one node", "",
-         "Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c2m48 as in Stage 1; ft = c2m48 with `arc_search --fast_tail 1` "
+    L = ["# Cost ratio: decode variants on one node", "",
+         "Source `rankdomain/n2c_table.py`, jobs `rankdomain/jobs/n2c_decode.sh`. code = c2m48 as in the s1 jobs; ft = c2m48 with `arc_search --fast_tail 1` "
          "(P1 tail decode by a per-k table and one exp, same results); col = exact r_k column (float64 array lookup, no decode, no ratio gate). "
          "ns/ndc = ms_mean / ndc per timed cell (3 rounds, best round per query; ndc of the counting pass on the test half). HRNN: its fastest cell "
-         "of every (k, target) from n2_kprofile.csv, timed in the same job (3 passes, warm-up dropped), ndc from the Stage-1 count csv (tuning half).", ""]
+         "of every (k, target) from n2_kprofile.csv, timed in the same job (3 passes, warm-up dropped), ndc from the s1 count csv (tuning half).", ""]
     rows = []
     for job in sys.argv[1:]:
         D = RES / job / "out"; V = {}; env = None
@@ -93,7 +93,7 @@ def main():
         # checks
         if "code" in V:
             r = [V["code"][c]["ms"] / s1[(c[0], c[1], c[2])]["ms"] for c in V["code"] if (c[0], c[1], c[2]) in s1]
-            L.append(f"- Anchor: code / Stage-1 ms over {len(r)} common cells: median {np.median(r):.3f}, range {min(r):.3f}-{max(r):.3f}.")
+            L.append(f"- Anchor: code / s1 ms over {len(r)} common cells: median {np.median(r):.3f}, range {min(r):.3f}-{max(r):.3f}.")
         if "code" in V and "ft" in V:
             ne = sum(int(sum((V['code'][c]['pqc'][f] != V['ft'][c]['pqc'][f]).sum() for f in S.PQC.names if f != 'ms')) for c in V["code"])
             L.append(f"- ft vs code per-query records (every field but ms, {len(V['code'])} cells x {nq} queries): {ne} differences.")

@@ -70,7 +70,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--sets", nargs="*", default=["sift", "gistm", "t2i", "msmarco"])
     ap.add_argument("--kref", type=int, default=100); ap.add_argument("--hk", type=int, default=256); a = ap.parse_args()
     f = lambda x, n=3: "-" if x is None or x != x else f"{x:.{n}f}"
-    L = ["# P2.8: reverse-neighbour counts of the test queries at k in {10, 50, 100, 256} (arc compact tier, k_ref %d, vs HRNN served K = %d)" % (a.kref, a.hk), "",
+    L = ["# Reverse-neighbour counts of the test queries at k in {10, 50, 100, 256} (arc compact tier, k_ref %d, vs HRNN served K = %d)" % (a.kref, a.hk), "",
          "Counts = `returned` per query in the timed cell the readout picks (fastest timed cell with macro recall >= t); no search was rerun. Exact counts from "
          "`data/hrnn/<ds>/rknn_gt_test_k<k>.bin`. rho = Spearman correlation of the counts with the exact counts over the test queries (ties averaged). "
          "err = mean over queries with exact > 0 of |count - exact| / exact. bias = sum(count) / sum(exact) - 1 (false positives inflate it). "

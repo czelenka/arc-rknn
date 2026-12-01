@@ -74,7 +74,7 @@ def collect():
             fm = hrnn_formula(n, K); ms = hrnn_measured(job, K, n, d)
             if K == 500 and p25: ms500 = hrnn_measured(p25, K, n, d)
             else: ms500 = None
-            if K == 500 and ms and not ms["served"] and ms500 and ms500["served"]:   # served K = 500 measured in the k = 500 job (p25_*), plain in Stage 1
+            if K == 500 and ms and not ms["served"] and ms500 and ms500["served"]:   # served K = 500 measured in the k = 500 job (p25_*), plain in the s1 jobs
                 ms = dict(ms500, plain_job=job, file=ms["file"] if ms["file"] == ms["file"] else ms500["file"], rss_plain=ms["rss"])
             H[K] = dict(formula=fm, meas=ms)
         R.append(dict(set=name, n=n, d=d, tiers=tiers, a500=a500, H=H))
@@ -111,7 +111,7 @@ def mkrow(r, tier, K, arc, asrc, fm, ms, ha, hsrc):
 
 
 # Arc at k_max = K for K = 10 / 50 / 100, derived from the row format (no index built). HRNN K = 10 from the
-# k = 10 jobs of Stage 2 (served, hrnn_time_K10.log); K = 50 / 100 columns are those of the base rows.
+# k = 10 jobs (served, hrnn_time_K10.log); K = 50 / 100 columns are those of the base rows.
 DSRC = "format-derived (k_max = K index)"
 K10JOB = {"sift": "lg_sift", "gist": "lg_gist", "t2i": "lg_t2i", "msmarco": "lg_msmarco", "msong": "k10_msong", "dbpedia": "k10_dbpedia"}
 KD = [10, 50, 100]
@@ -171,19 +171,19 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "p4_memory.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, list(rows[0])); w.writeheader(); w.writerows(allrows)
-    L = ["# P4 memory re-analysis (reviewer M1): arc tiers vs HRNN at K = 50 / 100 / 256 / 500 under three accountings", "",
+    L = ["# Memory re-analysis: arc tiers vs HRNN at K = 50 / 100 / 256 / 500 under three accountings", "",
          "Methods. No new runs. Arc structure bytes per point = `index_B_pt` minus 4d (HNSW block incl. the 78 B code row, the two lift coordinates and the links) "
          "plus the stored lists `pd_B_pt` (`sl_k100` for the compact tier, `sl_k256` for the list tier, none for the graph tier), from `meta` of "
          "`results/<job>/out/arc_cpp_*_arc_kref100_dec{,_list,_graph}.json` (jobs s1_sift, s1_gistm, s1_t2i, s1_msmarco, p21_msong, p21_dbpedia, "
          "p21_msmarco_list2, p23_sift10m_hm), at K = 500 the k_max 500 code (82 B row) from `results/p25_{sift,msmarco}/out/arc_cpp_*.json`, else "
          "the k_max 256 bytes + 4 (formula). Arc bytes at K = 50 / 100 are those of the k_max 256 index (no smaller arc was built; this favours HRNN). "
-         "HRNN: (a) full served = 140 + 4K + eK + 8 (J2_progress DP-5 row, K_stage2 line 43; e = 4 B per RkNN entry, 8 B when node_bits + rank_bits > 32, "
+         "HRNN: (a) full served = 140 + 4K + eK + 8 (e = 4 B per RkNN entry, 8 B when node_bits + rank_bits > 32, "
          "`rskip/third_party/hrnn/include/hnswlib/hrnn.h` lines 1875-1880, which applies to SIFT-10M at K = 500 only); where HRNN was timed in serve mode "
          "the first two terms are read from `hrnn_time_K<K>.log` (`[compactForServing] elem_size` after compaction minus 4d, plus `kdist_matrix` bytes / n; "
          "equal to 140 + 4K on every set to 0.03 B) and the RkNN graph term is the formula (the CSR is loaded from the index file and not logged); "
          "'RSS' = the timed process's last `hrnn_search Rss` minus 4d (includes driver buffers: queries, truth, results). Served K = 500 was timed only in "
-         "p25_sift, p25_msmarco and p23_sift10m_hm (Stage 1 timed the plain K = 500 file). (b) Table 5 convention of HRNN's paper = 140 + 4K "
-         "(K_stage1 line 11, K_related_thesis line 71). (c) total footprint = 4d (float32 base vectors) + structure, for both methods, under (a) and under (b). "
+         "p25_sift, p25_msmarco and p23_sift10m_hm (the s1 jobs timed the plain K = 500 file). (b) Table 5 convention of HRNN's paper = 140 + 4K"
+         ". (c) total footprint = 4d (float32 base vectors) + structure, for both methods, under (a) and under (b). "
          "Plain file = index file size / n minus 4d (`index_bytes.txt`), formula 144 + 12K, information only. Source script `rankdomain/p4_memory.py`, "
          "readers imported from `rankdomain/stage1_table.py`.", ""]
     L += ["## HRNN bytes per point beyond the vectors", ""]
@@ -218,15 +218,15 @@ def main():
           f"- Compact tier / HRNN at K = 256, six 1M sets: (a) {rng(six(c256), 'ratio_a')}, (b) {rng(six(c256), 'ratio_b')}, (c) total under (a) {rng(six(c256), 'ratio_c_a')}, under (b) {rng(six(c256), 'ratio_c_b')}; "
           f"SIFT-10M (a) {c256[-1]['ratio_a']:.3f}, (b) {c256[-1]['ratio_b']:.3f}, (c) {c256[-1]['ratio_c_a']:.3f} / {c256[-1]['ratio_c_b']:.3f}.",
           f"- At K = 500: (a) {rng(six(c500), 'ratio_a')}, (b) {rng(six(c500), 'ratio_b')}, (c) {rng(six(c500), 'ratio_c_a')} / {rng(six(c500), 'ratio_c_b')}; SIFT-10M (a) {c500[-1]['ratio_a']:.3f} (8 B RkNN entries), (b) {c500[-1]['ratio_b']:.3f}.",
-          "- DP-5 row check (K_stage2 line 43, compact / (140 + 8K + 8) at K = 256: T2I 0.213, MSMARCO 0.212, SIFT 0.205, GIST 0.177, Msong 0.198, DBpedia 0.213): "
+          "- Row check (compact / (140 + 8K + 8) at K = 256: T2I 0.213, MSMARCO 0.212, SIFT 0.205, GIST 0.177, Msong 0.198, DBpedia 0.213): "
           + ", ".join(f"{x['set']} {x['ratio_a']:.3f}" for x in six(c256)) + ".", ""]
-    L += ["## W-4 (AG-W4, reviewer N1): arc at k_max = K, bytes per point beyond the vectors", "",
+    L += ["## Arc at k_max = K, bytes per point beyond the vectors", "",
           "Rows with `arc_source` = `" + DSRC + "` (K = 10, 50, 100): the arc index built for k_max = K, derived from the row format, not built or measured. "
           "Graph and lists as in the k_max 256 index; only the code row changes: k_max <= 64 = format 1 + class 1 + int16 offset 2 + (k_max - 8) head increments "
           "(6 B at k_max 10, 46 B at 50; the offset is taken relative to an absolute base, which a tail-less row has to carry: if it needs an int32 base, +2 B); "
           "k_max = 100: head 58 B as now plus a tail of the stored knots 62, 67, 72, 78, 85, 92 and the end knot 100 (7 knots: int32 + 6 uint8 = 10 B; "
           "taking instead the first grid knot >= 100, 101, gives the same count), row 70 B (78 B at k_max 256, 82 B at 500, both measured). "
-          "arc(k_max) = arc(256) - 78 + row. HRNN columns: K = 10 from the k = 10 jobs of Stage 2 (`hrnn_time_K10.log`, served), K = 50 / 100 as in the base rows. "
+          "arc(k_max) = arc(256) - 78 + row. HRNN columns: K = 10 from the k = 10 jobs (`hrnn_time_K10.log`, served), K = 50 / 100 as in the base rows. "
           "The K = 50 / 100 rows above (measured) are the k_max 256 index served at that k; the rows below are the smaller index.", ""]
     S.md(L, ["set", "tier", "K", "arc code row B", "arc B/pt", "HRNN (a)", "HRNN (b)", "ratio (a)", "ratio (b)"],
          [[x["set"], x["tier"], x["K"], f(code_row_bytes(x["K"])[0], 0), f(x["arc_B_pt"], 2), f(x["hrnn_a_used"], 1), x["hrnn_b"], f(x["ratio_a"], 3), f(x["ratio_b"], 3)] for x in derived])

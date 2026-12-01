@@ -1,4 +1,4 @@
-# Insertion prototype (side experiment, not in the paper). Phase 1, the code alone: the c2m48 code
+# Insertion prototype. Phase 1, the code alone: the c2m48 code
 # (tail Viterbi, unconstrained `_hi` form, plus the exact head to K_H = 64) is built on a random 90 % of SIFT-1M and the other
 # 10 % is inserted in batches. The exact k-distance table of the current set is kept by merging the inserted distances into
 # every row they reach (the truth); new rows are encoded from their exact table with the frozen codec (rate model, LID classes,

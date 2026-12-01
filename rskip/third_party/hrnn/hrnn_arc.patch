@@ -6,9 +6,9 @@ index 922ad69..2fed77d 100644
  # Naive RkNN baselines (SFT, RDT)
  add_executable(rknn_hnsw_sft_search src/rknn_hnsw_sft_rdt.cpp)
  
-+# Arc-lift RkNN (not upstream; rank-domain note 2026-09-28)
++# Arc-lift RkNN (not upstream)
 +add_executable(arc_search         src/arc_search.cpp)
-+add_executable(arc_insert         src/arc_insert.cpp)  # insertion prototype (side experiment 2026-10-30)
++add_executable(arc_insert         src/arc_insert.cpp)  # insertion prototype (side experiment)
 +
  foreach(tgt IN ITEMS
          hrnn_build hrnn_search hrnn_dynamic_test
@@ -54,7 +54,7 @@ index 7ccfbba..5635cce 100644
 +#endif
  
  namespace hnswlib {
-+// Not upstream (rank-domain note, 2026-10-05): ask for transparent huge pages before first touch. With THP defrag=madvise
++// Not upstream: ask for transparent huge pages before first touch. With THP defrag=madvise
 +// a large index otherwise starts on 4 KB pages and runs slow until khugepaged collapses it (16 MB per 10 s on the cluster).
 +inline void advise_huge(void* p, size_t n) {
 +#ifndef _MSC_VER
@@ -137,7 +137,7 @@ index 834d19f..f86ea9d 100644
              L2SqrSIMD16Ext = L2SqrSIMD16ExtAVX;
      #endif
  
-+        // 2026-10-08 (rank-domain note): above 16 dimensions the 16-wide kernel with a scalar tail also when dim % 4 == 0; upstream
++        // Not upstream: above 16 dimensions the 16-wide kernel with a scalar tail also when dim % 4 == 0; upstream
 +        // took the 4-wide SSE kernel there, 1.5x slower in cache on EPYC 7313 (T2I d=200, Msong d=420, HRNN's index), while the
 +        // arc's d+2 vectors already took the 16-wide one
          if (dim % 16 == 0)
@@ -168,7 +168,7 @@ index 4bcd472..284a8c9 100644
      return std::chrono::duration_cast<Us>(Clock::now() - t0).count();
  }
  
-+// Not upstream (2026-10-05): resident and huge-page memory of this process, to check that hnswlib::advise_huge took effect.
++// Not upstream: resident and huge-page memory of this process, to check that hnswlib::advise_huge took effect.
 +inline void print_thp(const char* tag) {
 +    std::ifstream f("/proc/self/smaps_rollup");
 +    std::string line;
@@ -211,7 +211,7 @@ index e84e19b..98331a1 100644
           "Path to RkNN groundtruth (.bin)")
  
 +        ("order", po::value<std::string>(&order_path)->default_value(""),
-+         "uint32 file of all n row ids: the initial points, then the inserts in order (replaces the mt19937(42) shuffle; arc insert runs, docs/DECISIONS.md D16)")
++         "uint32 file of all n row ids: the initial points, then the inserts in order (replaces the mt19937(42) shuffle; arc insert runs)")
          ("snapshot", po::value<std::string>(&snapshot_path)->default_value(""),
           "Snapshot index path. If file exists, load it (skip build). "
           "If not, build from scratch and save here.")
@@ -281,9 +281,9 @@ index 566135a..53af249 100644
 +        ("count", po::bool_switch(&count_ndc),
 +         "Count distance computations per query (ndc.h); times of this run are not comparable")
 +
-+        // rank-domain note, P0.3 (2026-10-10): grids and records around the unchanged per-query loop
++        // Not upstream: grids and records around the unchanged per-query loop
 +        ("threads", po::value<int>(&threads)->default_value(1),
-+         "EN-2: OpenMP threads over the queries in --count mode (timed runs stay single-threaded)")
++         "OpenMP threads over the queries in --count mode (timed runs stay single-threaded)")
 +        ("ef_grid", po::value<std::string>(&ef_str)->default_value(""),
 +         "Comma-separated ef_search values to sweep (empty: the single --ef_search)")
 +        ("k_grid", po::value<std::string>(&k_str)->default_value(""),
@@ -293,18 +293,18 @@ index 566135a..53af249 100644
 +        ("passes", po::value<int>(&passes)->default_value(1),
 +         "Timed passes over all cells (outer loop); every pass is reported")
 +        ("dump_results", po::value<std::string>(&res_dir)->default_value(""),
-+         "EN-2: write the returned ids per query and cell into this directory (res_k<k>_ef<ef>_t<theta>_m<m>_p<pass>.bin, cands layout)")
++         "write the returned ids per query and cell into this directory (res_k<k>_ef<ef>_t<theta>_m<m>_p<pass>.bin, cands layout)")
 +        ("pq", po::value<std::string>(&pq_path)->default_value(""),
-+         "EN-8: per-query records <pq>_pqc.bin (48 B: u32 cell, u32 q, f32 recall, f32 precision, u32 returned, u32 truth, u32 ndc, u32 ndc_nav, u32 ndc_list=0, u32 ndc_verify, u32 candidates, f32 ms) and <pq>_cells.csv")
-+        // P3.3 (AG-P33, 2026-10-12): throughput mode; off (0) the timed loop below is unchanged
++         "per-query records <pq>_pqc.bin (48 B: u32 cell, u32 q, f32 recall, f32 precision, u32 returned, u32 truth, u32 ndc, u32 ndc_nav, u32 ndc_list=0, u32 ndc_verify, u32 candidates, f32 ms) and <pq>_cells.csv")
++        // throughput mode; off (0) the timed loop below is unchanged
 +        ("tp_threads", po::value<int>(&tp_threads)->default_value(0),
-+         "P3.3 throughput: the timed loop runs on this many OpenMP threads, each answering whole queries (0: off). Per cell, the first "
++         "throughput mode: the timed loop runs on this many OpenMP threads, each answering whole queries (0: off). Per cell, the first "
 +         "pass is preceded by two untimed passes over the queries (warm-up, calibration: reps = ceil(tp_min_ms / its wall)); every "
 +         "timed pass answers the query set reps times in one loop (query i % nq), results of the first repetition are evaluated")
 +        ("tp_min_ms", po::value<double>(&tp_min_ms)->default_value(2000.0),
-+         "P3.3: minimum wall time of a timed pass in throughput mode (sets reps)")
++         "minimum wall time of a timed pass in throughput mode (sets reps)")
 +        ("tp_csv", po::value<std::string>(&tp_csv_path)->default_value(""),
-+         "P3.3: one line per cell and pass in throughput mode: k,K,ef,theta,m,threshold,pass,nq,threads,reps,wall_ms,qps,macro_recall,micro_recall,macro_precision,returned,res_hash")
++         "one line per cell and pass in throughput mode: k,K,ef,theta,m,threshold,pass,nq,threads,reps,wall_ms,qps,macro_recall,micro_recall,macro_precision,returned,res_hash")
 +        ("out_csv", po::value<std::string>(&csv_path)->default_value(""),
 +         "One line per cell and pass: k,K,ef,theta,m,threshold,pass,nq,macro_recall,micro_recall,macro_precision,returned,ndc,ndc_nav,ndc_verify,candidates,ms_mean,ms_p50,ms_p95,ms_p99,count_mode,threads");
  
@@ -440,7 +440,7 @@ index 566135a..53af249 100644
 +            tp_f << "k,K,ef,theta,m,threshold,pass,nq,threads,reps,wall_ms,qps,macro_recall,micro_recall,macro_precision,returned,res_hash\n";
 +        }
 +    }
-+    std::map<const void*, size_t> tp_reps;  // P3.3: reps per cell, set on its first pass
++    std::map<const void*, size_t> tp_reps;  // throughput mode: reps per cell, set on its first pass
 +    if (!pq_path.empty()) {
 +        pqc_f.open(pq_path + "_pqc.bin", std::ios::binary);
 +        cells_f.open(pq_path + "_cells.csv");
@@ -549,7 +549,7 @@ index 566135a..53af249 100644
 +            ndc::count = 0;
 +
 +            if (count_ndc) {
-+                // EN-2: the counting pass on OpenMP threads; searchRknn_profiled is searchRknn with per-phase counters (same
++                // the counting pass on OpenMP threads; searchRknn_profiled is searchRknn with per-phase counters (same
 +                // phases, same results), ndc::count is thread-local. Phase C computes one distance per verified candidate.
 +#pragma omp parallel for schedule(dynamic, 4) num_threads(threads)
 +                for (size_t q = 0; q < nq; q++) {
@@ -566,7 +566,7 @@ index 566135a..53af249 100644
 +                    times_ms[q] = 0;
 +                }
 +            } else if (tp_threads > 0) {
-+                // P3.3 throughput: reps x nq queries on tp_threads OpenMP threads (dynamic, one query per iteration), wall time of
++                // throughput mode: reps x nq queries on tp_threads OpenMP threads (dynamic, one query per iteration), wall time of
 +                // the whole loop; repetition 0 fills all_results (evaluated below), later repetitions drop their results
 +                auto tp_run = [&](size_t reps) {
 +                    auto w0 = HRC::now();
@@ -687,7 +687,7 @@ index 566135a..53af249 100644
 +                csv_f << kk << "," << K_served << "," << ef << "," << kp << "," << m << "," << threshold << "," << pass << "," << nq << "," << std::setprecision(8)
 +                      << macro << "," << micro << "," << mprec << "," << avg << "," << ndc_mean << "," << ndc_mean - nver_mean << "," << nver_mean << ","
 +                      << ncand_mean << "," << ls.mean_ms << "," << ls.p50_ms << "," << ls.p95_ms << "," << ls.p99_ms << "," << count_ndc << "," << threads << "\n" << std::flush;
-+            if (tp_threads > 0) {  // P3.3 line; res_hash: FNV-1a over the queries' sorted result labels and counts
++            if (tp_threads > 0) {  // throughput line; res_hash: FNV-1a over the queries' sorted result labels and counts
 +                uint64_t h = 1469598103934665603ull;
 +                std::vector<hnswlib::labeltype> v;
 +                for (size_t q = 0; q < nq; q++) {
@@ -716,7 +716,7 @@ index 566135a..53af249 100644
 +                std::vector<uint32_t> ids;
 +                for (size_t q = 0; q < nq; q++) { ids.assign(all_results[q].begin(), all_results[q].end()); ofs.write((const char*)ids.data(), std::streamsize(ids.size() * 4)); }
 +            }
-+            if (pqc_f.is_open()) {  // EN-8 records (layout in --pq's help)
++            if (pqc_f.is_open()) {  // per-query records (layout in --pq's help)
 +                cells_f << ncell << "," << kk << "," << K_served << "," << ef << "," << kp << "," << m << "," << threshold << "," << pass << "," << count_ndc << "," << nq << "\n";
 +                for (size_t q = 0; q < nq; q++) {
 +                    float ms = count_ndc ? -1.0f : float(times_ms[q]);

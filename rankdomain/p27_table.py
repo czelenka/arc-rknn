@@ -1,10 +1,10 @@
-# Build-to-build variance: SIFT compact tier (k_ref 100) re-timed with the Stage-1 cells on three arc graphs (seed 1 = the Stage-1
+# Build-to-build variance: SIFT compact tier (k_ref 100) re-timed with the s1 cells on three arc graphs (seed 1 = the s1
 # graph, seeds 2 and 3 new builds) in one job on one node (results/p27_sift/out/s<seed>). Per cell (k in {10, 50, 100, 256} x
 # targets 0.9-0.99): the fastest timed cell reaching the target on each graph; the arc time relative to seed 1 on the same node; the
-# Stage-1 speed ratio (HRNN reference / arc, rankdomain/out/stage1_s1_sift.csv) scaled by arc(seed 1) / arc(seed s).
+# s1 speed ratio (HRNN reference / arc, rankdomain/out/stage1_s1_sift.csv) scaled by arc(seed 1) / arc(seed s).
 #   python rankdomain/p27_table.py  -> rankdomain/out/p27_sift.md
 import json, csv, pathlib, statistics, sys
-SET = sys.argv[1] if len(sys.argv) > 1 else "sift"   # sift or gist; Stage-1 csv per set below
+SET = sys.argv[1] if len(sys.argv) > 1 else "sift"   # sift or gist; s1 csv per set below
 FT = len(sys.argv) > 2 and sys.argv[2] == "f"   # f: job p27f_<set> (table decode); base ratio = the table-decode ratio against HRNN's matched index (dp6) of n2f_<set>@s1 (n2f_bootstrap.csv)
 S1CSV = {"sift": "stage1_s1_sift.csv", "gist": "stage1_s1_gistm.csv"}[SET]
 R = pathlib.Path(f"results/p27{'f' if FT else ''}_{SET}/out"); KS, TS = (10, 50, 100, 256), (0.9, 0.95, 0.98, 0.99)
@@ -23,8 +23,8 @@ S1 = {(int(r["k"]), float(r["target"])): float(r["ratio"]) for r in csv.DictRead
 if FT:
     S1 = {(int(r["k"]), float(r["target"])): float(r["ratio"]) for r in csv.DictReader(open("rankdomain/out/n2f_bootstrap.csv"))
           if r["job"] == f"n2f_{SET}@s1" and r["variant"] == "ft" and r["reference"] == "dp6" and r["ratio"] not in ("", "nan")}
-L = [f"# P2.7 {SET.upper()} build-to-build variance (compact tier, k_ref 100, Stage-1 cells, one node)", "",
-     "| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | Stage-1 ratio | ratio seed 2 | ratio seed 3 |", "|---|---|---|---|---|---|---|---|"]
+L = [f"# {SET.upper()} build-to-build variance (compact tier, k_ref 100, s1 cells, one node)", "",
+     "| k | target | arc ms seed 1 | seed 2 / seed 1 | seed 3 / seed 1 | s1 ratio | ratio seed 2 | ratio seed 3 |", "|---|---|---|---|---|---|---|---|"]
 rel, lo = [], []
 for k in KS:
     for t in TS:

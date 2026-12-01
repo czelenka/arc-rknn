@@ -1,10 +1,10 @@
-# P4 memory-latency frontier (reviewer M3): every timed HRNN K against the arc tiers
+# Memory-latency frontier: every timed HRNN K against the arc tiers
 
-Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = median over its passes after dropping each pass's warm-up cell; arc ms = mean over queries of the best round, the driver's `ms_mean`; fastest timed cell with macro recall >= target; test half) applied to `results/{s1_sift,s1_gistm,s1_t2i,s1_msmarco,p21_msong,p21_dbpedia,p21_msmarco_list2,p23_sift10m_hm}/out/` (`hrnn_time_K<K>.csv`, `arc_cpp_*_arc_kref100_dec{,_list,_graph}.json`). Arc graph k_ref 100 (DP-3), compact tier W 64 / k_pd 100, list tier k_pd 256 / W 512, graph tier W 0. HRNN K timed: 50 / 100 / 256 served and 500 plain on the six 1M sets (Stage 1 and P2.1 layout); 256 and 500 served on SIFT-10M (highmem re-time, HRNN_SERVE=2). Bytes per point for (iii) from `rankdomain/p4_memory.py`: HRNN accounting (a) full served 140 + 4K + 4K + 8 (548 / 948 / 2,196 / 4,148 at K = 50 / 100 / 256 / 500; for the plain K = 500 file the served value is used, the file itself is 6,161), (iii-b) Table 5 140 + 4K (340 / 540 / 1,164 / 2,140); arc tier bytes at k_max 256. Ratios = HRNN ms / arc ms of the best cells; a cell counts for the arc if the arc reaches the target and the HRNN comparator does not, or the ratio is >= 1 (DP-6 rule); medians over cells where both reach. 'interp' = at equal recall by linear interpolation on the two Pareto fronts (stage1_table.ms_at). MSMARCO appears twice: the Stage-1 job (s1_msmarco, node03, the DP-6/DP-7 reference) and the P2.1 job that re-timed HRNN and both tiers on node01.
+Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = median over its passes after dropping each pass's warm-up cell; arc ms = mean over queries of the best round, the driver's `ms_mean`; fastest timed cell with macro recall >= target; test half) applied to `results/{s1_sift,s1_gistm,s1_t2i,s1_msmarco,p21_msong,p21_dbpedia,p21_msmarco_list2,p23_sift10m_hm}/out/` (`hrnn_time_K<K>.csv`, `arc_cpp_*_arc_kref100_dec{,_list,_graph}.json`). Arc graph k_ref 100, compact tier W 64 / k_pd 100, list tier k_pd 256 / W 512, graph tier W 0. HRNN K timed: 50 / 100 / 256 served and 500 plain on the six 1M sets (layout of the s1 and p21 jobs); 256 and 500 served on SIFT-10M (highmem re-time, HRNN_SERVE=2). Bytes per point for (iii) from `rankdomain/p4_memory.py`: HRNN accounting (a) full served 140 + 4K + 4K + 8 (548 / 948 / 2,196 / 4,148 at K = 50 / 100 / 256 / 500; for the plain K = 500 file the served value is used, the file itself is 6,161), (iii-b) Table 5 140 + 4K (340 / 540 / 1,164 / 2,140); arc tier bytes at k_max 256. Ratios = HRNN ms / arc ms of the best cells; a cell counts for the arc if the arc reaches the target and the HRNN comparator does not, or the ratio is >= 1; medians over cells where both reach. 'interp' = at equal recall by linear interpolation on the two Pareto fronts (stage1_table.ms_at). MSMARCO appears twice: the s1 job (s1_msmarco, node03, the dp6 reference) and the p21 job that re-timed HRNN and both tiers on node01.
 
 ## Summary per set and tier (cells won / cells decided, median ratio (min-max))
 
-| set | tier | arc B/pt | cells | (i) vs DP-6 ref | (ii) vs fastest HRNN K | (iii) vs fastest HRNN K with (a) bytes <= arc | (iii-b) same under Table 5 bytes | (i) interp |
+| set | tier | arc B/pt | cells | (i) vs dp6 ref | (ii) vs fastest HRNN K | (iii) vs fastest HRNN K with (a) bytes <= arc | (iii-b) same under Table 5 bytes | (i) interp |
 |---|---|---|---|---|---|---|---|---|
 | sift | compact | 450.0 | 16 | 14/16, median 1.44 (0.93-1.78) | 14/16, median 1.44 (0.93-1.78) | none (no timed HRNN K at or below the tier's bytes) | 16/16 (9 not reached by HRNN), median 2.09 (1.25-2.33) [K 50] | 14/16, median 1.45 |
 | gist | compact | 388.4 | 16 | 16/16, median 3.16 (2.20-3.66) | 16/16, median 2.96 (2.02-3.66) | none (no timed HRNN K at or below the tier's bytes) | 16/16 (12 not reached by HRNN), median 4.78 (3.88-5.56) [K 50] | 16/16, median 3.38 |
@@ -20,7 +20,7 @@ Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = med
 | msmarco (p21 node) | list | 1214.4 | 16 | 13/16, median 1.40 (0.75-2.08) | 9/16, median 1.09 (0.66-1.61) | 14/16 (4 not reached by HRNN), median 1.60 (0.78-4.16) [K 50, 100] | 13/16, median 1.40 (0.75-2.08) [K 50, 100, 256] | 13/16, median 1.36 |
 | sift10m | compact | 456.8 | 6 | 6/6, median 1.47 (1.02-1.64) | 6/6, median 1.40 (1.02-1.64) | none (no timed HRNN K at or below the tier's bytes) | none (no timed HRNN K at or below the tier's bytes) | 6/6, median 1.48 |
 
-Check against K_stage1 / K_stage2 DP-6 counts under (i) (SIFT 14/16, GIST 16/16, T2I 15/16, Msong 16/16, DBpedia 15/16, MSMARCO median 0.99): sift 14/16, median 1.44 (0.93-1.78); gist 16/16, median 3.16 (2.20-3.66); t2i 15/16, median 1.59 (0.88-2.37); msong 16/16, median 1.88 (1.31-2.38); dbpedia 15/16, median 1.56 (0.93-2.91); msmarco 8/16, median 0.99 (0.48-1.34).
+Check against the earlier dp6 counts under (i) (SIFT 14/16, GIST 16/16, T2I 15/16, Msong 16/16, DBpedia 15/16, MSMARCO median 0.99): sift 14/16, median 1.44 (0.93-1.78); gist 16/16, median 3.16 (2.20-3.66); t2i 15/16, median 1.59 (0.88-2.37); msong 16/16, median 1.88 (1.31-2.38); dbpedia 15/16, median 1.56 (0.93-2.91); msmarco 8/16, median 0.99 (0.48-1.34).
 
 Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger than every compact tier (388-467 B/pt) and every graph tier (234.5 B/pt), so for these tiers no HRNN configuration with at most the arc's bytes exists ('none'). The list tiers (1,124-1,223 B/pt) are compared with HRNN K <= 100 (948 B/pt). A cell with k > K, or one where the eligible HRNN indexes miss the target, counts for the arc as 'not reached by HRNN' (the count in brackets); at that byte budget HRNN cannot answer the cell at all. Under Table 5 bytes (iii-b) the compact tier is compared with HRNN K = 50 (340 B/pt), which answers k <= 50 only, so half of the 16 cells are decided by k > K; the list tiers with K <= 100 on Msong (1,124 < 1,164) and K <= 256 on MSMARCO and DBpedia (1,214 / 1,223 >= 1,164). On SIFT-10M only K = 256 and 500 were timed, so (iii-b) has no timed comparator.
 
@@ -28,7 +28,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### sift (job s1_sift; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 450.0 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.226 | 0.223 | 0.221 | 0.229 | 256s | 256 | 0.135 | 1.64 | 1.64 | none | 1.67 [50] |
 | 10 | 0.95 | 0.389 | 0.337 | 0.339 | 0.350 | 100s | 256 | 0.197 | 1.72 | 1.71 | none | 1.98 [50] |
@@ -49,7 +49,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### gist (job s1_gistm; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 388.4 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 5.180 | 4.439 | 3.893 | 3.728 | 500p | 256 | 1.176 | 3.31 | 3.17 | none | 4.41 [50] |
 | 10 | 0.95 | 8.810 | 6.473 | 5.807 | 6.190 | 256s | 256 | 1.585 | 3.66 | 3.66 | none | 5.56 [50] |
@@ -70,7 +70,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### t2i (job s1_t2i; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 467.2 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.140 | 0.139 | 0.132 | 0.135 | 256s | 256 | 0.076 | 1.74 | 1.74 | none | 1.85 [50] |
 | 10 | 0.95 | 0.236 | 0.239 | 0.201 | 0.225 | 256s | 256 | 0.105 | 1.92 | 1.92 | none | 2.26 [50] |
@@ -91,7 +91,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### msmarco (job s1_msmarco; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 465.9 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.094 | 0.095 | 0.094 | 0.096 | 256s | 256 | 0.099 | 0.94 | 0.94 | none | 0.95 [50] |
 | 10 | 0.95 | 0.101 | 0.102 | 0.101 | 0.098 | 500p | 256 | 0.099 | 1.01 | 0.99 | none | 1.02 [50] |
@@ -112,7 +112,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### msong (job p21_msong; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 435.8 B/pt, list 1124.1 B/pt, graph 234.5 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] | graph ms | graph (i) | graph (ii) | graph (iii) [K] | graph (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] | graph ms | graph (i) | graph (ii) | graph (iii) [K] | graph (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.261 | 0.244 | 0.238 | 0.241 | 256s | 256 | 0.130 | 1.84 | 1.84 | none | 2.02 [50] | 0.140 | 1.71 | 1.71 | 1.75 [100] | 1.75 [100] | 0.187 | 1.27 | 1.27 | none | none |
 | 10 | 0.95 | 0.430 | 0.369 | 0.367 | 0.360 | 500p | 256 | 0.202 | 1.82 | 1.78 | none | 2.13 [50] | 0.184 | 2.00 | 1.96 | 2.01 [100] | 2.01 [100] | 0.286 | 1.29 | 1.26 | none | none |
@@ -133,7 +133,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### dbpedia (job p21_dbpedia; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 466.8 B/pt, list 1222.9 B/pt, graph 234.5 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] | graph ms | graph (i) | graph (ii) | graph (iii) [K] | graph (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] | graph ms | graph (i) | graph (ii) | graph (iii) [K] | graph (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.599 | 0.481 | 0.588 | 0.490 | 100s | 256 | 0.324 | 1.81 | 1.48 | none | 1.85 [50] | 0.404 | 1.46 | 1.19 | 1.19 [100] | 1.19 [100] | 0.629 | 0.94 | 0.76 | none | none |
 | 10 | 0.95 | 1.095 | 1.046 | 1.104 | 1.010 | 500p | 256 | 0.610 | 1.81 | 1.66 | none | 1.80 [50] | 0.869 | 1.27 | 1.16 | 1.20 [100] | 1.20 [100] | 0.833 | 1.33 | 1.21 | none | none |
@@ -154,7 +154,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### msmarco (p21 node) (job p21_msmarco_list2; HRNN K timed: 50 served, 100 served, 256 served, 500 plain; arc tiers compact 465.9 B/pt, list 1214.4 B/pt)
 
-| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] |
+| k | target | HRNN K50 ms | HRNN K100 ms | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] | list ms | list (i) | list (ii) | list (iii) [K] | list (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.9 | 0.093 | 0.094 | 0.092 | 0.094 | 256s | 256 | 0.098 | 0.94 | 0.94 | none | 0.95 [50] | 0.119 | 0.77 | 0.77 | 0.78 [50] | 0.77 [256] |
 | 10 | 0.95 | 0.101 | 0.102 | 0.099 | 0.096 | 500p | 256 | 0.098 | 1.01 | 0.98 | none | 1.02 [50] | 0.119 | 0.84 | 0.81 | 0.85 [50] | 0.84 [256] |
@@ -175,7 +175,7 @@ Reading of (iii): under (a) the smallest HRNN index (K = 50, 548 B/pt) is larger
 
 ### sift10m (job p23_sift10m_hm; HRNN K timed: 256 served, 500 served; arc tiers compact 456.8 B/pt)
 
-| k | target | HRNN K256 ms | HRNN K500 ms | fastest K | DP-6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
+| k | target | HRNN K256 ms | HRNN K500 ms | fastest K | dp6 ref K | compact ms | compact (i) | compact (ii) | compact (iii) [K] | compact (iii-b) [K] |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 10 | 0.95 | 0.609 | 0.543 | 500s | 256 | 0.401 | 1.52 | 1.35 | none | none |
 | 10 | 0.99 | 1.285 | 1.269 | 500s | 256 | 0.860 | 1.49 | 1.48 | none | none |

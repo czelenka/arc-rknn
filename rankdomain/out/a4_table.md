@@ -1,6 +1,6 @@
-# A4: where each method spends its distance computations, and why MSMARCO differs
+# MSMARCO: where each method spends its distance computations, and why MSMARCO differs
 
-Source `rankdomain/a4_table.py` (measured: n2_kprofile.csv cells, arc json ph_ndc / ph_mem, HRNN Stage-1 count csv) and `rankdomain/a4_concentration.py` (exact, test half). Yield = answer members found per evaluated point.
+Source `rankdomain/a4_table.py` (measured: n2_kprofile.csv cells, arc json ph_ndc / ph_mem, HRNN s1 count csv) and `rankdomain/a4_concentration.py` (exact, test half). Yield = answer members found per evaluated point.
 
 ## Measured at target 0.95 (fastest cell of each side; arc counts on the test half, HRNN on the tuning half)
 

@@ -1,6 +1,6 @@
-# P3.3 multi-thread throughput (inter-query parallelism, one node per set)
+# Multi-thread throughput (inter-query parallelism, one node per set)
 
-QPS = reps x nq / wall time of one timed pass over the test half (each thread answers whole queries; dynamic schedule, one query per iteration), median over the passes. Placement: T threads on the first T CPUs (numactl --physcpubind, OMP_PROC_BIND=close, OMP_PLACES=threads), memory interleaved over all NUMA nodes; speedup = QPS(T) / QPS(1) in that placement. Bridge = one thread on CPU 0 with memory on node 0 (the Stage-1 placement), shown as QPS x Stage-1 ms / 1000 (1.00: the throughput mode at one thread matches the Stage-1 latency). ratio = QPS arc / QPS HRNN at equal thread count. HRNN: served K = 256 (DP-6 reference); arc: compact tier k_ref 100, W 64, k_pd 100, c2m48. Configurations: the single-thread readout's fastest cell reaching the target.
+QPS = reps x nq / wall time of one timed pass over the test half (each thread answers whole queries; dynamic schedule, one query per iteration), median over the passes. Placement: T threads on the first T CPUs (numactl --physcpubind, OMP_PROC_BIND=close, OMP_PLACES=threads), memory interleaved over all NUMA nodes; speedup = QPS(T) / QPS(1) in that placement. Bridge = one thread on CPU 0 with memory on node 0 (the s1 placement), shown as QPS x s1 ms / 1000 (1.00: the throughput mode at one thread matches the s1 latency). ratio = QPS arc / QPS HRNN at equal thread count. HRNN: served K = 256 (matched HRNN index); arc: compact tier k_ref 100, W 64, k_pd 100, c2m48. Configurations: the single-thread readout's fastest cell reaching the target.
 
 ## sift (p33_sift_r2; reference results\s1_sift\out)
 
@@ -32,7 +32,7 @@ QPS ratio arc / HRNN:
 
 Sentinel (HRNN T32 once more at the end of the job): QPS change +0.8% to +1.0% over 6 cells.
 
-Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = Stage-1 dump hash)
+Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = s1 dump hash)
 
 Placement ([numa] lines of the job):
 
@@ -80,7 +80,7 @@ QPS ratio arc / HRNN:
 
 Sentinel (HRNN T32 once more at the end of the job): QPS change +0.1% to +1.9% over 6 cells.
 
-Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = Stage-1 dump hash)
+Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = s1 dump hash)
 
 Placement ([numa] lines of the job):
 
@@ -128,7 +128,7 @@ QPS ratio arc / HRNN:
 
 Sentinel (HRNN T32 once more at the end of the job): QPS change -0.5% to +0.5% over 6 cells.
 
-Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = Stage-1 dump hash)
+Determinism: every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across thread counts and placements; HRNN hash = s1 dump hash)
 
 Placement ([numa] lines of the job):
 

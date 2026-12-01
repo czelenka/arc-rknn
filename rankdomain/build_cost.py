@@ -57,8 +57,8 @@ for s in SETS:
         else: row(s, f"HRNN build K={K}", None, NODE, f"results/{j}/out/exit_codes.txt", "not built in this job (prebuilt index loaded): not logged")
 # secondary HRNN builds from other jobs (same binary family, not the protocol jobs above)
 for s, K, p, note in [
-        ("sift", 50, "results/hrnn_kcurve_50/out/build_K50.time", "job hrnn_kcurve_50 (C2 record); build flags not in out/"),
-        ("sift", 100, "results/hrnn_kcurve_100/out/build_K100.time", "job hrnn_kcurve_100 (C2 record); build flags not in out/"),
+        ("sift", 50, "results/hrnn_kcurve_50/out/build_K50.time", "job hrnn_kcurve_50; build flags not in out/"),
+        ("sift", 100, "results/hrnn_kcurve_100/out/build_K100.time", "job hrnn_kcurve_100; build flags not in out/"),
         ("sift", 256, "results/a13_sift/out/build_K256.time", "job a13_sift (node17), driver flags, 32 threads"),
         ("sift", 256, "results/p010_hrnn_k256/out/build_K256.time", "job p010 (node04); p010.env THREADS=16"),
         ("msmarco", 500, "results/same_node_msmarco_holdout_c2m/out/build_K500.time", "older same-node job (node37), same msmarco_holdout base")]:
@@ -72,29 +72,29 @@ for s in SETS:
 
 # ---- local exact kNN tables (the table the shipped c2m48 code was encoded from)
 T = {
-    "sift": (num(f"{GAP}/sift_table_K256.log", r"stage wall_s ([0-9.]+)"), f"{GAP}/sift_table_K256.log", "K = 256 table (knn_graph_gpu, float64): re-run 2026-10-12 (AG-P26g), GPU alone, output byte-equal to sift_knn256_f64.npy (2026-09-08 build untimed)"),
-    "gist": (num("rankdomain/out/pre_j2/tables_gist1m.log", r"gist: built \(1000000, 400\) in ([0-9]+)s"), "rankdomain/out/pre_j2/tables_gist1m.log", "K = 400 table rd_gist_knn400.npy (codepack reads it), 2026-09-18"),
+    "sift": (num(f"{GAP}/sift_table_K256.log", r"stage wall_s ([0-9.]+)"), f"{GAP}/sift_table_K256.log", "K = 256 table (knn_graph_gpu, float64): re-run, GPU alone, output byte-equal to sift_knn256_f64.npy (original build untimed)"),
+    "gist": (num("rankdomain/out/pre_j2/tables_gist1m.log", r"gist: built \(1000000, 400\) in ([0-9]+)s"), "rankdomain/out/pre_j2/tables_gist1m.log", "K = 400 table rd_gist_knn400.npy (codepack reads it)"),
     "t2i": (num("data/hrnn/split_prep_table_t2i.log", r"\[ *([0-9]+)s\] data/cache/rd_t2i_holdout2_knn257"), "data/hrnn/split_prep_table_t2i.log", "K = 257 + kNN id cache; restart after a killed first run (data/hrnn/split_prep_table.log, 1353 s lost at row 896064)"),
-    "msmarco": (num("rankdomain/out/pre_j2/holdout_cols_msmarco.log", r"knn256\.npy: \(999000, 256\) in ([0-9]+)s"), "rankdomain/out/pre_j2/holdout_cols_msmarco.log", "K = 256 (knn_graph_gpu via codepack.base_table), 2026-09-23"),
+    "msmarco": (num("rankdomain/out/pre_j2/holdout_cols_msmarco.log", r"knn256\.npy: \(999000, 256\) in ([0-9]+)s"), "rankdomain/out/pre_j2/holdout_cols_msmarco.log", "K = 256 (knn_graph_gpu via codepack.base_table)"),
     "msong": (num("data/hrnn/split_prep_table.log", r"\[ *([0-9]+)s\] data/cache/rd_msong_holdout2_knn257"), "data/hrnn/split_prep_table.log", "K = 257 + kNN id cache"),
     "dbpedia": (num("data/hrnn/dbpedia_holdout/table.log", r"\[ *([0-9]+)s\] data/cache/rd_dbpedia_holdout_knn257"), "data/hrnn/dbpedia_holdout/table.log", "K = 257 float64 streamed + kNN id cache"),
 }
 for s in SETS: row(s, "exact kNN table", T[s][0], GPU, T[s][1], T[s][2])
 row("sift", "exact kNN table K=512 (P2.5 rebuild)", num("rankdomain/jobs/p25_prep.log", r"\[ *([0-9]+)s\] table done", 0), GPU, "rankdomain/jobs/p25_prep.log", "columns 1..256 bitwise equal to sift_knn256_f64.npy; GPU shared")
-row("msmarco", "exact kNN table K=512 (P2.5 rebuild)", num("rankdomain/jobs/p25_prep.log", r"\[ *([0-9]+)s\] table done", 1), GPU, "rankdomain/jobs/p25_prep.log", "columns 1..256 bitwise equal; GPU shared (AG-15 budget incident)")
+row("msmarco", "exact kNN table K=512 (P2.5 rebuild)", num("rankdomain/jobs/p25_prep.log", r"\[ *([0-9]+)s\] table done", 1), GPU, "rankdomain/jobs/p25_prep.log", "columns 1..256 bitwise equal; GPU shared")
 # kNN id cache (float32 ids / d^2 of 256 neighbours that pd_lists reads); inside the table run for the re-split sets
 p = "data/hrnn/split_prep_truth_b.log"
 row("sift", "kNN id cache (edges input)", num(p, r"\[ *([0-9]+)s\] data/cache/rd_sift_knnI256"), GPU, p, "split_prep.py knncache")
 row("gist", "kNN id cache (edges input)", diff(p, r"\[ *([0-9]+)s\] data/cache/rd_sift_knnI256", r"\[ *([0-9]+)s\] data/cache/rd_gist_knnI256"), GPU, p, "derived: cumulative counter minus the sift stamp")
 row("msmarco", "kNN id cache (edges input)", num(f"{GAP}/msmarco_knncache.log", r"stage wall_s ([0-9.]+)"), GPU, f"{GAP}/msmarco_knncache.log",
-    "policy_probe.py kNN block re-run 2026-10-12 (AG-P26g), GPU alone, load + GPU pass + writes; byte-equal to the shipped cache (2026-10-06 build untimed)")
+    "policy_probe.py kNN block re-run, GPU alone, load + GPU pass + writes; byte-equal to the shipped cache (original build untimed)")
 
 # ---- code: c2m48 encode (GPU, codec.py) + head / P1 constraint / pack (CPU), `codepack.py <ds> c2m48 --pack`
 for s in SETS:
     p = f"{AG1}/pack48_{KEY[s]}.log"
     enc = num(p, r"c2m48: 48 knots .*?B/pt +\[([0-9]+)s\]"); pk = num(p, r"wrote data/cache/code_\S+ \([0-9.]+ MB\) \[([0-9]+)s\]")
-    row(s, "code encode (c2m48)", enc, GPU, p.replace(AG1, "<AG-1 scratchpad>/ag1"))
-    row(s, "code pack (head, P1 constraint, rows)", pk, CPU, p.replace(AG1, "<AG-1 scratchpad>/ag1"),
+    row(s, "code encode (c2m48)", enc, GPU, p.replace(AG1, "ag1"))
+    row(s, "code pack (head, P1 constraint, rows)", pk, CPU, p.replace(AG1, "ag1"),
         "P1 all-knot constraint 1263 s of it" if s == "msmarco" else "")
 
 # ---- edges: power-distance lists k_pd 100 at W 128 (pd_lists.py / split_prep.py pdc, CPU sort on the kNN id cache), then cut to W 64 (edges_cap.py, untimed)
@@ -102,24 +102,24 @@ E = {
     "sift": (num("data/hrnn/edges_cap_b.log", r"\[ *([0-9]+)s\] sift k_pd=100"), "data/hrnn/edges_cap_b.log", "pd_lists.py from rd_sift_knnI256 (process counter)"),
     "gist": (num("data/hrnn/edges_cap_b.log", r"\[ *([0-9]+)s\] gist k_pd=100"), "data/hrnn/edges_cap_b.log", "pd_lists.py from rd_gist_knnI256 (process counter)"),
     "t2i": (diff("data/hrnn/split_prep_pdc_t2i.log", r"\[ *([0-9]+)s\] \S+pdc256_W512", r"\[ *([0-9]+)s\] \S+pdc100_W128"), "data/hrnn/split_prep_pdc_t2i.log", "derived: pdc100 stamp minus the pdc256 stamp of the same process"),
-    "msmarco": (num(f"{GAP}/msmarco_edges_W128.log", r"stage wall_s ([0-9.]+)"), f"{GAP}/msmarco_edges_W128.log", "pd_lists.py from rd_msmarco_holdout_knnI256 (process counter), re-run 2026-10-12 (AG-P26g), md5-equal to the shipped lists"),
+    "msmarco": (num(f"{GAP}/msmarco_edges_W128.log", r"stage wall_s ([0-9.]+)"), f"{GAP}/msmarco_edges_W128.log", "pd_lists.py from rd_msmarco_holdout_knnI256 (process counter), re-run, md5-equal to the shipped lists"),
     "msong": (diff("data/hrnn/split_prep_pdc_msong.log", r"\[ *([0-9]+)s\] \S+pdc256_W512", r"\[ *([0-9]+)s\] \S+pdc100_W128"), "data/hrnn/split_prep_pdc_msong.log", "derived: pdc100 stamp minus the pdc256 stamp of the same process"),
     "dbpedia": (diff("data/hrnn/dbpedia_holdout/pdc_cap.log", r"\[ *([0-9]+)s\] \S+pdc256_W512", r"\[ *([0-9]+)s\] \S+pdc100_W128"), "data/hrnn/dbpedia_holdout/pdc_cap.log", "derived: pdc100 stamp minus the pdc256 stamp of the same process"),
 }
 for s in SETS:
     row(s, "edges (k_pd 100, W 128 lists)", E[s][0], CPU, E[s][1], E[s][2])
     row(s, "edges cut to W 64 (edges_cap.py)", num(f"{GAP}/edges_cap_W64_{KEY[s]}.log", r"stage wall_s ([0-9.]+)"), CPU, f"{GAP}/edges_cap_W64_{KEY[s]}.log",
-        "re-run 2026-10-12 (AG-P26g), process wall, md5-equal to the shipped W 64 files (original lines carry no stamp)")
+        "re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp)")
 
 # ---- SIFT-10M local pipeline (big_prep.py); cluster stages (arc graph, HRNN) not read here
 D = "data/sift10m"
-row("sift10m", "exact kNN table K=257 + kNN ids", num(f"{D}/table_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/table_10m.log", "GPU shared with other agents for the first part (AG-9 20:30)")
+row("sift10m", "exact kNN table K=257 + kNN ids", num(f"{D}/table_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/table_10m.log", "GPU shared with other processes for the first part")
 row("sift10m", "table check (1,000 rows brute force)", num(f"{D}/checktable_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/checktable_10m.log", "check, not a build stage")
-row("sift10m", "code (c2m48 encode + pack)", num(f"{D}/code_10m.log", r"\[ *([0-9]+)s\] done"), f"{GPU} + {CPU}", f"{D}/code_10m.log", "encode 584 s (AG-9.md), pack phase 1037 s (log), rest load / check")
+row("sift10m", "code (c2m48 encode + pack)", num(f"{D}/code_10m.log", r"\[ *([0-9]+)s\] done"), f"{GPU} + {CPU}", f"{D}/code_10m.log", "encode 584 s, pack phase 1037 s (log), rest load / check")
 row("sift10m", "edges (k_pd 100, W 64)", num(f"{D}/edges_10m.log", r"\[ *([0-9]+)s\] done"), CPU, f"{D}/edges_10m.log", "big_prep.py edges, bucketed sort")
 row("sift10m", "arc_export (local)", num(f"{D}/export_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/export_10m.log")
 row("sift10m", "truth k 10/100/256 (both halves)", num(f"{D}/truth_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/truth_10m.log", "evaluation input, not a build stage")
-row("sift10m", "arc graph / HRNN build (cluster)", None, NODE, "review/J2_progress.md (SIFT-10M submitted)", "not returned yet")
+row("sift10m", "arc graph / HRNN build (cluster)", None, NODE, "-", "not returned yet")
 
 # ---- CPU-only path from HRNN's NN-descent graph (SIFT), job a13_sift
 A = "results/a13_sift/out"
@@ -127,7 +127,7 @@ for st, name, note in [("build", "HRNN build K=256 (NN-descent graph)", "hrnn_bu
                        ("extract", "extract kNN lists from hrnn index", ""),
                        ("code", "code from NN-descent lists (CPU)", f"encode {num(f'{A}/codepack_sift_nd.log', r'B/pt +\[([0-9]+)s\]'):.0f} s + pack {num(f'{A}/codepack_sift_nd.log', r'MB\) \[([0-9]+)s\]'):.0f} s (codepack_sift_nd.log)"),
                        ("edges", "edges from NN-descent lists (CPU)", "pd_lists wall 51.5 s inside (a13_sift_nd_edges.json)"),
-                       ("code_exact", "code from the exact table (CPU, comparison)", "reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ (K_stage2 A13)")]:
+                       ("code_exact", "code from the exact table (CPU, comparison)", "reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ")]:
     row("sift (A13)", name, num(f"{A}/stage_{st}.time", r"wall_s ([0-9.]+)"), f"{NODE}, {host('a13_sift')}", f"{A}/stage_{st}.time", note)
 row("sift (A13)", "arc graph (simulator build, k_ref 100, M 16)", json.loads(txt(f"{A}/a13_sift_nd_sim.json"))["units"]["sift_nd"]["graph_wall_s"], f"{NODE}, {host('a13_sift')}",
     f"{A}/a13_sift_nd_sim.json", "units.sift_nd.graph_wall_s; sim_graph.py, 32 threads, 'built in 41s' in a13_sim_graph_sift_nd.log")
@@ -215,12 +215,12 @@ with open(f"{OUTD}/build_cost.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 fmt = lambda v: "not logged" if v is None else f"{v:.0f}" if v >= 10 else f"{v:.1f}"
-L = ["# Build cost (J2 P2.6)", "",
+L = ["# Build cost", "",
      "Readout of existing logs by `rankdomain/build_cost.py` (no compute). Wall seconds per stage. Cluster stages ran on one node of "
      "32 CPUs (AMD EPYC 7313), multi-threaded and unpinned, and are untimed in the protocol's sense (one run each). Local stages ran on "
-     "the workstation (RTX 4090 GPU, Ryzen 7 5800X CPU), several of them while other agents shared the GPU. GPU and CPU numbers come "
+     "the workstation (RTX 4090 GPU, Ryzen 7 5800X CPU), several of them while other processes shared the GPU. GPU and CPU numbers come "
      "from different hardware and are not comparable one to one. 'derived' = difference of two logged stamps. Stages the original logs left "
-     "untimed (SIFT K = 256 table, MSMARCO kNN id cache and W 128 lists, the W 64 cuts) were re-run alone on the workstation on 2026-10-12 "
+     "untimed (SIFT K = 256 table, MSMARCO kNN id cache and W 128 lists, the W 64 cuts) were re-run alone on the workstation "
      "with outputs byte-equal to the shipped caches (`" + GAP + "/`).", "",
      "## Summary per set (shipped compact tier: c2m48 code, 78 B row; edges k_pd 100, W 64; arc graph k_ref 100)", "",
      "| set | table | kNN id cache | code (encode + pack) | edges (W 128 lists + W 64 cut) | arc graph | arc total (GPU path) | not logged | HRNN K=256 | HRNN K=500 | total / HRNN 256 | total / HRNN 500 |",
@@ -231,9 +231,9 @@ for r in summ:
              f"{r['ratio_K256'] if r['ratio_K256'] and not r['missing'] else '-'} | {r['ratio_K500'] if r['ratio_K500'] and not r['missing'] else '-'} |")
 L += ["", "(*) HRNN time from another job on the same node type (no build in the protocol job, which loaded a prebuilt index): SIFT K=256 = job a13_sift "
       "(driver flags, 32 threads; job p010 measured 175.5 s), MSMARCO K=500 = job same_node_msmarco_holdout_c2m (node37). GIST K=500 and SIFT K=500: job a13_gist / a13_sift_hrnn (A13x) when fetched, else no build time anywhere.",
-      "", f"CPU-only path (A13, SIFT, cluster node17): HRNN build K=256 + extract + code + edges + arc graph = {a13:.0f} s "
+      "", f"CPU-only path (SIFT, cluster node17): HRNN build K=256 + extract + code + edges + arc graph = {a13:.0f} s "
       f"(the HRNN K=256 build alone {get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.0f} s), against HRNN K=256 {get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.0f} s on the same node "
-      f"(ratio {a13 / get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.1f}). Quality (review/K_stage2.md, A13): held-out recall 0.9997 / 0.9982 / 0.9972 vs 0.9998 / 0.9982 / 0.9967 (exact), "
+      f"(ratio {a13 / get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.1f}). Quality: held-out recall 0.9997 / 0.9982 / 0.9972 vs 0.9998 / 0.9982 / 0.9967 (exact), "
       "precision 0.9970 / 0.9933 / 0.9942 vs 0.9971 / 0.9937 / 0.9952 at k = 10 / 100 / 256; edges entry recall 0.9993, precision 0.9995 against the exact lists; "
       "simulator distance computations NN-descent / exact 0.952-1.003.", ""]
 for r in summ:
@@ -246,7 +246,7 @@ L += ["", "## CPU-only path on one node (A13x)", "",
       "code (codepack CLI on the CPU: c2m48, P1, K_H 64, knot drop) -> edges (pd_lists.py, k_pd 100, W 64) -> arc graph (simulator build, "
       "k_ref 100, M 16, efC 200), and HRNN's own builds at K = 256 and 500, all in one job on one cluster node (32 CPUs, AMD EPYC 7313), "
       "no GPU, untimed in the protocol's sense (one run each). The first arc stage is the K = 256 build itself, so the arc total contains "
-      "HRNN's K = 256 build. SIFT: arc stages from A13 (job a13_sift), HRNN K = 256 / 500 from job a13_sift_hrnn (another node of the same type; its K = 256 time shows the node-to-node spread). "
+      "HRNN's K = 256 build. SIFT: arc stages from job a13_sift, HRNN K = 256 / 500 from job a13_sift_hrnn (another node of the same type; its K = 256 time shows the node-to-node spread). "
       "total / HRNN 256 divides by the arc job's own K = 256 build (same node); total / HRNN 500 by the K = 500 column. "
       "Wall seconds; '-' = job not fetched yet.", "",
       "| set | kNN graph (HRNN K=256 build) | extract | code (encode + pack) | edges | arc graph | arc total (CPU) | HRNN K=256 | HRNN K=500 | total / HRNN 256 | total / HRNN 500 | nodes (arc / HRNN) |",
@@ -267,6 +267,6 @@ for r in A13X:
              f"{f4(q.get('edge_recall'))} / {f4(q.get('edge_precision'))} | {f"{f2(q['ndc_ratio_min'])}-{f2(q['ndc_ratio_max'])} ({q['ndc_cells']} cells)" if q.get('ndc_cells') else '-'} |")
 L += ["", "## All stages", "", "| set | stage | wall s | device | source | note |", "|---|---|---|---|---|---|"]
 for r in rows: L.append(f"| {r['set']} | {r['stage']} | {fmt(r['wall_s'])} | {r['device']} | `{r['source']}` | {r['note']} |")
-L += ["", "`<AG-1 scratchpad>` = " + AG1 + " (session scratchpad, not in the repository)."]
+L += ["", "`ag1/` = " + AG1 + " (logs of the code encode and pack runs, not in the repository)."]
 open(f"{OUTD}/build_cost.md", "w", encoding="utf-8").write("\n".join(L) + "\n")
 print("\n".join(L[:20 + len(summ)]))
