@@ -27,7 +27,7 @@ def main():
     print(f"point error %: max |e| head {np.abs(rh[:KH - 7] / r[7:KH] - 1).max() * 100:.3f}, tail {np.abs(rh[KH - 7:] / r[KH:256] - 1).max() * 100:.3f}")
     print(f"band (5-95 % of {len(S)} points) %: head [{lo[:KH - 7].min():.3f}, {hi[:KH - 7].max():.3f}], tail [{lo[KH - 7:].min():.3f}, {hi[KH - 7:].max():.3f}]")
 
-    fig, (a, b) = plt.subplots(2, 1, figsize=(F.COL, 2.3), sharex=True, gridspec_kw=dict(height_ratios=[1.5, 1]))
+    fig, (a, b) = plt.subplots(2, 1, figsize=(F.COL, 2.05), sharex=True, gridspec_kw=dict(height_ratios=[1.2, 1]))
     blue, grey = F.METHOD["arc"]["color"], "#777777"
     a.axvspan(8, KH, color="#EEEEEE", lw=0)
     a.plot(np.arange(1, 257), r, color="black", lw=0.8, label="exact $r_k$")

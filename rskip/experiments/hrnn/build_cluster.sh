@@ -8,7 +8,7 @@
 set -euo pipefail
 
 BUILD=${1:-data/hrnn/build}
-SRC=rskip/third_party/hrnn
+SRC=${HRNN_SRC:-rskip/third_party/hrnn}   # HRNN_SRC: another source tree (rankdomain/jobs/m1_upstream.sh)
 
 set +u
 # No pipes around module load: it would run in a subshell and lose the environment.

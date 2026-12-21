@@ -36,7 +36,7 @@ def cells(s):
 
 
 def tradeoff():
-    fig, axs = plt.subplots(len(KS5), len(SETS), figsize=(F.FULL, 2.7))
+    fig, axs = plt.subplots(len(KS5), len(SETS), figsize=(F.FULL, 2.62))
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, hspace=0.02, wspace=0.02)
     for j, s in enumerate(SETS):
         A, H = cells(s)
@@ -57,14 +57,14 @@ def tradeoff():
             else: ax.set_xticklabels([])
     fig.supylabel("ms per query", fontsize=7)
     h = [plt.Line2D([], [], **F.mstyle(m, ms=3)) for m in ("arc", "hrnn")]
-    fig.legend(h, [F.METHOD["arc"]["label"], F.METHOD["hrnn"]["label"] + " (all index sizes $K$ pooled)"], loc="outside lower center", ncol=2, fontsize=6.5)
+    fig.legend(h, [F.METHOD["arc"]["label"], F.METHOD["hrnn"]["label"] + " (all index sizes $K$ pooled)"], loc="outside lower center", borderaxespad=0, borderpad=0.1, ncol=2, fontsize=6.5)
     F.save(fig, "tradeoff")
 
 
 def vsk():
     B = {(r["set"], int(r["k"]), float(r["target"])): r for r in csv.DictReader(open(ROOT / "rankdomain/out/n2f_bootstrap.csv"))
          if r["variant"] == "ft" and r["reference"] == "fast" and r["job"] == f"n2f_{r['set']}@s1"}
-    fig, axs = plt.subplots(len(T6), len(SETS), figsize=(F.FULL, 2.0))
+    fig, axs = plt.subplots(len(T6), len(SETS), figsize=(F.FULL, 1.92))
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, hspace=0.02, wspace=0.02)
     for j, s in enumerate(SETS):
         for i, t in enumerate(T6):
@@ -80,7 +80,7 @@ def vsk():
             if i == len(T6) - 1: ax.set_xlabel("$k$")
     fig.supylabel("ms per query", fontsize=7)
     h = [plt.Line2D([], [], **F.mstyle(m, ms=3)) for m in ("arc", "hrnn")]
-    fig.legend(h, [F.METHOD["arc"]["label"], F.METHOD["hrnn"]["label"] + " (fastest index $K$)"], loc="outside lower center", ncol=2, fontsize=6.5)
+    fig.legend(h, [F.METHOD["arc"]["label"], F.METHOD["hrnn"]["label"] + " (fastest index $K$)"], loc="outside lower center", borderaxespad=0, borderpad=0.1, ncol=2, fontsize=6.5)
     F.save(fig, "vsk")
 
 

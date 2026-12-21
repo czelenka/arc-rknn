@@ -1,6 +1,6 @@
 # Readout k10_dbpedia (dbpedia_holdout; n = 973,000, d = 1536, test queries 1000; W = 64, k_pd = 100, k_ref [100], HRNN K [50, 10], served below 500)
 
-HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
+HRNN ms: fastest pass of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
 
 ## Builds and memory (structure bytes per point beyond the raw vectors)
 
@@ -69,7 +69,7 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 |---|---|---|---|---|---|---|---|---|---|
 | 100 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 
-## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its median pass)
+## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its fastest pass)
 
 ### k = 10
 
@@ -132,14 +132,14 @@ HRNN: rank of the fastest timed cell among the timed cells reaching the target, 
 
 | index | 0.9 | 0.95 | 0.98 | 0.99 | 0.995 |
 |---|---|---|---|---|---|
-| K 50 served | 0.606 (1801) | 1.108 (3225) | 2.985 (8415) | - | - |
-| K 10 served | 0.894 (2643) | 2.474 (7049) | - | - | - |
+| K 50 served | 0.605 (1801) | 1.107 (3225) | 2.983 (8415) | - | - |
+| K 10 served | 0.894 (2643) | 2.472 (7049) | - | - | - |
 
 ### k = 50
 
 | index | 0.9 | 0.95 | 0.98 | 0.99 | 0.995 |
 |---|---|---|---|---|---|
-| K 50 served | 0.947 (2690) | 1.649 (4618) | 3.799 (10447) | - | - |
+| K 50 served | 0.946 (2690) | 1.648 (4618) | 3.797 (10447) | - | - |
 | K 10 served | - | - | - | - | - |
 
 ### k = 100
@@ -159,7 +159,7 @@ HRNN: rank of the fastest timed cell among the timed cells reaching the target, 
 ## check_timing.py
 
 - PASS T1 inputs: query data/hrnn/dbpedia_holdout/query_test.fbin (HRNN ['data/hrnn/dbpedia_holdout/query_test.fbin']); truth per k: k=10 total 9763 nq 1000, k=50 total 49601 nq 1000 vs arc [9763, 49601
-- PASS T2 node: host {'node28'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
+- PASS T2 node: host {'node30'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
 - WARN T2 load: 1-min load 20.27 at start: other processes on the node
 - PASS T3 placement: node-0 share HRNN min 1.000, arc min 1.000; huge pages HRNN min 0.990, arc min 0.990; arc pinned True; HRNN physcpubind 0 True
 - PASS T4 repeat: HRNN pass spread median 0.0023 p95 0.0058 (58 cells); arc round spread median 0.0008 p95 0.0030 (64 cells); round 0 above the best later round: median +0.0011

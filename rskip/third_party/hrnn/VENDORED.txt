@@ -45,3 +45,12 @@ Changes of the patch:
    searchRknn), --ef_grid / --k_grid ({k} in --gt) / --cells / --passes around the unchanged timed loop,
    --dump_results, --pq records, --out_csv with per-phase counts (navigation, verification; the list scan
    computes no distances). Default path unchanged.
+7. Upstream version. The patch applies to commit 464f2d3. Upstream has since moved to 7145a98 (one code commit after
+   464f2d3: c2dd108, batch deletion and the defaults K_knng / K_prime 500 -> 100). rankdomain/jobs/m1_upstream.sh and
+   rankdomain/jobs/del_cluster.sh build the merge of 7145a98 with the changes above from an overlay of the upstream
+   sources (HRNN_SRC of rskip/experiments/hrnn/build_cluster.sh). The overlay holds upstream code and is not part of
+   this repository; the results of these jobs are stored in rankdomain/out/.
+
+8. Later additions. CMakeLists.txt gains the target arc_delete (src/arc_delete.cpp, deletions in the arc index).
+   src/hrnn_search.cpp prints one "[mem]" line after loading with the bytes of the arrays the process holds (read by
+   rankdomain/p4_memory.py from the log of rankdomain/jobs/mem500.sh). Nothing on the query path reads these values.

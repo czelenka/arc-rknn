@@ -15,6 +15,15 @@
 #     -- 'bash rankdomain/jobs/ins_cluster.sh <set>'                                                (set: sift | t2i)
 # Follow-up without inserts (exports of an earlier run, other rebuild groups; T2I's exports are P2, so its default rebuild ran without ft):
 #     -- 'XRUN=<RC_RUN_DIR of ins_t2i> REBUILDS="rebuild_ft:P1:ft rebuild_p2:P2:code" bash rankdomain/jobs/ins_cluster.sh t2i'
+# LOWK=1: the stored first radii r_1..r_7 (rankdomain/lowk.py, 14 B per point) through the experiment.
+#   arc_insert --lowk <start state>/lowk.bin in place of --lowb 1 (the file is written here by rankdomain/ins_export.py lowk if it is missing;
+#   that needs data/cache/ins/<set>_A_<split>.npz and <set>_code_A_<split>.npz of ins_prep.sh); its export holds lowk_c2m48.bin. The rebuild
+#   groups get theirs from arc_export.py --lowk. Every arc_search call of both kinds of group gets --lowk, and k = 1, 2, 4 are counted and
+#   timed next to 10, 50, 100, 256 (truth of the full set: rknn_gt_{tune,test}_k{1,2,4}.bin). The s1 jobs have no cells below k = 8, so the rebuild
+#   groups select theirs at k = 1, 2, 4 here, as the ins groups do (counting on the tuning half, SELECT per family and target).
+#     -- 'LOWK=1 bash rankdomain/jobs/ins_cluster.sh sift'      (name ins_lowk_<set>; t2i in one job with both rebuild formats:
+#     -- 'LOWK=1 REBUILDS="rebuild_ft:P1:ft rebuild_p2:P2:code" bash rankdomain/jobs/ins_cluster.sh t2i', --time 12:00:00)
+#   SELECT and PATIENCE can be set from the environment (defaults as before; rankdomain/jobs/m2b_lowk.sh used SELECT=5 and patience 24, 48 below k = 8).
 set -euo pipefail
 export PYTHONUNBUFFERED=1
 SET=${1:?usage: ins_cluster.sh sift|t2i}
@@ -22,11 +31,12 @@ case $SET in sift) DS=sift-128-euclidean; CPP=cpp_;; t2i) DS=t2i_holdout2; CPP=c
 SHORT=${DS%%-*}; DIR=data/hrnn/$DS; CACHED=data/cache; CF=rankdomain/jobs/n2f/$SET/s1
 OUT=${INS_OUT:-${RC_RUN_DIR:-rankdomain}/out}; RUN=${RC_RUN_DIR:-/tmp/ins_$$}; JT=${SLURM_JOB_ID:-local$$}; RD=$OUT/run_$JT; mkdir -p "$RD" "$OUT/ins"
 BUILD=${BUILD:-data/hrnn/build-ins-${SLURM_JOB_ID:-local}}; THREADS=${THREADS:-${SLURM_CPUS_PER_TASK:-32}}; SPLITS=${SPLITS:-uni clu}
-TARGETS=0.9,0.95,0.98,0.99,0.995; ROUNDS=${ROUNDS:-3}; SELECT=3; KS=10,50,100,256
+TARGETS=0.9,0.95,0.98,0.99,0.995; ROUNDS=${ROUNDS:-3}; SELECT=${SELECT:-3}; KS=10,50,100,256
+LOWK=${LOWK:-0}; KLOW=1,2,4; [ $LOWK = 1 ] && KS=$KLOW,$KS   # KLOW: the k below 8, served from the stored radii
 KREF=100; W=64; KPD=100; M=16; EFC=200; KH=64; name=arc_kref${KREF}_dec
-SLE=8,12,16,24; SLL=2,3,5; PATIENCE=0,4,8,16,32,64,96,128,192,256,384; CONT=D,kk   # grid of the s1 runs (n2f_decode.sh)
+SLE=8,12,16,24; SLL=2,3,5; PATIENCE=${PATIENCE:-0,4,8,16,32,64,96,128,192,256,384}; CONT=D,kk   # grid of the s1 runs (n2f_decode.sh)
 if command -v numactl >/dev/null; then NUMA1="numactl --physcpubind=0 --membind=0"; NUMA_ARC="numactl --membind=0"; PIN=0; else NUMA1=""; NUMA_ARC=""; PIN=-1; fi
-{ echo "# ins $(date -Is) $SET $DS on $(hostname)"; for v in SET DS CPP DIR OUT RUN SPLITS ROUNDS THREADS RC_RUN_DIR RC_REV_DIR SLURM_JOB_ID; do echo "$v=${!v:-}"; done; } > "$RD/ins.env"
+{ echo "# ins $(date -Is) $SET $DS on $(hostname)"; for v in SET DS CPP DIR OUT RUN SPLITS ROUNDS THREADS LOWK KS SELECT PATIENCE RC_RUN_DIR RC_REV_DIR SLURM_JOB_ID; do echo "$v=${!v:-}"; done; } > "$RD/ins.env"
 lscpu | grep "Model name" > "$RD/node.txt" || true; hostname >> "$RD/node.txt"
 manifest() {  # as n2f_decode.sh
   { echo "stage $1 $(date -Is)"; echo "rev $(basename "${RC_REV_DIR:-?}") host $(hostname) job ${SLURM_JOB_ID:-} cpus ${SLURM_CPUS_PER_TASK:-}"
@@ -67,12 +77,15 @@ manifest start
 md5sum $DIR/base.fbin $QT $QC > "$RD/inputs.md5"
 
 XRUN=${XRUN:-}   # follow-up run: RC_RUN_DIR of an earlier run of this script; its exports x_<split> are reused, no inserts here
-if [ -n "$XRUN" ]; then for sp in $SPLITS; do [ -f $XRUN/x_$sp/graph.hnsw ] || { echo "missing $XRUN/x_$sp"; exit 2; }; ln -sfn $XRUN/x_$sp $RUN/x_$sp; done; fi
+if [ -n "$XRUN" ]; then for sp in $SPLITS; do [ -f $XRUN/x_$sp/graph.hnsw ] || { echo "missing $XRUN/x_$sp"; exit 2; }; ln -sfn $XRUN/x_$sp $RUN/x_$sp
+  [ $LOWK = 0 ] || [ -f $XRUN/x_$sp/lowk_c2m48.bin ] || { echo "missing $XRUN/x_$sp/lowk_c2m48.bin (the earlier run was not a LOWK=1 run)"; exit 2; }; done; fi
 
 # ---- untimed: graphs of the 90 % sets (arc, HRNN snapshot)
 for sp in $SPLITS; do
   [ -z "$XRUN" ] || break
-  D=data/cache/ins/$CPP$sp; md5sum $D/*.bin $D/params.txt >> "$RD/inputs.md5"
+  D=data/cache/ins/$CPP$sp
+  [ $LOWK = 0 ] || [ -f $D/lowk.bin ] || run_logged $OUT/ins/lowk_$sp.log env INS_DS=$SET python rankdomain/ins_export.py lowk --split=$sp
+  md5sum $D/*.bin $D/params.txt >> "$RD/inputs.md5"
   run_logged $OUT/ins/arc_graphA_$sp.log ./$BUILD/arc_insert --dir $D --nins 1 --dump 0 --compact 0 --threads $THREADS --graph_cache $RUN/gA_$sp.hnsw --out $OUT/ins/arc_graphA_$sp.json
   run_logged $OUT/ins/hrnn_snap_$sp.log ./$BUILD/hrnn_dynamic_test --base $DIR/base.fbin --query $QT --gt $DIR/rknn_gt_test_k256.bin --order $D/order.bin \
     --snapshot $RUN/hsnap_$sp.idx --split 0.9 --batch_size 100 --M 16 --ef_construction 400 --K_knng 256 --nn_iters 10 --nn_sample 50 --k 256 --num_threads $THREADS
@@ -83,8 +96,8 @@ done
 manifest ins_time
 for sp in $SPLITS; do
   [ -z "$XRUN" ] || break
-  D=data/cache/ins/$CPP$sp
-  timed arc_insert_$sp $OUT/ins/arc_insert_$sp.log $NUMA1 ./$BUILD/arc_insert --dir $D --lowb 1 --threads 1 --graph_cache $RUN/gA_$sp.hnsw --dump 0 \
+  D=data/cache/ins/$CPP$sp; LOWARG="--lowb 1"; [ $LOWK = 0 ] || LOWARG="--lowk $D/lowk.bin"
+  timed arc_insert_$sp $OUT/ins/arc_insert_$sp.log $NUMA1 ./$BUILD/arc_insert --dir $D $LOWARG --threads 1 --graph_cache $RUN/gA_$sp.hnsw --dump 0 \
     --exact_every 100 --export $RUN/x_$sp --out $OUT/ins/arc_insert_$sp.json
   timed hrnn_insert_$sp $OUT/ins/hrnn_insert_$sp.log env OMP_NUM_THREADS=1 python rskip/experiments/hrnn/rss_time.py $OUT/ins/hrnn_insert_$sp.time $NUMA1 \
     ./$BUILD/hrnn_dynamic_test --base $DIR/base.fbin --query $QT --gt $DIR/rknn_gt_test_k256.bin --order $D/order.bin --snapshot $RUN/hsnap_$sp.idx \
@@ -100,13 +113,15 @@ echo "export tail format $FMT: variant $VAR (ft needs P1)" | tee $RD/variant.txt
 # format (the formats store the same code, so counts and recall agree); a format without a cached graph gets its graph built here, untimed.
 REBUILDS=${REBUILDS:-rebuild:P1:$VAR}
 mkdir -p $RUN/pdc; PF=$CACHED/rd_${SHORT}_pdc${KPD}_W$W; ln -sf "$(readlink -f $PF.off)" $RUN/pdc/pdc$KPD.off; ln -sf "$(readlink -f $PF.i32)" $RUN/pdc/pdc$KPD.i32
-bf() {  # arc_search arguments of group $1
-  case $1 in rebuild*) echo "--extra $RUN/arcin_$1/extra_$name.bin --index_cache $RUN/arcidx_$1.idx --code $RUN/arcin_$1/code --pdc $RUN/pdc/pdc{kpd}";;
-    ins_*) local x=$RUN/x_${1#ins_}; echo "--extra $x/extra.bin --index_cache $RUN/arcidx_$1.idx --code $x/code --pdc $x/pdc{kpd}";; esac; }
+bf() {  # arc_search arguments of group $1; LOWK=1: the group's stored first radii
+  local x=$RUN/x_${1#ins_} lk=
+  case $1 in rebuild*) [ $LOWK = 0 ] || lk=" --lowk $RUN/arcin_$1/lowk_c2m48.bin"
+      echo "--extra $RUN/arcin_$1/extra_$name.bin --index_cache $RUN/arcidx_$1.idx --code $RUN/arcin_$1/code --pdc $RUN/pdc/pdc{kpd}$lk";;
+    ins_*) [ $LOWK = 0 ] || lk=" --lowk $x/lowk_c2m48.bin"; echo "--extra $x/extra.bin --index_cache $RUN/arcidx_$1.idx --code $x/code --pdc $x/pdc{kpd}$lk";; esac; }
 GROUPS_=
 for r in $REBUILDS; do
   IFS=: read -r g f v <<< "$r"; GROUPS_="$GROUPS_ $g"; G=$OUT/$g; mkdir -p $G/cells; printf "SHORT=%s\nVARIANTS=%s\n" $SHORT $v > $G/group.env
-  run_logged $RD/arc_export_$g.log env KREF=$KREF DEC=c2m48 python rankdomain/arc_export.py $SHORT $KS $RUN/arcin_$g --fmt $f --kh $KH --kref $KREF --drop
+  run_logged $RD/arc_export_$g.log env KREF=$KREF DEC=c2m48 python rankdomain/arc_export.py $SHORT $KS $RUN/arcin_$g --fmt $f --kh $KH --kref $KREF --drop $([ $LOWK = 0 ] || echo --lowk)
   CACHE=$CACHED/arcidx_${SHORT}_${name}_M${M}_efC${EFC}_c2m48_${f}_KH${KH}_drop.idx
   if [ -f $CACHE ]; then cp $CACHE $RUN/arcidx_$g.idx; cp $CACHE.sum $RUN/arcidx_$g.idx.sum; md5sum $CACHE.sum >> "$RD/inputs.md5"; else echo "$g: no $CACHE, graph built here"; fi
   md5sum $RUN/arcin_$g/* >> "$RD/inputs.md5"; tr -d '\r' < $CF/arc_sel.txt > $G/arc_sel.txt
@@ -123,6 +138,9 @@ for g in $GROUPS_; do
     run_logged $G/arc_build.log ./$BUILD/arc_search "${B[@]}" --graph_from $RUN/x_${g#ins_}/graph.hnsw --slcfg "$(cfgs)" --query $QC --gt "$GC" --ks $KS --build_only 1 --out $G/arc_build.json
     run_logged $G/arc_count.log ./$BUILD/arc_search "${B[@]}" --slcfg "$(cfgs)" --query $QC --gt "$GC" --ks $KS --count_only 1 --count_threads $THREADS --select $SELECT --out $G/arc_count.json
     loaded $G/arc_count.log $LC; tr -d '\r' < $G/arc_count_sel.txt > $G/arc_sel.txt
+  elif [ $LOWK = 1 ]; then   # rebuild group, k below 8: no cells of the s1 jobs; selected here as for the ins groups and put in front of the s1 cells
+    run_logged $G/arc_count.log ./$BUILD/arc_search "${B[@]}" --slcfg "$(cfgs)" --query $QC --gt "$GC" --ks $KLOW --count_only 1 --count_threads $THREADS --select $SELECT --out $G/arc_count.json
+    loaded $G/arc_count.log $LC; { tr -d '\r' < $G/arc_count_sel.txt; cat $G/arc_sel.txt; } > $G/arc_sel.tmp; mv $G/arc_sel.tmp $G/arc_sel.txt
   fi
   slcfg_of $G/arc_sel.txt > $G/slcfg.txt; echo "group $g: $(wc -l < $G/arc_sel.txt) cells, slcfg $(cat $G/slcfg.txt)"
   run_logged $G/arc_load.log ./$BUILD/arc_search "${B[@]}" --slcfg "$(cat $G/slcfg.txt)" --query $QT --gt "$GT" --ks $KS --build_only 1 --out $G/arc_load.json

@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{finer grids} & \multicolumn{2}{c}{grids of the paper} & \multicolumn{2}{c}{time, finer / paper} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+set & faster & median & faster & median & \sys & HRNN \\
+\midrule
+SIFT & 16/16 & 1.46 & 16/16 & 1.40 & 0.89 & 0.95 \\
+GIST & 16/16 & 3.07 & 16/16 & 3.01 & 0.98 & 0.99 \\
+T2I & 16/16 & 1.63 & 15/16 & 1.43 & 0.81 & 0.97 \\
+Msong & 16/16 & 1.90 & 16/16 & 1.73 & 0.86 & 0.96 \\
+DBpedia & 14/16 & 1.41 & 15/16 & 1.36 & 0.96 & 0.99 \\
+MSMARCO & 2/16 & 0.78 & 2/16 & 0.75 & 0.96 & 1.00 \\
+\midrule
+all six & 80/96 & 1.59 & 80/96 & 1.46 & 0.90 & 0.97 \\
+\bottomrule
+\end{tabular}

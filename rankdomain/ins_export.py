@@ -7,6 +7,8 @@
 #           the exact table of the final set (rd_sift_knn512 when every point is present, else knn_self on the GPU)
 #   (env INS_DS=t2i: the t2i_holdout2 set -> data/cache/ins/cpp_t2i_<split>/; order.bin: A, then B, for hrnn_dynamic_test --order)
 #   python rankdomain/ins_export.py export [--split uni]                 -> data/cache/ins/cpp_<split>/
+#   python rankdomain/ins_export.py lowk --split=uni                     -> data/cache/ins/cpp_<split>/lowk.bin alone (the export writes it
+#           too): r_1 .. r_7 of the 90 % set in rankdomain/lowk.py's encoding, for arc_insert --lowk
 #   python rankdomain/ins_export.py eval [--split uni] [--state s] [--nq 1000] -> rankdomain/out/ins/p3_<split>_<state>.json
 import sys, os, json, numpy as np, numba as nb, torch
 sys.path.insert(0, "rankdomain")
@@ -46,6 +48,19 @@ def export(split):
         f.write(f"n {n}\nd {d}\nnA {len(A)}\nnB {len(B)}\nJ {J}\nQ {c.Q}\neta {ETA!r}\nlam {LAM!r}\nfl {fl!r}\nKMIN {KMIN}\nKH {KH}\nK {K}\n"
                 f"R {R!r}\nth_max {th_max!r}\nKPD {KPD}\nW {W}\nM {M}\nefC {EFC}\nlow {ip.LOW}\nnchk {len(s)}\n")
     log(f"exported {split} to {o}: n {n}, |A| {len(A)}, |B| {len(B)}, J {J}, R {R:.2f}, th_max {th_max:.4f}, low {ip.LOW}")
+    lowk_file(split)
+
+
+def lowk_file(split):
+    """<export dir>/lowk.bin: stored r_1 .. r_7 of the 90 % set as rankdomain/lowk.py encodes them (n x 7 uint16, rows of B zero;
+    exact radii of the 90 % set, the head's g_8 and the class of its code); read by arc_insert --lowk."""
+    import lowk
+    o = f"{DD}/{CPP}{split}"; z = np.load(f"{DD}/{DS}_A_{split}.npz"); A = z["A"]; zc = np.load(f"{DD}/{DS}_code_A_{split}.npz")
+    n, fl = [float(l.split()[1]) for l in open(f"{o}/params.txt") if l.split()[0] in ("n", "fl")]; cen = np.fromfile(f"{o}/cen.bin")
+    g8 = zc["gh"][:, 0].astype(np.int64); u = ETA / cen[zc["cls"]]; R = np.asarray(z["R"][:, :lowk.NLOW], np.float64)
+    off = lowk.encode(R, g8, u, fl); D = lowk.decode(off, g8, u); L = np.zeros((int(n), lowk.NLOW), np.uint16); L[A] = off; L.tofile(f"{o}/lowk.bin")
+    log(f"{o}/lowk.bin: {len(A)} rows of A, {off.nbytes / len(off):.0f} B/pt, r = 0 at {(off == lowk.ZERO).mean():.4%} of the values, "
+        f"decoded below exact at {(D < R).sum()} values, decoded / exact - 1 mean {float(np.mean(D[R >= fl] / R[R >= fl] - 1)):.2e}")
 
 
 def graph_file(path, n):
@@ -100,4 +115,5 @@ def evaluate(split, state, nq):
 if __name__ == "__main__":
     opt = {a.split("=")[0][2:]: a.split("=")[1] for a in sys.argv[2:] if a.startswith("--") and "=" in a}
     if sys.argv[1] == "export": export(opt.get("split", "uni"))
+    elif sys.argv[1] == "lowk": lowk_file(opt.get("split", "uni"))
     else: evaluate(opt.get("split", "uni"), opt.get("state", "ins"), int(opt.get("nq", 1000)))

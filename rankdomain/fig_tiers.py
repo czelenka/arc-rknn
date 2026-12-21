@@ -28,7 +28,7 @@ def load(s, t):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     D = {(s, t): load(s, t) for s in SETS for t in TIER}
-    fig, axs = plt.subplots(2, len(SETS), figsize=(F.FULL, 4.3 / 2.54), sharex=True, squeeze=False)
+    fig, axs = plt.subplots(2, len(SETS), figsize=(F.FULL, 4.1 / 2.54), sharex=True, squeeze=False)
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, hspace=0.02, wspace=0.02)
     for j, s in enumerate(SETS):
         for i, tg in enumerate(SHOW):
@@ -63,7 +63,7 @@ def main():
     fig.supylabel("ms per query", fontsize=7)
     h = [Line2D([], [], **mstyle(m, ms=3.2, lw=1.0)) for m in ("arc0", "arc", "arc512", "hrnn")]
     h[-1].set_label("HRNN ($K = 256$)"); h[1].set_label("ARC-64")   # compact tier: ARC-64 next to ARC-0 / ARC-512 (figstyle "ARC" stays elsewhere)
-    fig.legend(handles=h, loc="outside lower center", ncol=4)
+    fig.legend(handles=h, loc="outside lower center", borderaxespad=0, borderpad=0.1, ncol=4)
     F.save(fig, "tiers")
     print("speed-up against HRNN K = 256 over the 16 combinations (k 10 / 50 / 100 / 256 x targets 0.9-0.99): won / compared, median, missed")
     for s in SETS:

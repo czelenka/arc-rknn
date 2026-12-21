@@ -1,20 +1,13 @@
-\begin{tabular}{lrrrrrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrrr}
 \toprule
- & \multicolumn{2}{c}{SIFT} & \multicolumn{2}{c}{GIST} & \multicolumn{2}{c}{T2I} & \multicolumn{2}{c}{Msong} & \multicolumn{2}{c}{DBpedia} & \multicolumn{2}{c}{MSMARCO} \\
- & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ \\
+ & \multicolumn{2}{c}{SIFT} & \multicolumn{2}{c}{GIST} & \multicolumn{2}{c}{T2I} & \multicolumn{2}{c}{Msong} & \multicolumn{2}{c}{DBpedia} & \multicolumn{2}{c}{MSMARCO} & \\
+ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & $k{=}10$ & $k{=}100$ & B/pt \\
 \midrule
-\sys & 0.23 & 0.50 & 1.62 & 3.40 & 0.12 & 0.33 & 0.22 & 0.43 & 0.62 & 1.32 & 0.10 & 0.43 \\
-HRNN & 0.34 & 0.65 & 5.85 & 11 & 0.20 & 0.41 & 0.37 & 0.73 & 1.12 & 1.68 & 0.10 & 0.27 \\
-HAMG & 146 & 4{,}079 & -- & -- & 203 & 10{,}361 & -- & -- & 374 & -- & 406 & -- \\
-HNSW-SFT & 4.98 & 152 & -- & -- & 6.34 & 104 & 37 & 2{,}599 & 26 & 303 & 7.30 & 404 \\
-HNSW-RDT & 10 & 208 & -- & -- & 12 & 136 & -- & 1{,}992 & 45 & 319 & 10 & 445 \\
-linear scan & 20 & 20 & 186 & 186 & 32 & 32 & 71 & 71 & 296 & 296 & 199 & 199 \\
-\midrule
-\sys (B/pt) & \multicolumn{2}{c}{450} & \multicolumn{2}{c}{388} & \multicolumn{2}{c}{467} & \multicolumn{2}{c}{436} & \multicolumn{2}{c}{467} & \multicolumn{2}{c}{466} \\
-HRNN (B/pt) & \multicolumn{2}{c}{2{,}196} & \multicolumn{2}{c}{2{,}196} & \multicolumn{2}{c}{2{,}196} & \multicolumn{2}{c}{2{,}196} & \multicolumn{2}{c}{2{,}196} & \multicolumn{2}{c}{2{,}196} \\
-HAMG (B/pt) & \multicolumn{2}{c}{194} & \multicolumn{2}{c}{188} & \multicolumn{2}{c}{206} & \multicolumn{2}{c}{153} & \multicolumn{2}{c}{251} & \multicolumn{2}{c}{239} \\
-HNSW-SFT (B/pt) & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} \\
-HNSW-RDT (B/pt) & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} & \multicolumn{2}{c}{149} \\
-linear scan (B/pt) & \multicolumn{2}{c}{1{,}024} & \multicolumn{2}{c}{1{,}024} & \multicolumn{2}{c}{1{,}024} & \multicolumn{2}{c}{1{,}024} & \multicolumn{2}{c}{1{,}024} & \multicolumn{2}{c}{1{,}024} \\
+\sys & 0.23 & 0.50 & 1.62 & 3.40 & 0.12 & 0.33 & 0.22 & 0.43 & 0.62 & 1.32 & 0.10 & 0.43 & 402--481 \\
+HRNN & 0.34 & 0.65 & 5.85 & 11 & 0.20 & 0.41 & 0.37 & 0.73 & 1.12 & 1.68 & 0.10 & 0.27 & 2{,}196 \\
+HAMG & 146 & 4{,}079 & -- & -- & 203 & 10{,}361 & -- & -- & 374 & $\approx$22{,}000 & 406 & $\approx$20{,}000 & 153--251 \\
+HNSW-SFT & 4.98 & 152 & -- & -- & 6.34 & 104 & 37 & 2{,}599 & 26 & 303 & 7.30 & 404 & 149 \\
+HNSW-RDT & 10 & 208 & -- & -- & 12 & 136 & -- & 1{,}992 & 45 & 319 & 10 & 445 & 149 \\
+linear scan & 20 & 20 & 186 & 186 & 32 & 32 & 71 & 71 & 296 & 296 & 199 & 199 & 1{,}024 \\
 \bottomrule
 \end{tabular}

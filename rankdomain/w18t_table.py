@@ -4,7 +4,7 @@
 #   python -I rankdomain/w18t_table.py list500 [job]      results/<job>/out (default w18m_msmarco; same_node_job.sh TIER=list)
 #                                                         -> rankdomain/out/w18t/list500_<job>.{md,csv}                             (Arc-512 vs K = 500)
 #   a set given as <set>_r<n> (untuned, popkey) reads the rerun job w18u_<set>_r<n> / w18pk_<set>_r<n>; the outputs then end in _r<n>
-# Conventions as stage1_table.py: arc ms = mean over the test queries of the best of 3 rounds; HRNN ms = median over 3 passes, warm-up cell dropped;
+# Conventions as stage1_table.py: arc ms = mean over the test queries of the best of 3 rounds; HRNN ms = fastest of 3 passes (S.HSTAT), warm-up cell dropped;
 # recall macro over queries with a non-empty answer; precision macro over queries that returned something (per-query records); ratio = HRNN ms / arc ms.
 import sys, re, csv, json, pathlib, statistics
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

@@ -1,6 +1,6 @@
 # Readout p25_sift (sift-128-euclidean; n = 1,000,000, d = 128, test queries 5000; W = 64, k_pd = 100, k_ref [100], HRNN K [500], served at every K)
 
-HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
+HRNN ms: fastest pass of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
 
 ## Builds and memory (structure bytes per point beyond the raw vectors)
 
@@ -20,8 +20,8 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 
 | target | HRNN ref (K, cfg) | HRNN ms | HRNN ndc | HRNN recall | k_ref 100 ms (ndc) | ratio [interp] k_ref 100 |
 |---|---|---|---|---|---|---|
-| 0.95 | K500 ef100 th500 m20 | 1.154 | 9042 | 0.9538 | 1.196 (5813) r 0.9615 | 0.96 [0.98] |
-| 0.99 | K500 ef50 th500 m100 | 3.091 | 21951 | 0.9963 | 2.025 (9627) r 0.9906 | 1.53 [1.19] |
+| 0.95 | K500 ef100 th500 m20 | 1.152 | 9042 | 0.9538 | 1.196 (5813) r 0.9615 | 0.96 [0.98] |
+| 0.99 | K500 ef10 th500 m100 | 3.081 | 21951 | 0.9963 | 2.025 (9627) r 0.9906 | 1.52 [1.19] |
 
 ## Cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference
 
@@ -35,14 +35,14 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 |---|---|---|---|---|---|---|---|---|---|
 | 100 | - | - | - | - | - | - | - | - | does not reach a cell |
 
-## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its median pass)
+## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its fastest pass)
 
 ### k = 500
 
 | target | k_ref | arc R | HRNN R | arc P | HRNN P | arc F1 | HRNN F1 | arc macro P | HRNN macro P | arc R p1 | R p5 | R p10 | R p50 | R=1 frac | arc P p1 | P p5 | P p50 | HRNN R p1 | HRNN R p5 | HRNN P p1 | arc ndc nav/list/cont | arc ms p50/p99 | HRNN ms p50/p99 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.95 | 100 | 0.9615 | 0.9538 | 0.996 | 0.996 | 0.982 | 0.974 | 0.996 | 0.995 | 0.839 | 0.908 | 0.927 | 0.969 | 0.018 | 0.982 | 0.989 | 0.997 | 0.810 | 0.865 | 0.970 | 375/158/5280 | 1.008/3.685 | 1.085/2.475 |
-| 0.99 | 100 | 0.9906 | 0.9963 | 0.996 | 0.993 | 0.994 | 0.995 | 0.996 | 0.991 | 0.955 | 0.975 | 0.981 | 0.993 | 0.142 | 0.982 | 0.989 | 0.997 | 0.965 | 0.983 | 0.944 | 652/86/8888 | 1.766/5.933 | 2.976/6.113 |
+| 0.95 | 100 | 0.9615 | 0.9538 | 0.996 | 0.996 | 0.982 | 0.974 | 0.996 | 0.995 | 0.839 | 0.908 | 0.927 | 0.969 | 0.018 | 0.982 | 0.989 | 0.997 | 0.810 | 0.865 | 0.970 | 375/158/5280 | 1.008/3.685 | 1.082/2.470 |
+| 0.99 | 100 | 0.9906 | 0.9963 | 0.996 | 0.993 | 0.994 | 0.995 | 0.996 | 0.991 | 0.955 | 0.975 | 0.981 | 0.993 | 0.142 | 0.982 | 0.989 | 0.997 | 0.965 | 0.983 | 0.944 | 652/86/8888 | 1.766/5.933 | 2.965/6.010 |
 
 ## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref
 
@@ -63,12 +63,12 @@ HRNN: rank of the fastest timed cell among the timed cells reaching the target, 
 
 | index | 0.95 | 0.99 |
 |---|---|---|
-| K 500 served | 1.154 (9042) | 3.091 (21951) |
+| K 500 served | 1.152 (9042) | 3.081 (21951) |
 
 ## check_timing.py
 
 - PASS T1 inputs: query data/hrnn/sift-128-euclidean/query_test.fbin (HRNN ['data/hrnn/sift-128-euclidean/query_test.fbin']); truth per k: k=500 total 2532211 nq 5000 vs arc [2532211]; inputs.md5 presen
-- PASS T2 node: host {'node43'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
+- PASS T2 node: host {'node47'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
 - PASS T3 placement: node-0 share HRNN min 1.000, arc min 1.000; huge pages HRNN min 0.987, arc min 0.951; arc pinned True; HRNN physcpubind 0 True
 - PASS T4 repeat: HRNN pass spread median 0.0051 p95 0.0076 (21 cells); arc round spread median 0.0095 p95 0.0545 (8 cells); round 0 above the best later round: median -0.0013
 - PASS T5 warm-up: HRNN first blocks: m values [] (1 = discarded warm-up); arc fastest round histogram {0: 5, 2: 3}

@@ -6,14 +6,14 @@ Sources: sift/s1: n2f_sift@s1, sift/k500: n2c2_sift500, gist/s1: n2f_gist@s1, gi
 |---|---|---|---|---|---|---|---|---|
 | sift | s1 | fast | 16 | 16 | 1.40 | 1.08 | 15 / 0 / 1 | 1.44 |
 | sift | s1 | dp6 | 16 | 16 | 1.41 | 1.08 | 15 / 0 / 1 | 1.44 |
-| sift | k500 | fast | 4 | 4 | 1.39 | 1.14 | 4 / 0 / 0 | 1.16 |
-| sift | k500 | dp6 | 4 | 4 | 1.39 | 1.14 | 4 / 0 / 0 | 1.16 |
-| gist | s1 | fast | 16 | 16 | 3.01 | 2.37 | 16 / 0 / 0 | 2.96 |
-| gist | s1 | dp6 | 16 | 16 | 3.15 | 2.45 | 16 / 0 / 0 | 3.16 |
+| sift | k500 | fast | 4 | 4 | 1.39 | 1.13 | 4 / 0 / 0 | 1.16 |
+| sift | k500 | dp6 | 3 | 3 | 1.43 | 1.13 | 3 / 0 / 0 | 1.19 |
+| gist | s1 | fast | 16 | 16 | 3.01 | 2.36 | 16 / 0 / 0 | 2.95 |
+| gist | s1 | dp6 | 16 | 16 | 3.15 | 2.44 | 16 / 0 / 0 | 3.15 |
 | gist | k500 | fast | 4 | 4 | 2.80 | 2.58 | 4 / 0 / 0 | 2.75 |
 | gist | k500 | dp6 | 4 | 4 | 2.80 | 2.58 | 4 / 0 / 0 | 2.75 |
 | t2i | s1 | fast | 16 | 15 | 1.43 | 0.93 | 14 / 1 / 1 | 1.58 |
-| t2i | s1 | dp6 | 16 | 15 | 1.44 | 0.96 | 14 / 0 / 2 | 1.59 |
+| t2i | s1 | dp6 | 16 | 15 | 1.44 | 0.95 | 14 / 0 / 2 | 1.58 |
 | msong | s1 | fast | 16 | 16 | 1.73 | 1.42 | 16 / 0 / 0 | 1.83 |
 | msong | s1 | dp6 | 16 | 16 | 1.81 | 1.44 | 16 / 0 / 0 | 1.88 |
 | dbpedia | s1 | fast | 16 | 15 | 1.36 | 0.96 | 13 / 1 / 2 | 1.37 |
@@ -27,14 +27,14 @@ Sources: sift/s1: n2f_sift@s1, sift/k500: n2c2_sift500, gist/s1: n2f_gist@s1, gi
 
 ## Cells just below 1 (point ratio in [1 / 1.13, 1) = [0.885, 1))
 
-- t2i k 256 / 0.9 fast: 0.933 [0.914-0.956] (n2f_t2i@s1)
-- t2i k 256 / 0.9 dp6: 0.956 [0.939-1.153] (n2f_t2i@s1)
-- dbpedia k 256 / 0.9 fast: 0.961 [0.937-0.985] (n2f_dbpedia@s1)
-- dbpedia k 256 / 0.9 dp6: 0.976 [0.952-1.001] (n2f_dbpedia@s1)
-- msmarco k 10 / 0.9 fast: 0.947 [0.926-0.969] (n2f_msmarco@s1)
-- msmarco k 10 / 0.95 fast: 0.980 [0.953-1.028] (n2f_msmarco@s1)
-- msmarco k 50 / 0.95 fast: 0.907 [0.858-1.121] (n2f_msmarco@s1)
-- msmarco k 50 / 0.99 fast: 0.916 [0.748-1.210] (n2f_msmarco@s1)
-- msmarco k 256 / 0.99 fast: 0.958 [0.927-1.400] (n2f_msmarco@s1)
-- msmarco k 10 / 0.9 dp6: 0.947 [0.926-0.969] (n2f_msmarco@s1)
-- msmarco k 100 / 0.99 dp6: 0.962 [0.722-1.066] (n2f_msmarco@s1)
+- t2i k 256 / 0.9 fast: 0.933 [0.914-0.954] (n2f_t2i@s1)
+- t2i k 256 / 0.9 dp6: 0.950 [0.933-1.149] (n2f_t2i@s1)
+- dbpedia k 256 / 0.9 fast: 0.960 [0.937-0.985] (n2f_dbpedia@s1)
+- dbpedia k 256 / 0.9 dp6: 0.975 [0.951-1.000] (n2f_dbpedia@s1)
+- msmarco k 10 / 0.9 fast: 0.942 [0.921-0.965] (n2f_msmarco@s1)
+- msmarco k 10 / 0.95 fast: 0.980 [0.952-1.027] (n2f_msmarco@s1)
+- msmarco k 50 / 0.95 fast: 0.907 [0.857-1.120] (n2f_msmarco@s1)
+- msmarco k 50 / 0.99 fast: 0.916 [0.747-1.209] (n2f_msmarco@s1)
+- msmarco k 256 / 0.99 fast: 0.958 [0.926-1.400] (n2f_msmarco@s1)
+- msmarco k 10 / 0.9 dp6: 0.942 [0.921-0.965] (n2f_msmarco@s1)
+- msmarco k 100 / 0.99 dp6: 0.962 [0.721-1.063] (n2f_msmarco@s1)

@@ -1,13 +1,13 @@
 # n2f_msmarco
 
-## n2f_msmarco / s1 (999,000 x 1024, 500 test queries; variants ft; node29, AMD EPYC 7313 16-Core Processor)
+## n2f_msmarco / s1 (999,000 x 1024, 500 test queries; variants ft; node31, AMD EPYC 7313 16-Core Processor)
 
 - check_timing: all checks passed (WARN = not decidable or informational)
-- merge: hosts {'node29': 154}
+- merge: hosts {'node31': 154}
 - ft / source job s1_msmarco (original decode) ms over 65 common cells: median 0.995, range 0.924-1.035.
 - Anchor (b): ft / n2c2 job ft ms over 65 common cells: median 1.019, range 0.971-1.100.
-- Anchor (c): HRNN cells / src job ms over 89 common cells: median 0.992, range 0.979-1.007; per K 256: 0.994 (0.989-1.007), 500: 0.989 (0.979-0.997).
-- Anchor (c): HRNN cells / n2c2 job ms over 16 common cells: median 0.999, range 0.986-1.008; per K 256: 0.995 (0.994-0.996), 500: 1.000 (0.986-1.008).
+- Anchor (c): HRNN cells / src job ms over 89 common cells: median 0.992, range 0.980-1.006; per K 256: 0.995 (0.989-1.006), 500: 0.989 (0.980-0.996).
+- Anchor (c): HRNN cells / n2c2 job ms over 16 common cells: median 0.999, range 0.984-1.008; per K 256: 0.994 (0.991-0.997), 500: 1.001 (0.984-1.008).
 - ft records vs original-decode records of the source job s1_msmarco (every field but ms, 65 cells x 500 queries; 0 cells not comparable): 0 differing records.
 - ft records vs original-decode records of the n2c2 job (every field but ms, 65 cells x 500 queries; 0 cells not comparable): 0 differing records.
 - dist_ns of the job (lifted d+2 hot / cold): 105.6 / 265.9.
@@ -44,51 +44,51 @@
 
 | k | target | HRNN cell | HRNN ms | HRNN ns/ndc | ft arc ms | ft ratio | ft count | ft cost |
 |---|---|---|---|---|---|---|---|---|
-| 10 | 0.9 | K256 ef10 th10 m5 | 0.093 | 241.2 | 0.099 | 0.95 | 1.03 | 0.92 |
-| 10 | 0.95 | K500 ef10 th20 m3 | 0.097 | 241.9 | 0.099 | 0.98 | 1.06 | 0.93 |
-| 10 | 0.98 | K500 ef10 th50 m3 | 0.114 | 249.0 | 0.113 | 1.01 | 1.13 | 0.90 |
-| 10 | 0.99 | K500 ef20 th50 m5 | 0.164 | 257.8 | 0.341 | 0.48 | 0.58 | 0.82 |
-| 50 | 0.9 | K256 ef10 th100 m3 | 0.144 | 259.5 | 0.122 | 1.17 | 1.28 | 0.92 |
+| 10 | 0.9 | K256 ef10 th10 m5 | 0.093 | 239.9 | 0.099 | 0.94 | 1.03 | 0.92 |
+| 10 | 0.95 | K500 ef10 th20 m3 | 0.097 | 241.9 | 0.099 | 0.98 | 1.06 | 0.92 |
+| 10 | 0.98 | K500 ef10 th50 m3 | 0.114 | 248.4 | 0.113 | 1.01 | 1.13 | 0.90 |
+| 10 | 0.99 | K500 ef20 th50 m5 | 0.164 | 257.3 | 0.341 | 0.48 | 0.58 | 0.82 |
+| 50 | 0.9 | K256 ef10 th100 m3 | 0.144 | 259.3 | 0.122 | 1.17 | 1.28 | 0.92 |
 | 50 | 0.95 | K500 ef10 th100 m5 | 0.166 | 269.6 | 0.183 | 0.91 | 1.01 | 0.90 |
-| 50 | 0.98 | K500 ef10 th300 m3 | 0.260 | 278.3 | 0.445 | 0.58 | 0.67 | 0.87 |
+| 50 | 0.98 | K500 ef10 th300 m3 | 0.260 | 278.1 | 0.445 | 0.58 | 0.67 | 0.87 |
 | 50 | 0.99 | K500 ef20 th500 m3 | 0.407 | 280.9 | 0.445 | 0.92 | 1.04 | 0.88 |
-| 100 | 0.9 | K500 ef10 th200 m3 | 0.204 | 274.4 | 0.263 | 0.78 | 0.86 | 0.90 |
-| 100 | 0.95 | K500 ef10 th256 m3 | 0.237 | 278.1 | 0.432 | 0.55 | 0.62 | 0.88 |
-| 100 | 0.98 | K500 ef20 th500 m3 | 0.411 | 283.8 | 0.663 | 0.62 | 0.70 | 0.88 |
-| 100 | 0.99 | K500 ef20 th500 m10 | 0.725 | 304.2 | 1.000 | 0.73 | 0.78 | 0.93 |
-| 256 | 0.9 | K500 ef10 th500 m3 | 0.377 | 287.5 | 0.855 | 0.44 | 0.51 | 0.86 |
-| 256 | 0.95 | K500 ef20 th500 m5 | 0.513 | 294.7 | 1.235 | 0.41 | 0.47 | 0.88 |
-| 256 | 0.98 | K500 ef50 th500 m20 | 1.262 | 305.9 | 1.755 | 0.72 | 0.79 | 0.91 |
-| 256 | 0.99 | K500 ef10 th500 m50 | 2.354 | 312.7 | 2.456 | 0.96 | 1.04 | 0.93 |
+| 100 | 0.9 | K500 ef10 th200 m3 | 0.203 | 272.4 | 0.263 | 0.77 | 0.86 | 0.89 |
+| 100 | 0.95 | K500 ef10 th256 m3 | 0.236 | 277.0 | 0.432 | 0.55 | 0.62 | 0.88 |
+| 100 | 0.98 | K500 ef20 th500 m3 | 0.410 | 283.1 | 0.663 | 0.62 | 0.70 | 0.88 |
+| 100 | 0.99 | K500 ef20 th500 m10 | 0.725 | 304.0 | 1.000 | 0.72 | 0.78 | 0.93 |
+| 256 | 0.9 | K500 ef10 th500 m3 | 0.377 | 287.3 | 0.855 | 0.44 | 0.51 | 0.86 |
+| 256 | 0.95 | K500 ef20 th500 m5 | 0.511 | 293.7 | 1.235 | 0.41 | 0.47 | 0.88 |
+| 256 | 0.98 | K500 ef50 th500 m20 | 1.261 | 305.8 | 1.755 | 0.72 | 0.79 | 0.91 |
+| 256 | 0.99 | K500 ef50 th500 m50 | 2.353 | 312.5 | 2.456 | 0.96 | 1.04 | 0.93 |
 
 ### Speed ratio HRNN ms / arc ms, reference dp6 (smallest served K >= 256 reaching the target, else plain K = 500), count ratio, cost ratio (fastest cell of each side reaching the target)
 
 | k | target | HRNN cell | HRNN ms | HRNN ns/ndc | ft arc ms | ft ratio | ft count | ft cost |
 |---|---|---|---|---|---|---|---|---|
-| 10 | 0.9 | K256 ef10 th10 m5 | 0.093 | 241.2 | 0.099 | 0.95 | 1.03 | 0.92 |
-| 10 | 0.95 | K256 ef10 th20 m5 | 0.100 | 242.8 | 0.099 | 1.01 | 1.09 | 0.93 |
-| 10 | 0.98 | K256 ef10 th100 m3 | 0.142 | 256.4 | 0.113 | 1.26 | 1.36 | 0.93 |
+| 10 | 0.9 | K256 ef10 th10 m5 | 0.093 | 239.9 | 0.099 | 0.94 | 1.03 | 0.92 |
+| 10 | 0.95 | K256 ef10 th20 m5 | 0.100 | 242.7 | 0.099 | 1.01 | 1.09 | 0.93 |
+| 10 | 0.98 | K256 ef10 th100 m3 | 0.142 | 256.2 | 0.113 | 1.26 | 1.36 | 0.92 |
 | 10 | 0.99 | K256 ef20 th50 m10 | 0.188 | 263.0 | 0.341 | 0.55 | 0.66 | 0.84 |
-| 50 | 0.9 | K256 ef10 th100 m3 | 0.144 | 259.5 | 0.122 | 1.17 | 1.28 | 0.92 |
-| 50 | 0.95 | K256 ef10 th200 m3 | 0.202 | 270.1 | 0.183 | 1.10 | 1.23 | 0.90 |
-| 50 | 0.98 | K256 ef20 th256 m3 | 0.273 | 273.3 | 0.445 | 0.61 | 0.71 | 0.86 |
-| 50 | 0.99 | K256 ef50 th200 m10 | 0.486 | 280.5 | 0.445 | 1.09 | 1.24 | 0.88 |
-| 100 | 0.9 | K256 ef10 th200 m3 | 0.205 | 274.0 | 0.263 | 0.78 | 0.87 | 0.90 |
-| 100 | 0.95 | K256 ef20 th256 m3 | 0.275 | 275.4 | 0.432 | 0.64 | 0.73 | 0.87 |
-| 100 | 0.98 | K256 ef50 th200 m20 | 0.686 | 293.2 | 0.663 | 1.04 | 1.14 | 0.91 |
-| 100 | 0.99 | K256 ef20 th256 m30 | 0.962 | 309.7 | 1.000 | 0.96 | 1.01 | 0.95 |
+| 50 | 0.9 | K256 ef10 th100 m3 | 0.144 | 259.3 | 0.122 | 1.17 | 1.28 | 0.92 |
+| 50 | 0.95 | K256 ef10 th200 m3 | 0.202 | 270.0 | 0.183 | 1.10 | 1.23 | 0.90 |
+| 50 | 0.98 | K256 ef20 th256 m3 | 0.273 | 273.2 | 0.445 | 0.61 | 0.71 | 0.86 |
+| 50 | 0.99 | K256 ef50 th200 m10 | 0.485 | 280.3 | 0.445 | 1.09 | 1.24 | 0.88 |
+| 100 | 0.9 | K256 ef10 th200 m3 | 0.205 | 273.7 | 0.263 | 0.78 | 0.87 | 0.90 |
+| 100 | 0.95 | K256 ef20 th256 m3 | 0.275 | 275.2 | 0.432 | 0.64 | 0.73 | 0.87 |
+| 100 | 0.98 | K256 ef50 th200 m20 | 0.686 | 292.9 | 0.663 | 1.03 | 1.14 | 0.91 |
+| 100 | 0.99 | K256 ef20 th256 m30 | 0.961 | 309.6 | 1.000 | 0.96 | 1.01 | 0.95 |
 | 256 | 0.9 | K256 ef20 th256 m10 | 0.443 | 292.7 | 0.855 | 0.52 | 0.59 | 0.88 |
 | 256 | 0.95 | K256 ef20 th256 m30 | 0.951 | 306.3 | 1.235 | 0.77 | 0.84 | 0.92 |
 | 256 | 0.98 | K256 ef100 th256 m100 | 2.505 | 311.6 | 1.755 | 1.43 | 1.54 | 0.92 |
-| 256 | 0.99 | K256 ef50 th256 m150 | 3.448 | 314.9 | 2.456 | 1.40 | 1.51 | 0.93 |
+| 256 | 0.99 | K256 ef50 th256 m150 | 3.447 | 314.8 | 2.456 | 1.40 | 1.51 | 0.93 |
 
-## n2f_msmarco / k500 (999,000 x 1024, 500 test queries; variants code, ft; node29, AMD EPYC 7313 16-Core Processor)
+## n2f_msmarco / k500 (999,000 x 1024, 500 test queries; variants code, ft; node31, AMD EPYC 7313 16-Core Processor)
 
 - check_timing: all checks passed (WARN = not decidable or informational)
-- merge: hosts {'node29': 40}
+- merge: hosts {'node31': 40}
 - Anchor (a): code / source job p4m2_msmarco ms over 14 common cells: median 1.006, range 1.000-1.016 (within 5 %).
 - ft / source job p4m2_msmarco (original decode) ms over 14 common cells: median 0.920, range 0.913-0.928.
-- Anchor (c): HRNN cells / src job ms over 12 common cells: median 0.970, range 0.967-0.975; per K 500: 0.970 (0.967-0.975).
+- Anchor (c): HRNN cells / src job ms over 12 common cells: median 0.970, range 0.967-0.977; per K 500: 0.970 (0.967-0.977).
 - ft vs code per-query records (every field but ms, within the job, 14 cells x 500 queries): 0 differing records.
 - ft records vs original-decode records of the source job p4m2_msmarco (every field but ms, 14 cells x 500 queries; 0 cells not comparable): 0 differing records.
 - dist_ns of the job (lifted d+2 hot / cold): 105.5 / 300.6.
@@ -111,24 +111,24 @@
 
 | k | target | HRNN cell | HRNN ms | HRNN ns/ndc | code arc ms | code ratio | code count | code cost | ft arc ms | ft ratio | ft count | ft cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 500 | 0.9 | K500 ef10 th500 m10 | 0.688 | 306.6 | 1.467 | 0.47 | 0.56 | 0.83 | 1.347 | 0.51 | 0.56 | 0.91 |
-| 500 | 0.95 | K500 ef50 th500 m20 | 1.248 | 302.6 | 2.146 | 0.58 | 0.71 | 0.82 | 1.948 | 0.64 | 0.71 | 0.90 |
-| 500 | 0.98 | K500 ef10 th500 m100 | 3.987 | 318.5 | 3.569 | 1.12 | 1.31 | 0.85 | 3.245 | 1.23 | 1.31 | 0.94 |
-| 500 | 0.99 | K500 ef50 th500 m150 | 5.418 | 323.7 | 5.574 | 0.97 | 1.13 | 0.86 | 5.106 | 1.06 | 1.13 | 0.94 |
+| 500 | 0.9 | K500 ef10 th500 m10 | 0.684 | 304.8 | 1.467 | 0.47 | 0.56 | 0.83 | 1.347 | 0.51 | 0.56 | 0.90 |
+| 500 | 0.95 | K500 ef50 th500 m20 | 1.247 | 302.4 | 2.146 | 0.58 | 0.71 | 0.81 | 1.948 | 0.64 | 0.71 | 0.90 |
+| 500 | 0.98 | K500 ef10 th500 m100 | 3.986 | 318.5 | 3.569 | 1.12 | 1.31 | 0.85 | 3.245 | 1.23 | 1.31 | 0.94 |
+| 500 | 0.99 | K500 ef50 th500 m150 | 5.415 | 323.5 | 5.574 | 0.97 | 1.13 | 0.86 | 5.106 | 1.06 | 1.13 | 0.94 |
 
 ### Speed ratio HRNN ms / arc ms, reference dp6 (smallest served K >= 256 reaching the target, else plain K = 500), count ratio, cost ratio (fastest cell of each side reaching the target)
 
 | k | target | HRNN cell | HRNN ms | HRNN ns/ndc | code arc ms | code ratio | code count | code cost | ft arc ms | ft ratio | ft count | ft cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 500 | 0.9 | K500 ef10 th500 m10 | 0.688 | 306.6 | 1.467 | 0.47 | 0.56 | 0.83 | 1.347 | 0.51 | 0.56 | 0.91 |
-| 500 | 0.95 | K500 ef50 th500 m20 | 1.248 | 302.6 | 2.146 | 0.58 | 0.71 | 0.82 | 1.948 | 0.64 | 0.71 | 0.90 |
-| 500 | 0.98 | K500 ef10 th500 m100 | 3.987 | 318.5 | 3.569 | 1.12 | 1.31 | 0.85 | 3.245 | 1.23 | 1.31 | 0.94 |
-| 500 | 0.99 | K500 ef50 th500 m150 | 5.418 | 323.7 | 5.574 | 0.97 | 1.13 | 0.86 | 5.106 | 1.06 | 1.13 | 0.94 |
+| 500 | 0.9 | K500 ef10 th500 m10 | 0.684 | 304.8 | 1.467 | 0.47 | 0.56 | 0.83 | 1.347 | 0.51 | 0.56 | 0.90 |
+| 500 | 0.95 | K500 ef50 th500 m20 | 1.247 | 302.4 | 2.146 | 0.58 | 0.71 | 0.81 | 1.948 | 0.64 | 0.71 | 0.90 |
+| 500 | 0.98 | K500 ef10 th500 m100 | 3.986 | 318.5 | 3.569 | 1.12 | 1.31 | 0.85 | 3.245 | 1.23 | 1.31 | 0.94 |
+| 500 | 0.99 | K500 ef50 th500 m150 | 5.415 | 323.5 | 5.574 | 0.97 | 1.13 | 0.86 | 5.106 | 1.06 | 1.13 | 0.94 |
 
-## n2f_msmarco / k65 (999,000 x 1024, 500 test queries; variants code, ft; node29, AMD EPYC 7313 16-Core Processor)
+## n2f_msmarco / k65 (999,000 x 1024, 500 test queries; variants code, ft; node31, AMD EPYC 7313 16-Core Processor)
 
 - check_timing: all checks passed (WARN = not decidable or informational)
-- merge: hosts {'node29': 34}
+- merge: hosts {'node31': 34}
 - ft vs code per-query records (every field but ms, within the job, 17 cells x 500 queries): 0 differing records.
 - dist_ns of the job (lifted d+2 hot / cold): 108.0 / 301.1.
 

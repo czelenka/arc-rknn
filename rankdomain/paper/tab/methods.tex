@@ -1,13 +1,13 @@
 \begin{tabular}{llllll}
 \toprule
-method & exact & $k$ served & stored per point & grows & insert \\
+method & exact & $k$ served & stored per point & grows & updates \\
 \midrule
 linear scan & yes & $k \le k_{\max}$ & $k_{\max}$ radii & yes & -- \\
 MRkNNCoP~\cite{achtert2006efficient} & yes & $k \le k_{\max}$ & two log-log lines & no & no \\
-HNSW-SFT~\cite{singh2003sft} & no & any & HNSW graph & no & yes \\
-HNSW-RDT~\cite{casanova2017rdt} & no & any & HNSW graph & no & yes \\
-HAMG~\cite{song2024hamg} & no & any & graph & no & yes \\
-HRNN~\cite{xia2026hrnn} & no & $k \le K$ & $K$ radii, reverse lists & yes & yes \\
-\sys (ours) & no & $8 \le k \le k_{\max}$ & graph, code, $W$ edges & code only & yes \\
+HNSW-SFT~\cite{singh2003sft} & no & any & HNSW graph & no & insert, delete \\
+HNSW-RDT~\cite{casanova2017rdt} & no & any & HNSW graph & no & insert, delete \\
+HAMG~\cite{song2024hamg} & no & any & graph & no & insert \\
+HRNN~\cite{xia2026hrnn} & no & $k \le k_{\max}$ & radii, reverse lists & yes & insert, delete \\
+\sys (ours) & no & $k \le k_{\max}$ & graph, code, edges & code only & insert, delete \\
 \bottomrule
 \end{tabular}

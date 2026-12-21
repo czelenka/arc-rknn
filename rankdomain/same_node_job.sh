@@ -21,6 +21,9 @@
 #             (knot-drop variant); the export writes the rows of this variant (_blk.bin), which arc_search checks byte for byte
 #   ARC_CODE_FMT  [unset] testing only: passes arc_search --code_fmt, which re-derives the widths and skips that check
 #   ARC_FT    [unset] passes arc_search --fast_tail $ARC_FT to the timed arc calls (1 = tail decoded by table)
+#   ARC_FILTERS [unset] filter list of the arc calls in place of the code (col = exact r_k from col_k<k>.bin, for k
+#             below 8, where the code has no value); the blocks still hold the rows of CODE_NAME (arc_search --rows), so the graph cache
+#             of the code runs is loaded. Result keys then carry no ":<code>" suffix.
 #   LOCAL_CACHE [unset] 1: the arc graph cache is copied into $RC_RUN_DIR/idx and only the copy is used; the job stops (exit 4) if an arc
 #             call did not log "graph loaded from <copy>"
 #   W         compact tier, entries per point [32]: CSR lists data/cache/rd_<ds>_pdc<KPD>_W<W> (edges_cap.py / pd_lists.py), P = P2 = W
@@ -88,7 +91,7 @@ if [ "${DRY:-0}" = 1 ]; then  # local check: variables and the RESUME_FROM / CEL
   for v in DS RESUME_FROM CELLS_FROM QSPLIT HRNN_K HRNN_SERVE KREF KS KS_TIMED TARGETS ROUNDS PASSES VARIANT M EFC W KPD LKPD SLE SLL PATIENCE CONT TIER OUT; do echo "DRY $v=${!v:-}"; done
   ls -l "$OUT"; exit 0
 fi
-{ echo "# $JOB $(date -Is) $DS on $(hostname)"; for v in DS RESUME_FROM CELLS_FROM QSPLIT QSUF HRNN_K HRNN_OPTIONAL ARCIN_FROM HRNN_SERVE HRNN_GRID HRNN_SELECT SELECT KREF KS KS_TIMED TARGETS ROUNDS PASSES CODE_NAME CODE_FMT KH CODE_DROP KTAB ARC_CODE_FMT ARC_FT LOCAL_CACHE VARIANT M EFC W KPD SLE SLL PATIENCE SLKEY CONT SLCFG SLCFG_LIST TIER LKPD SEED HRNN CPP NUMA THREADS QUIET_WAIT QUIET_MAX RC_RUN_DIR RC_REV_DIR SLURM_JOB_ID SLURM_CPUS_PER_TASK OMP_NUM_THREADS; do echo "$v=${!v:-}"; done; } > "$OUT/$JOB.env"
+{ echo "# $JOB $(date -Is) $DS on $(hostname)"; for v in DS RESUME_FROM CELLS_FROM QSPLIT QSUF HRNN_K HRNN_OPTIONAL ARCIN_FROM HRNN_SERVE HRNN_GRID HRNN_SELECT SELECT KREF KS KS_TIMED TARGETS ROUNDS PASSES CODE_NAME CODE_FMT KH CODE_DROP KTAB ARC_CODE_FMT ARC_FT ARC_FILTERS LOCAL_CACHE VARIANT M EFC W KPD SLE SLL PATIENCE SLKEY CONT SLCFG SLCFG_LIST TIER LKPD SEED HRNN CPP NUMA THREADS QUIET_WAIT QUIET_MAX RC_RUN_DIR RC_REV_DIR SLURM_JOB_ID SLURM_CPUS_PER_TASK OMP_NUM_THREADS; do echo "$v=${!v:-}"; done; } > "$OUT/$JOB.env"
 mkdir -p rankdomain/jobs 2>/dev/null && cp "$OUT/$JOB.env" "rankdomain/jobs/$JOB.env" 2>/dev/null || true
 echo "node $(hostname)"; lscpu | grep "Model name" | tee "$OUT/node.txt"; hostname >> "$OUT/node.txt"
 manifest() {  # environment of the timed runs, read by rankdomain/check_timing.py
@@ -166,7 +169,7 @@ if [ "${HRNN:-1}" != 0 ]; then
     idx=$(idx_of $K); rm -f "$OUT/hrnn_count_K$K.csv"
     for k in ${KS//,/ }; do
       [ $k -le $K ] || continue
-      th=$(python -c "print(','.join(t for t in '$(grid theta)'.split(',') if $k <= int(t) <= $K))")
+      th=$(python -c "print(','.join(t for t in '$(grid theta)'.split(',') if min($k, ${HRNN_THETA_MIN:-$k}, ${HRNN_THETA_FRAC:-1} * $k) <= int(t) <= $K))")   # HRNN_THETA_MIN (m6_eqmem.sh), HRNN_THETA_FRAC (gc_grid.sh): theta below k allowed, from that value or from that share of k
       [ -n "$th" ] || continue
       echo "=== HRNN count K=$K k=$k thetas $th"
       run_logged -q "$OUT/hrnn_count_K${K}_k$k.log" ./$BUILD/hrnn_search --index_path "$DIR/$idx" --query $QC --gt "$GC" --k $k --ef_grid "$(grid ef)" --K_prime_grid "$th" --m "$(grid m)" \
@@ -179,7 +182,7 @@ fi
 # ---- untimed: arc export, graphs (build_only, cached), counting on the tuning half (THREADS threads), selection
 if [ "${CPP:-1}" != 0 ]; then
   ARCIN=${RC_RUN_DIR:-rankdomain}/arcin
-  EXPORT=(--fmt $CODE_FMT --kh $KH --kref $KREF); [ "$CODE_DROP" = 1 ] && EXPORT+=(--drop)   # the variant is chosen here, not in arc_search
+  EXPORT=(--fmt $CODE_FMT --kh $KH --kref $KREF); [ "$CODE_DROP" = 1 ] && EXPORT+=(--drop); [ "${LOWK:-}" = 1 ] && EXPORT+=(--lowk)   # the variant is chosen here, not in arc_search
   if [ -n "${ARCIN_FROM:-}" ]; then   # pre-built export (SIFT-10M): checked against VARIANT / KREF / KS, linked; arc_export.py not run
     run_logged "$OUT/arc_export.log" python rankdomain/big_prep.py arcincheck "$ARCIN_FROM" "$CODE_NAME" "${VARIANT#${CODE_NAME}_}" "$KREF" "$KS"
     mkdir -p $ARCIN; for f in "$ARCIN_FROM"/*; do ln -sf "$(readlink -f "$f")" $ARCIN/; done; cp $ARCIN/meta.json "$OUT/arc_export_meta.json"
@@ -187,7 +190,8 @@ if [ "${CPP:-1}" != 0 ]; then
     run_logged "$OUT/arc_export.log" env KREF=$KREF DEC=$CODE_NAME python rankdomain/arc_export.py $SHORT $KS $ARCIN "${EXPORT[@]}"; cp $ARCIN/meta.json "$OUT/arc_export_meta.json"
   fi
   md5sum $ARCIN/* | tee -a "$OUT/inputs.md5"
-  BF=(--filters $CODE_NAME --col "$ARCIN/col_k{k}.bin" --code $ARCIN/code --M $M --efC $EFC --seed $SEED --fixed 0 --targets $TARGETS)
+  BF=(--filters ${ARC_FILTERS:-$CODE_NAME} ${ARC_FILTERS:+--rows $CODE_NAME} --col "$ARCIN/col_k{k}.bin" --code $ARCIN/code --M $M --efC $EFC --seed $SEED --fixed 0 --targets $TARGETS)
+  [ "${LOWK:-}" = 1 ] && BF+=(--lowk $ARCIN/lowk_$CODE_NAME.bin)   # stored r_1 .. r_7, the membership radius at k < 8 (rankdomain/lowk.py)
   [ -n "${ARC_CODE_FMT:-}" ] && BF+=(--code_fmt $ARC_CODE_FMT)   # testing only: clears the export's lo/w/rows, no byte check
   PDCD=${RC_RUN_DIR:-/tmp/arc_$$}/pdc; mkdir -p "$PDCD"
   link_pdc() { local f=data/cache/rd_${SHORT}_pdc$1_W$2; [ -f $f.off ] || { echo "missing $f.off (edges_cap.py / pd_lists.py $SHORT $1 c$2)"; exit 2; }

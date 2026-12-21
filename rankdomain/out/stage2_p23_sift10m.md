@@ -1,6 +1,6 @@
 # Readout p23_sift10m (sift10m; n = 10,000,000, d = 128, test queries 5000; W = 64, k_pd = 100, k_ref [100], HRNN K [256, 500], served at every K)
 
-HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
+HRNN ms: fastest pass of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.
 
 ## Builds and memory (structure bytes per point beyond the raw vectors)
 
@@ -21,22 +21,22 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 
 | target | HRNN ref (K, cfg) | HRNN ms | HRNN ndc | HRNN recall | k_ref 100 ms (ndc) | ratio [interp] k_ref 100 |
 |---|---|---|---|---|---|---|
-| 0.95 | K256 ef100 th100 m30 | 0.585 | 5051 | 0.9559 | 0.378 (2441) r 0.9553 | 1.55 [1.57] |
-| 0.99 | K256 ef200 th256 m30 | 1.235 | 10172 | 0.9904 | 0.817 (5041) r 0.9933 | 1.51 [1.57] |
+| 0.95 | K256 ef100 th100 m30 | 0.584 | 5051 | 0.9559 | 0.378 (2441) r 0.9553 | 1.54 [1.57] |
+| 0.99 | K256 ef200 th256 m30 | 1.234 | 10172 | 0.9904 | 0.817 (5041) r 0.9933 | 1.51 [1.57] |
 
 ### k = 100 (truth 493,781 members over 5000 queries, mean 98.8)
 
 | target | HRNN ref (K, cfg) | HRNN ms | HRNN ndc | HRNN recall | k_ref 100 ms (ndc) | ratio [interp] k_ref 100 |
 |---|---|---|---|---|---|---|
-| 0.95 | K256 ef100 th256 m30 | 1.098 | 8582 | 0.9566 | 0.888 (5252) r 0.9664 | 1.24 [1.28] |
-| 0.99 | K256 ef100 th256 m100 | 2.543 | 17876 | 0.9902 | 1.541 (8993) r 0.9912 | 1.65 [1.68] |
+| 0.95 | K256 ef100 th256 m30 | 1.097 | 8582 | 0.9566 | 0.888 (5252) r 0.9664 | 1.24 [1.28] |
+| 0.99 | K256 ef100 th256 m100 | 2.542 | 17876 | 0.9902 | 1.541 (8993) r 0.9912 | 1.65 [1.68] |
 
 ### k = 256 (truth 1,265,476 members over 5000 queries, mean 253.1)
 
 | target | HRNN ref (K, cfg) | HRNN ms | HRNN ndc | HRNN recall | k_ref 100 ms (ndc) | ratio [interp] k_ref 100 |
 |---|---|---|---|---|---|---|
 | 0.95 | K256 ef100 th256 m50 | 1.548 | 11632 | 0.9561 | 1.517 (7977) r 0.9711 | 1.02 [1.06] |
-| 0.99 | K256 ef200 th256 m150 | 3.563 | 24926 | 0.9906 | 2.471 (12793) r 0.9903 | 1.44 [1.42] |
+| 0.99 | K256 ef200 th256 m150 | 3.557 | 24926 | 0.9906 | 2.471 (12793) r 0.9903 | 1.44 [1.42] |
 
 ## Cells (k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99): compact tier at least as fast as the HRNN reference
 
@@ -50,28 +50,28 @@ Served measured = `[compactForServing] elem_size` after compaction minus 4d, plu
 |---|---|---|---|---|---|---|---|---|---|
 | 100 | 1.00 | 1.00 | - | - | 1.00 | 1.00 | 1.00 | 1.00 | does not reach a cell |
 
-## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its median pass)
+## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its fastest pass)
 
 ### k = 10
 
 | target | k_ref | arc R | HRNN R | arc P | HRNN P | arc F1 | HRNN F1 | arc macro P | HRNN macro P | arc R p1 | R p5 | R p10 | R p50 | R=1 frac | arc P p1 | P p5 | P p50 | HRNN R p1 | HRNN R p5 | HRNN P p1 | arc ndc nav/list/cont | arc ms p50/p99 | HRNN ms p50/p99 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.95 | 100 | 0.9553 | 0.9559 | 0.997 | 1.000 | 0.984 | 0.984 | 0.997 | 1.000 | 0.429 | 0.714 | 0.842 | 1.000 | 0.786 | 0.917 | 1.000 | 1.000 | 0.500 | 0.750 | 1.000 | 521/170/1751 | 0.348/0.812 | 0.575/0.910 |
-| 0.99 | 100 | 0.9933 | 0.9904 | 0.997 | 1.000 | 0.997 | 0.997 | 0.997 | 1.000 | 0.833 | 1.000 | 1.000 | 1.000 | 0.963 | 0.917 | 1.000 | 1.000 | 0.750 | 1.000 | 1.000 | 752/159/4131 | 0.760/1.598 | 1.209/2.013 |
+| 0.95 | 100 | 0.9553 | 0.9559 | 0.997 | 1.000 | 0.984 | 0.984 | 0.997 | 1.000 | 0.429 | 0.714 | 0.842 | 1.000 | 0.786 | 0.917 | 1.000 | 1.000 | 0.500 | 0.750 | 1.000 | 521/170/1751 | 0.348/0.812 | 0.575/0.915 |
+| 0.99 | 100 | 0.9933 | 0.9904 | 0.997 | 1.000 | 0.997 | 0.997 | 0.997 | 1.000 | 0.833 | 1.000 | 1.000 | 1.000 | 0.963 | 0.917 | 1.000 | 1.000 | 0.750 | 1.000 | 1.000 | 752/159/4131 | 0.760/1.598 | 1.208/2.029 |
 
 ### k = 100
 
 | target | k_ref | arc R | HRNN R | arc P | HRNN P | arc F1 | HRNN F1 | arc macro P | HRNN macro P | arc R p1 | R p5 | R p10 | R p50 | R=1 frac | arc P p1 | P p5 | P p50 | HRNN R p1 | HRNN R p5 | HRNN P p1 | arc ndc nav/list/cont | arc ms p50/p99 | HRNN ms p50/p99 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.95 | 100 | 0.9664 | 0.9566 | 0.993 | 0.999 | 0.986 | 0.982 | 0.993 | 0.998 | 0.750 | 0.885 | 0.919 | 0.981 | 0.244 | 0.951 | 0.973 | 1.000 | 0.750 | 0.850 | 0.968 | 600/166/4486 | 0.821/2.114 | 1.072/1.871 |
-| 0.99 | 100 | 0.9912 | 0.9902 | 0.993 | 0.999 | 0.993 | 0.996 | 0.993 | 0.998 | 0.909 | 0.960 | 0.975 | 1.000 | 0.602 | 0.950 | 0.973 | 1.000 | 0.889 | 0.950 | 0.966 | 752/159/8083 | 1.433/3.517 | 2.479/4.447 |
+| 0.95 | 100 | 0.9664 | 0.9566 | 0.993 | 0.999 | 0.986 | 0.982 | 0.993 | 0.998 | 0.750 | 0.885 | 0.919 | 0.981 | 0.244 | 0.951 | 0.973 | 1.000 | 0.750 | 0.850 | 0.968 | 600/166/4486 | 0.821/2.114 | 1.073/1.867 |
+| 0.99 | 100 | 0.9912 | 0.9902 | 0.993 | 0.999 | 0.993 | 0.996 | 0.993 | 0.998 | 0.909 | 0.960 | 0.975 | 1.000 | 0.602 | 0.950 | 0.973 | 1.000 | 0.889 | 0.950 | 0.966 | 752/159/8083 | 1.433/3.517 | 2.478/4.424 |
 
 ### k = 256
 
 | target | k_ref | arc R | HRNN R | arc P | HRNN P | arc F1 | HRNN F1 | arc macro P | HRNN macro P | arc R p1 | R p5 | R p10 | R p50 | R=1 frac | arc P p1 | P p5 | P p50 | HRNN R p1 | HRNN R p5 | HRNN P p1 | arc ndc nav/list/cont | arc ms p50/p99 | HRNN ms p50/p99 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.95 | 100 | 0.9711 | 0.9561 | 0.996 | 0.997 | 0.987 | 0.980 | 0.996 | 0.996 | 0.852 | 0.917 | 0.939 | 0.980 | 0.059 | 0.975 | 0.985 | 0.997 | 0.778 | 0.865 | 0.966 | 600/166/7211 | 1.406/3.655 | 1.509/2.683 |
-| 0.99 | 100 | 0.9903 | 0.9906 | 0.996 | 0.996 | 0.994 | 0.994 | 0.995 | 0.995 | 0.943 | 0.968 | 0.977 | 0.994 | 0.254 | 0.974 | 0.985 | 0.997 | 0.910 | 0.961 | 0.964 | 600/166/12027 | 2.291/5.748 | 3.473/6.253 |
+| 0.95 | 100 | 0.9711 | 0.9561 | 0.996 | 0.997 | 0.987 | 0.980 | 0.996 | 0.996 | 0.852 | 0.917 | 0.939 | 0.980 | 0.059 | 0.975 | 0.985 | 0.997 | 0.778 | 0.865 | 0.966 | 600/166/7211 | 1.406/3.655 | 1.511/2.713 |
+| 0.99 | 100 | 0.9903 | 0.9906 | 0.996 | 0.996 | 0.994 | 0.994 | 0.995 | 0.995 | 0.943 | 0.968 | 0.977 | 0.994 | 0.254 | 0.974 | 0.985 | 0.997 | 0.910 | 0.961 | 0.964 | 600/166/12027 | 2.291/5.748 | 3.467/6.213 |
 
 ## Counting pass on the tuning half: fewest distance computations of a compact cell reaching the target, per k_ref
 
@@ -94,27 +94,27 @@ HRNN: rank of the fastest timed cell among the timed cells reaching the target, 
 
 | index | 0.95 | 0.99 |
 |---|---|---|
-| K 256 served | 0.585 (5051) | 1.235 (10172) |
-| K 500 served | 0.786 (4368) | 1.721 (9485) |
+| K 256 served | 0.584 (5051) | 1.234 (10172) |
+| K 500 served | 0.757 (4368) | 1.700 (9491) |
 
 ### k = 100
 
 | index | 0.95 | 0.99 |
 |---|---|---|
-| K 256 served | 1.098 (8582) | 2.543 (17876) |
-| K 500 served | 1.550 (8584) | 3.507 (17881) |
+| K 256 served | 1.097 (8582) | 2.542 (17876) |
+| K 500 served | 1.531 (8588) | 3.478 (17881) |
 
 ### k = 256
 
 | index | 0.95 | 0.99 |
 |---|---|---|
-| K 256 served | 1.548 (11632) | 3.563 (24926) |
-| K 500 served | 2.209 (11633) | 5.001 (24932) |
+| K 256 served | 1.548 (11632) | 3.557 (24926) |
+| K 500 served | 2.170 (11633) | 5.000 (24932) |
 
 ## check_timing.py
 
 - PASS T1 inputs: query data/hrnn/sift10m/query_test.fbin (HRNN ['data/hrnn/sift10m/query_test.fbin']); truth per k: k=10 total 48483 nq 5000, k=100 total 493781 nq 5000, k=256 total 1265476 nq 5000 vs 
-- PASS T2 node: host {'node44'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
+- PASS T2 node: host {'node48'}; scaling_governor ['performance']; boost ['1']; enabled ['[always] madvise never']; defrag ['always defer defer+madvise [madvise] never']; numa_balancing ['1']; load at sta
 - FAIL T3 placement: node-0 share HRNN min 0.015, arc min 1.000; huge pages HRNN min 0.964, arc min 0.968; arc pinned True; HRNN physcpubind 0 True
 - PASS T4 repeat: HRNN pass spread median 0.0047 p95 0.0431 (125 cells); arc round spread median 0.0017 p95 0.0458 (24 cells); round 0 above the best later round: median +0.0005
 - PASS T5 warm-up: HRNN first blocks: m values [] (1 = discarded warm-up); arc fastest round histogram {0: 7, 1: 5, 2: 12}

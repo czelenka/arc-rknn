@@ -13,3 +13,4 @@ rskip/third_party/hrnn/include/utils.h
 rskip/third_party/hrnn/src/*
 !rskip/third_party/hrnn/src/arc_search.cpp
 !rskip/third_party/hrnn/src/arc_insert.cpp
+!rskip/third_party/hrnn/src/arc_delete.cpp

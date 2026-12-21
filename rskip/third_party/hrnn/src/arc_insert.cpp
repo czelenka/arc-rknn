@@ -18,6 +18,13 @@
 // --export <dir>: after the compaction, the index in arc_search's inputs (rankdomain/jobs/ins_cluster.sh):
 // code_c2m48_* (ks, hi = knot levels, hd = head lattice values, cls, cen, eta, fmt.txt P1 with j0 of --drop at KH, widths derived by
 // arc_search), extra.bin (lift of the served r_100, n x 2 float32), pdc100.{off,i32} (the lists) and graph.hnsw (arc_search --graph_from).
+// --lowk <file>: the stored first radii r_1..r_7 of rankdomain/lowk.py (n x 7 uint16: offset of the
+// lattice ceiling of r_k below the head's g_8, 65535 for radius 0; the file of the 90 % set from rankdomain/ins_export.py, rows of B
+// unused). The decoded curve then has the stored radii at k < 8 in place of r_8 (and of the bounds of --lowb, which is switched off),
+// so the merge with the buffer is tight at every k. A new point takes r_1..r_7 from its self-query (code phase); the compaction
+// re-encodes the seven values of a buffered row with head and tail (a stored radius keeps its lattice value, a buffered distance is
+// rounded up as lowk.py does). The dumps write <state>_lowk_c2m48.bin and --export writes lowk_c2m48.bin (arc_search --lowk).
+// Without --lowk nothing changes. --eks: the k of the served radii in the dumps (default 10,100,256, the layout ins_export.py eval reads).
 #include "utils.h"
 
 #include <cmath>
@@ -73,6 +80,7 @@ struct Arc {
     uint32_t cur_ep = 0;
     std::vector<std::vector<float>> lowb;
     std::vector<uint32_t> ep, enc;
+    std::vector<uint16_t> low;  // --lowk: n x 7 stored offsets of r_1..r_7 below g_8 (rankdomain/lowk.py); empty without the option
     std::unique_ptr<hnswlib::L2Space> xs, ls;
     std::unique_ptr<hnswlib::HierarchicalNSW<float>> G;
     std::vector<int32_t> labof, intof;
@@ -95,6 +103,10 @@ struct Arc {
     double lserved(size_t x, int k) const {  // log of the decoded curve at k, cumulative maximum included
         double mq = cen[cls[x]], u = eta / mq;
         const int32_t* g = gh.data() + x * (KH - 7);
+        if (k < int(KMIN) && !low.empty()) {  // --lowk: the stored radius (lowk.py decode; radius 0 as log -inf)
+            const uint16_t o = low[x * 7 + size_t(k - 1)];
+            return o == 65535 ? -INFINITY : double(g[0] - int32_t(o)) * u;
+        }
         if (k < int(KMIN)) return lowb[x].empty() ? g[0] * u : std::min(double(std::log(lowb[x][k - 1])), g[0] * u);  // k < 8: r_8 or the bound
         if (k <= int(KH)) return g[k - 8] * u;                            // head non-decreasing
         double v = std::max(g[KH - 8] * u, ltail(x, int(KH) + 1, mq, u));  // a segment is monotone: its maximum sits at an end
@@ -117,7 +129,8 @@ struct Arc {
         const int32_t* g = gh.data() + x * (KH - 7);
         for (size_t k = KMIN; k <= KH; k++) V[k - 1] = g[k - 8] * u;
         for (size_t k = KH + 1; k <= K; k++) V[k - 1] = std::max(V[k - 2], ltail(x, int(k), mq, u));
-        for (size_t k = 1; k < KMIN; k++) V[k - 1] = lowb[x].empty() ? V[KMIN - 1] : std::min(double(std::log(lowb[x][k - 1])), V[KMIN - 1]);
+        for (size_t k = 1; k < KMIN; k++)
+            V[k - 1] = !low.empty() ? lserved(x, int(k)) : lowb[x].empty() ? V[KMIN - 1] : std::min(double(std::log(lowb[x][k - 1])), V[KMIN - 1]);
         for (size_t k = 0; k < K; k++) V[k] = std::exp(V[k]);
         const auto& b = buf[x];
         if (b.empty()) return;
@@ -194,6 +207,12 @@ struct Arc {
             g[k - 8] = int32_t(prev);
         }
     }
+    uint16_t low_off(double r, int64_t g8, double u) const {  // lowk.py encode of one radius against g_8 on the lattice u
+        if (r == 0) return 65535;
+        int64_t off = std::clamp<int64_t>(g8 - int64_t(std::ceil(std::log(std::max(r, fl)) / u)), 0, 65534);
+        if (off > 0 && std::exp(double(g8 - off) * u) < r) off--;  // rounding of log and exp: one lattice step up
+        return uint16_t(off);
+    }
     void encode_new(size_t p, const double* T) {  // T: 257 radii, ascending
         std::vector<double> Tn(K + 1), L(K);
         for (size_t k = 0; k <= K; k++) Tn[k] = std::max(T[k], fl);
@@ -206,6 +225,8 @@ struct Arc {
         cls[p] = uint8_t(c);
         double mq = cen[c], u = eta / mq;
         head(p, Tn.data(), u);
+        if (!low.empty())  // --lowk: r_1..r_7 of the new point, unfloored as lowk.py takes them (0: a duplicate)
+            for (size_t k = 0; k + 1 < KMIN; k++) low[p * 7 + k] = low_off(T[k], gh[p * (KH - 7)], u);
         for (size_t k = 0; k < K; k++) L[k] = 0.5 * (std::log(Tn[k]) + std::log(Tn[k + 1]));
         viterbi(L.data(), mq, I.data() + p * J);
     }
@@ -213,7 +234,20 @@ struct Arc {
         std::vector<double> V(K), Lt(K);
         served_all(x, V.data());
         double mq = cen[cls[x]], u = eta / mq;
+        const int64_t g8o = gh[x * (KH - 7)];
         head(x, V.data(), u);
+        if (!low.empty()) {  // --lowk: the first seven of (stored radii, buffer), in served_all's order, against the new g_8
+            const int64_t g8 = gh[x * (KH - 7)];
+            const auto& b = buf[x];
+            uint16_t* l = low.data() + x * 7;
+            uint16_t lo[7];
+            std::copy(l, l + 7, lo);
+            for (size_t k = 0, ia = 0, ib = 0; k < 7; k++) {
+                const uint16_t o = lo[ia];
+                if (ib < b.size() && double(b[ib]) < (o == 65535 ? 0.0 : std::exp(double(g8o - o) * u))) l[k] = low_off(double(b[ib++]), g8, u);
+                else { l[k] = o == 65535 ? o : uint16_t(std::clamp<int64_t>(g8 - (g8o - o), 0, 65534)); ia++; }  // lattice value kept
+            }
+        }
         for (size_t k = 0; k < K; k++) Lt[k] = k < KH ? 0.5 * (std::log(V[k]) + std::log(V[k + 1])) : std::log(V[k]);
         viterbi(Lt.data(), mq, I.data() + x * J);
         std::vector<float>().swap(buf[x]);
@@ -346,12 +380,13 @@ struct Arc {
             off[x + 1] = int64_t(ids.size());
         }
         wr(pre + "_pres.bin", pres); wr(pre + "_ee.bin", ee); wr(pre + "_rh.bin", rh); wr(pre + "_loff.bin", off); wr(pre + "_lids.bin", ids);
+        if (!low.empty()) wr(pre + "_lowk_c2m48.bin", low);  // the stored offsets; before the compaction the buffers are not in them
         G->saveIndex(pre + ".hnsw");
     }
 };
 
 int main(int argc, char* argv[]) {
-    std::string dir, out_path, tag_s, gcache, xdir;
+    std::string dir, out_path, tag_s, gcache, xdir, lowk_path, eks_s;
     size_t nins, E, Lseeds, nchk_max, exact_every;
     int pat, rescan, threads, compact, dump, lowb;
     po::options_description desc("Arc-lift RkNN index under single inserts");
@@ -366,6 +401,8 @@ int main(int argc, char* argv[]) {
         ("compact", po::value<int>(&compact)->default_value(1), "compaction after the inserts (re-encode every buffered row)")
         ("dump", po::value<int>(&dump)->default_value(1), "state dumps for ins_export.py eval")
         ("lowb", po::value<int>(&lowb)->default_value(0), "bounds of r_1..r_7 for rows an insert reaches below rank 8 (kept until compaction)")
+        ("lowk", po::value<std::string>(&lowk_path)->default_value(""), "stored r_1..r_7 of the start state (n x 7 uint16, rankdomain/lowk.py): used, updated and written; replaces --lowb")
+        ("eks", po::value<std::string>(&eks_s)->default_value("10,100,256"), "k of the served radii in the state dumps")
         ("nchk", po::value<size_t>(&nchk_max)->default_value(4096), "Viterbi self-check rows (0: off)")
         ("exact_every", po::value<size_t>(&exact_every)->default_value(0), "untimed brute-force check of members and kNN on every N-th insert (0: off)")
         ("tag", po::value<std::string>(&tag_s)->default_value(""), "suffix of the state dumps")
@@ -409,6 +446,13 @@ int main(int argc, char* argv[]) {
     a.buf.resize(n); a.lowb.resize(n); a.ep.assign(n, 0); a.enc.assign(n, 0); a.r100.assign(n, 0); a.r256.assign(n, 0); a.ee.assign(n, 0); a.pres.assign(n, 0); a.tag.assign(n, 0);
     a.xs = std::make_unique<hnswlib::L2Space>(d); a.ls = std::make_unique<hnswlib::L2Space>(dl);
     a.df = a.xs->get_dist_func(); a.dfp = a.xs->get_dist_func_param();
+    const bool lk = !lowk_path.empty();
+    if (lk) {
+        if (a.KMIN != 8) throw std::runtime_error("--lowk needs KMIN = 8");
+        a.low = rd<uint16_t>(lowk_path, n * 7);
+        lowb = 0;
+        std::cout << "lowk " << lowk_path << ": 14 B/pt, stored r_1..r_7 (--lowb off)" << std::endl;
+    }
     for (auto x : a.A) { a.pres[x] = 1; a.cache(x); }
     std::cout << "arc_insert: n " << n << " |A| " << a.nA << " |B| " << a.nB << " J " << J << " Q " << a.Q << " W " << W << std::endl;
 
@@ -561,7 +605,7 @@ int main(int argc, char* argv[]) {
     for (auto& b : a.buf) { bent += b.size(); brows += !b.empty(); bmax = std::max(bmax, b.size()); }
     js << "}, \"sq_ndc\": " << nd_search / nI << ", \"evaluated\": " << ev_sum / nI << ", \"members\": " << mem_sum / nI << ", \"own_list\": " << own_sum / nI
        << ", \"rescan_ndc\": " << nd_rescan / nI << ", \"list_probes\": " << probes / nI << ", \"buf_entries\": " << bent << ", \"buf_rows\": " << brows
-       << ", \"buf_max\": " << bmax << ", \"lowb\": " << lowb << ", \"lowb_rows_per_insert\": " << nlowb / nI;
+       << ", \"buf_max\": " << bmax << ", \"lowb\": " << lowb << ", \"lowb_rows_per_insert\": " << nlowb / nI << ", \"lowk\": " << int(lk);
     if (ex_n) {
         js << ", \"exact_checked\": " << ex_n << ", \"members_recall\": " << ex_found / ex_true << ", \"knn_r10\": " << ex_r[0] / ex_n
            << ", \"knn_r100\": " << ex_r[1] / ex_n << ", \"knn_r256\": " << ex_r[2] / ex_n;
@@ -585,10 +629,20 @@ int main(int argc, char* argv[]) {
         }
         std::cout << "merge check: " << nb << " buffered rows x k = 1.." << a.K << ", " << bad << " mismatches" << std::endl;
     }
-    if (lowb) {  // untimed: served r_1..r_10 of rows with bounds against the brute-force truth of the present set
+    if (lowb || lk) {  // untimed: served r_1..r_10 of rows with bounds (--lowk: with a buffer) against the brute-force truth of the present set
         std::vector<int32_t> rs;
-        for (size_t x = 0; x < a.n && rs.size() < 1000; x += 97) if (!a.lowb[x].empty()) rs.push_back(int32_t(x));
-        std::vector<double> rat(10, 0.0), rat0(10, 0.0);
+        for (size_t x = 0; x < a.n && rs.size() < 1000; x += 97) if (lk ? !a.buf[x].empty() : !a.lowb[x].empty()) rs.push_back(int32_t(x));
+        std::vector<double> rat(10, 0.0), rat0(10, 0.0), v0a(10 * rs.size());
+        {  // served without the bound or the stored radii (keep: r_8)
+            std::vector<uint16_t> lw; std::swap(lw, a.low);
+            for (size_t i = 0; i < rs.size(); i++) {
+                size_t x = size_t(rs[i]);
+                std::vector<float> lb; std::swap(lb, a.lowb[x]);
+                for (int k = 1; k <= 10; k++) v0a[10 * i + size_t(k - 1)] = a.served(x, k);
+                std::swap(lb, a.lowb[x]);
+            }
+            std::swap(lw, a.low);
+        }
         size_t unsafe = 0, unsafe0 = 0;
 #pragma omp parallel for num_threads(threads) reduction(+ : unsafe, unsafe0)
         for (size_t i = 0; i < rs.size(); i++) {
@@ -596,12 +650,10 @@ int main(int argc, char* argv[]) {
             std::vector<float> dx;
             for (size_t y = 0; y < a.n; y++) if (a.pres[y] && y != x) dx.push_back(a.df(a.X.data() + x * d, a.X.data() + y * d, a.dfp));
             std::partial_sort(dx.begin(), dx.begin() + 10, dx.end());
-            std::vector<float> lb; std::swap(lb, a.lowb[x]);  // served without the bound (keep)
-            double v0[10];
-            for (int k = 1; k <= 10; k++) v0[k - 1] = a.served(x, k);
-            std::swap(lb, a.lowb[x]);
+            const double* v0 = v0a.data() + 10 * i;
             for (int k = 1; k <= 10; k++) {
                 double t = std::max(std::sqrt(double(dx[k - 1])), a.fl), v = a.served(x, k);
+                if (lk && dx[k - 1] == 0 && v == 0) v = t;  // --lowk serves a duplicate's radius 0 as 0, not as the floor: exact
                 unsafe += v < t * (1 - 1e-6); unsafe0 += v0[k - 1] < t * (1 - 1e-6);
 #pragma omp critical
                 {
@@ -619,12 +671,17 @@ int main(int argc, char* argv[]) {
                 }
             }
         }
-        std::cout << "low-rank check on " << rs.size() << " rows with bounds: unsafe " << unsafe << " (keep " << unsafe0 << "); served / true r_k, k = 1..10, bound | keep:";
+        std::cout << "low-rank check on " << rs.size() << (lk ? " rows with a buffer (stored radii)" : " rows with bounds") << ": unsafe " << unsafe << " (keep " << unsafe0
+                  << "); served / true r_k, k = 1..10, " << (lk ? "stored" : "bound") << " | keep:";
         for (int k = 0; k < 10; k++) std::cout << " " << std::setprecision(3) << rat[k] / double(rs.size()) << "|" << rat0[k] / double(rs.size());
         std::cout << std::endl;
     }
 
-    const std::vector<int> eks = {10, 100, 256};
+    std::vector<int> eks;
+    {
+        std::stringstream ss(eks_s);
+        for (std::string t; std::getline(ss, t, ',');) eks.push_back(std::stoi(t));
+    }
     std::string pre = dir + "/state_ins" + tag_s;
     if (dump) { a.dump(pre, eks); std::cout << "state -> " << pre << std::endl; }
     if (compact) {
@@ -673,6 +730,7 @@ int main(int argc, char* argv[]) {
             off[x + 1] = int64_t(ids.size());
         }
         wr(xdir + "/pdc100.off", off); wr(xdir + "/pdc100.i32", ids);
+        if (lk) wr(xdir + "/lowk_c2m48.bin", a.low);  // arc_search --lowk
         a.G->saveIndex(xdir + "/graph.hnsw");
         std::cout << "export -> " << xdir << ": tail " << fm << " (j0 " << j0 << ", knot deltas " << dmn << ".." << dmx << ", widest range " << rng
                   << "), lists " << ids.size() << " entries" << std::endl;

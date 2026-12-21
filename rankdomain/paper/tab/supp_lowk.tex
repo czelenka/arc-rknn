@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{our recall} & \multicolumn{2}{c}{HRNN's recall} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+set & empty & faster & median & faster & median & precision \\
+\midrule
+SIFT & 64\,\% & 12/12 & 1.35 & 12/12 & 1.36 & 0.9963--0.9986 \\
+GIST & 60\,\% & 12/12 & 2.69 & 12/12 & 2.47 & 0.9915--0.9956 \\
+T2I & 42\,\% & 12/12 & 1.43 & 12/12 & 1.40 & 0.9961--0.9985 \\
+Msong & 50\,\% & 12/12 & 1.51 & 12/12 & 1.48 & 0.9966--0.9997 \\
+DBpedia & 43\,\% & 7/12 & 1.18 & 8/12 & 1.40 & 0.9966--0.9990 \\
+MSMARCO & 25\,\% & 3/12 & 0.92 & 2/12 & 0.94 & 0.9987--1.0000 \\
+\midrule
+all six &  & 58/72 & 1.41 & 58/72 & 1.39 & 0.9915--1.0000 \\
+\bottomrule
+\end{tabular}

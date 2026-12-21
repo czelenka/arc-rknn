@@ -33,12 +33,12 @@ NAN = float("nan")
 
 # ---------------------------------------------------------------- statistic (own implementation of variant S)
 def prep(Wc, nq, ac, hc):
-    """per-resample macro recall and ms of every cell: arc (B x cells), HRNN (B x cells; ms = median over passes of the resampled pass means)"""
+    """per-resample macro recall and ms of every cell: arc (B x cells), HRNN (B x cells; ms = fastest of the resampled pass means, S.HRED)"""
     ok = hc[0]["q_ok"]
     for c in ac + hc: assert (c["q_ok"] == ok).all(), "truth of arc and HRNN records differ"
     den = Wc @ ok
     return dict(hrec=(Wc @ np.stack([c["q_rec"] for c in hc], 1)) / den[:, None],
-                hms=np.stack([np.median((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1), hK=np.array([c["K"] for c in hc]),
+                hms=np.stack([S.HRED((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1), hK=np.array([c["K"] for c in hc]),
                 arec=(Wc @ np.stack([c["q_rec"] for c in ac], 1)) / den[:, None], ams=(Wc @ np.stack([c["q_ms"] for c in ac], 1)) / nq)
 
 
@@ -267,7 +267,7 @@ def write_md(allrows, anc, jobspec, skipped):
          "query multiset equals the one of `p4_bootstrap.csv` / `n2_kprofile.csv`), both cells re-selected in every resample (each side's fastest timed cell whose resampled macro "
          "recall reaches the target), ratio = HRNN ms / arc ms, 95 % percentile interval; side = above / below / straddles 1. Variant `ft` = arc timed with `--fast_tail 1`, variant "
          "`code` = original decode, same job and node (anchor). References: `fast` = HRNN's fastest timed cell at k over every K of the job; `dp6` = matched HRNN index (served K = 256, "
-         "else plain K = 500; at k = 500 the plain file, so fast = dp6). HRNN times are the job's own (3 passes, warm-up dropped, median of the resampled pass means).", "",
+         "else plain K = 500; at k = 500 the plain file, so fast = dp6). HRNN times are the job's own (3 passes, warm-up dropped, " + ("median" if S.HSTAT is S.statistics.median else "fastest") + " of the resampled pass means).", "",
          "Restriction. The n2c2 jobs time the s1 arc cells and the s1 reference cells of HRNN, not the whole s1 grid, so the re-selection in a resample runs over the "
          "cells timed in the job. Where a resample would pick a cell that was not timed, a slower timed cell (or none: ratio inf) takes its place; the interval can differ from "
          "one over the full grid (larger HRNN ms in those resamples, so ratios shifted up; or a wider spread). Column `s1_*` in the csv holds the point ratio and interval of the same reference "

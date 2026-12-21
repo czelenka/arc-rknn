@@ -56,13 +56,19 @@ def main():
     # 0.9 / 0.95 / 0.98 / 0.99 (SIFT-10M: k in {10, 100, 256} x 0.95 / 0.99); won = point ratio HRNN ms / arc ms >= 1; a/b/s = 95 % bootstrap
     # interval above / below / straddling 1. fast = HRNN's fastest timed index at any K; dp6 = smallest served K >= 256 reaching the target.
     # No comment header in speed.tex. k500.tex is not in the paper and keeps its header.
-    T = ["\\begin{tabular}{lrrrrrr}", "\\toprule", " & \\multicolumn{3}{c}{HRNN, fastest index} & \\multicolumn{3}{c}{HRNN, matched index} \\\\",
-         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}", "set & faster & median & CI & faster & median & CI \\\\", "\\midrule"]
+    # The interval counts of the matched index are not in the table (they stay in n2f_summary.csv); two more columns, k = 1, 2, 4 against HRNN's fastest index (12 combinations per set, the paper's recall
+    # convention), from rankdomain/out/m2b/cells.csv as rankdomain/tab_supp_lowk.py; not measured on SIFT-10M.
+    low = [r for r in csv.DictReader(open(OUT / "m2b" / "cells.csv")) if r["k"] in ("1", "2", "4") and r["target"] in ("0.9", "0.95", "0.98", "0.99")]
+    T = ["\\begin{tabular}{lrrrrrrr}", "\\toprule",
+         " & \\multicolumn{3}{c}{fastest index} & \\multicolumn{2}{c}{matched index} & \\multicolumn{2}{c}{$k = 1, 2, 4$} \\\\",
+         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}", "set & faster & median & CI & faster & median & faster & median \\\\", "\\midrule"]
     for s in ORDER:
         rr = {r["reference"]: r for r in summ if r["set"] == s and r["group"] == "s1"}
-        if len(rr) < 2: T.append(f"{NAME[s]} & \\multicolumn{{6}}{{c}}{{pending}} \\\\"); continue
+        if len(rr) < 2: T.append(f"{NAME[s]} & \\multicolumn{{7}}{{c}}{{pending}} \\\\"); continue
         f, d = rr["fast"], rr["dp6"]
-        T.append(f"{NAME[s]} & {f['won']}/{f['cells']} & {f['median']:.2f} & {f['above']}/{f['below']}/{f['straddles']} & {d['won']}/{d['cells']} & {d['median']:.2f} & {d['above']}/{d['below']}/{d['straddles']} \\\\")
+        v = [float(r["ratio"]) for r in low if r["set"] == s]; assert len(v) in (0, 12) and all(x == x for x in v), (s, len(v))
+        lk = f"{sum(x >= 1 for x in v)}/{len(v)} & {statistics.median(v):.2f}" if v else "-- & --"
+        T.append(f"{NAME[s]} & {f['won']}/{f['cells']} & {f['median']:.2f} & {f['above']}/{f['below']}/{f['straddles']} & {d['won']}/{d['cells']} & {d['median']:.2f} & {lk} \\\\")
     T += ["\\bottomrule", "\\end{tabular}"]
     TAB.mkdir(parents=True, exist_ok=True)
     (TAB / "speed.tex").write_text("\n".join(T) + "\n", encoding="utf-8")

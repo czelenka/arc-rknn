@@ -48,7 +48,7 @@ def envfile(p):
 
 
 def hrnn_cells(D, cntdir, serve):
-    """HRNN timed cells (median over the passes, first row of every pass = warm-up dropped) with ndc from the count csv of cntdir (tuning half), as n2c_table.hrnn;
+    """HRNN timed cells (fastest pass, S.HSTAT; first row of every pass = warm-up dropped) with ndc from the count csv of cntdir (tuning half), as n2c_table.hrnn;
     key (k, cfg); K and the served flag (K < 500, or every K when serve == 2) are kept"""
     out = {}
     for tf in sorted(D.glob("hrnn_time_K*.csv")):
@@ -63,7 +63,7 @@ def hrnn_cells(D, cntdir, serve):
             for r in csv.DictReader(open(cf)):
                 if r["count_mode"] == "1": cnt[(int(r["k"]), int(r["ef"]), int(r["theta"]), int(r["m"]))] = float(r["ndc"])
         for (k, ef, th, m), l in grp.items():
-            out[(k, f"K{K} ef{ef} th{th} m{m}")] = dict(K=K, served=K < 500 or serve == "2", k=k, cfg=f"K{K} ef{ef} th{th} m{m}", ms=statistics.median(x[0] for x in l),
+            out[(k, f"K{K} ef{ef} th{th} m{m}")] = dict(K=K, served=K < 500 or serve == "2", k=k, cfg=f"K{K} ef{ef} th{th} m{m}", ms=S.HSTAT(x[0] for x in l),
                                                        recall=l[0][1], ndc=cnt.get((k, ef, th, m), NAN))
     return out
 

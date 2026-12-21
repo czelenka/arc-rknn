@@ -100,7 +100,7 @@ def main():
             line.append(f"{wi}/{ni}, median {f(medi)}")
             summ.append(line)
     L = ["# Memory-latency frontier: every timed HRNN K against the arc tiers", "",
-         "Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = median over its passes after dropping each pass's warm-up cell; arc ms = "
+         "Methods. No new runs; the readers of `rankdomain/stage1_table.py` (HRNN ms = " + ("median over its passes" if S.HSTAT is S.statistics.median else "fastest of its passes") + " after dropping each pass's warm-up cell; arc ms = "
          "mean over queries of the best round, the driver's `ms_mean`; fastest timed cell with macro recall >= target; test half) applied to "
          "`results/{s1_sift,s1_gistm,s1_t2i,s1_msmarco,p21_msong,p21_dbpedia,p21_msmarco_list2,p23_sift10m_hm}/out/` "
          "(`hrnn_time_K<K>.csv`, `arc_cpp_*_arc_kref100_dec{,_list,_graph}.json`). Arc graph k_ref 100, compact tier W 64 / k_pd 100, list tier k_pd 256 / W 512, "

@@ -6,13 +6,14 @@
 # Cells: per (k, target) the configuration the single-thread readout chose as fastest reaching the target, HRNN at its matched index
 # (served K = 256 on every set and cell used here) and the arc compact tier at k_ref 100, from rankdomain/out/stage1_s1_<set>.csv
 # (stage2_p21_<set>_compact.csv for msong, dbpedia). Readout per set, k, target, method and thread count: QPS = reps x nq / wall of a
-# timed pass, median over the passes; speedup over one thread (same placement: first T CPUs, memory interleaved over all NUMA nodes);
+# timed pass, fastest pass (highest QPS, both methods; HRNN_STAT=median: median over the passes; csv column qps_median keeps its name); speedup over one thread (same placement: first T CPUs, memory interleaved over all NUMA nodes);
 # QPS ratio arc / HRNN; the bridge run (one thread, CPU 0, memory on node 0 = the s1 placement) against 1000 / s1 ms.
 # Determinism: every throughput line's macro recall, micro recall, macro precision and mean returned equal the s1 timed run of the
 # same cell (HRNN: hrnn_time_K256.csv; arc: arc_cpp_*_kref100 JSON, precision from its per-query records), and the result hash is equal
 # across thread counts and placements; for HRNN the hash also equals the FNV hash of the s1 result dump of pass 0.
-import sys, re, csv, argparse, pathlib, statistics
+import sys, re, csv, argparse, pathlib, statistics, os
 
+QSTAT = statistics.median if os.environ.get("HRNN_STAT") == "median" else max   # QPS of the fastest pass for both methods; HRNN_STAT=median gives the median over the passes
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SETS = ["sift", "gist", "t2i", "msmarco", "msong", "dbpedia"]
 READOUT = dict(sift="stage1_s1_sift", gist="stage1_s1_gistm", t2i="stage1_s1_t2i", msmarco="stage1_s1_msmarco",
@@ -128,7 +129,7 @@ def main():
     jobs = [("sift" if a.job == "p33_smoke" else a.job.removeprefix("p33_"), a.job)] if a.job else [(s, f"{a.prefix}{s}{a.suffix}") for s in a.sets.split(",")]
     L = ["# Multi-thread throughput (inter-query parallelism, one node per set)", "",
          "QPS = reps x nq / wall time of one timed pass over the test half (each thread answers whole queries; dynamic schedule, one query per "
-         "iteration), median over the passes. Placement: T threads on the first T CPUs (numactl --physcpubind, OMP_PROC_BIND=close, "
+         "iteration), " + ("median over the passes" if QSTAT is statistics.median else "fastest pass (highest QPS; column qps_median of the csv)") + ". Placement: T threads on the first T CPUs (numactl --physcpubind, OMP_PROC_BIND=close, "
          "OMP_PLACES=threads), memory interleaved over all NUMA nodes; speedup = QPS(T) / QPS(1) in that placement. Bridge = one thread on "
          "CPU 0 with memory on node 0 (the s1 placement), shown as QPS x s1 ms / 1000 (1.00: the throughput mode at one thread "
          "matches the s1 latency). ratio = QPS arc / QPS HRNN at equal thread count. HRNN: served K = 256 (matched HRNN index); arc: compact "
@@ -150,8 +151,8 @@ def main():
             for method in ("hrnn", "arc"):
                 cid = c[method]; v = tp.get((method, cid), []); rf = ref.get((method, cid))
                 ms1 = rf["ms"] if rf else c[f"{method}_ms"]
-                med = {T: statistics.median(r["qps"] for r in sel(v, T, "inter")) for T in Ts if sel(v, T, "inter")}
-                br = sel(v, 1, "local"); brq = statistics.median(r["qps"] for r in br) if br else None
+                med = {T: QSTAT(r["qps"] for r in sel(v, T, "inter")) for T in Ts if sel(v, T, "inter")}
+                br = sel(v, 1, "local"); brq = QSTAT(r["qps"] for r in br) if br else None
                 hs = {r["h"] for r in v}
                 ok = bool(v) and len(hs) == 1 and rf is not None and all(abs(r[x] - rf[x]) <= TOL * max(1, abs(rf[x])) for r in v for x in ("rec", "micro", "prec", "ret"))
                 if method == "hrnn" and rf is not None and rf["dump"].exists(): ok = ok and fnv_dump(rf["dump"]) in hs
@@ -162,7 +163,7 @@ def main():
                                             + [fmt(med[T] / med[1], 2) if T in med and 1 in med else "-" for T in Ts if T > 1]
                                             + [fmt(brq * ms1 / 1000, 2) if brq else "-", "same" if ok else "DIFF"]) + " |")
                 for T, pl in [(T, "inter") for T in Ts] + ([(1, "local")] if br else []):
-                    w = sel(v, T, pl); m = statistics.median(r["qps"] for r in w) if w else None
+                    w = sel(v, T, pl); m = QSTAT(r["qps"] for r in w) if w else None
                     rows_csv.append(dict(set=st, k=k, target=t, method=method, cfg=c[f"{method}_cfg"], threads=T, placement="interleave" if pl == "inter" else "local_node0",
                                          qps_median=m, qps_min=min((r["qps"] for r in w), default=None), qps_max=max((r["qps"] for r in w), default=None),
                                          reps=w[0]["reps"] if w else None, speedup=m / med[1] if m and pl == "inter" and 1 in med else None,
@@ -178,7 +179,7 @@ def main():
         drift = []
         for (m_, cid), v in tp.items():
             s = [r["qps"] for r in v if r["pl"] == "inter_sentinel"]; b = [r["qps"] for r in sel(v, Ts[-1], "inter")]
-            if m_ == "hrnn" and s and b: drift.append(s[0] / statistics.median(b) - 1)
+            if m_ == "hrnn" and s and b: drift.append(s[0] / QSTAT(b) - 1)
         if drift: L += [f"Sentinel (HRNN T{Ts[-1]} once more at the end of the job): QPS change {min(drift):+.1%} to {max(drift):+.1%} over {len(drift)} cells.", ""]
         L += ["Determinism: " + ("every cell same (recall, micro recall, precision, returned within 1e-6 of the reference; one result hash across "
                                  "thread counts and placements; HRNN hash = s1 dump hash)" if not det_bad else "DIFF:"), ""]

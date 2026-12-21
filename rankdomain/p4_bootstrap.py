@@ -4,7 +4,7 @@
 # json's `selected` order per k, arc_search.cpp 1218 and 1529-1540); HRNN `hrnn_time_K<K>_pqc.bin` (48 B per-query records, one block of nq per row
 # of hrnn_time_K<K>.csv, i.e. per cell and pass, f32 ms per query; hrnn_search.cpp 118, 528-536). One multinomial resample of the query
 # indices is applied to both methods (paired); 2,000 resamples, fixed seed. Statistics per resample, mirroring stage1_table.py:
-#   arc cell ms = mean of the resampled per-query best-round ms; HRNN cell ms = median over its passes of the resampled pass means;
+#   arc cell ms = mean of the resampled per-query best-round ms; HRNN cell ms = fastest of its resampled pass means (S.HSTAT / S.HRED);
 #   macro recall = mean over resampled queries with a non-empty truth.
 # Three intervals per cell: F = the readout's fixed cell pair (chosen on the full test half); S = cells re-selected in every resample
 # (fastest arc cell with resampled recall >= target; HRNN reference by the matched-index rule on resampled recalls); I = S's reference K with the
@@ -62,7 +62,7 @@ def hrnn_records(D, K, served, nq):
         CHK.append(("hrnn recall across passes", max(float(np.abs(x["rec"].astype(np.float64) - rec).max()) for x in recs)))
         for x, (_, msm, _) in zip(recs, lst): CHK.append(("hrnn pass ms", abs(x["ms"].astype(np.float64).mean() / msm - 1)))
         CHK.append(("hrnn recall", abs(rec[ok].mean() - lst[0][2])))
-        cells.append(dict(K=K, served=served, k=k, cfg=f"K{K} ef{ef} th{th} m{m}", ms=statistics.median([x[1] for x in lst]), recall=lst[0][2],
+        cells.append(dict(K=K, served=served, k=k, cfg=f"K{K} ef{ef} th{th} m{m}", ms=S.HSTAT([x[1] for x in lst]), recall=lst[0][2],
                           q_ms=np.stack([x["ms"].astype(np.float64) for x in recs], 1), q_rec=np.where(ok, rec, 0.0), q_ok=ok))
     return cells
 
@@ -106,7 +106,7 @@ def run_job(label, job, tiers, rng_seed):
         for c in hc: assert (c["q_ok"] == ok).all()
         den = Wc @ ok
         hrec = (Wc @ np.stack([c["q_rec"] for c in hc], 1)) / den[:, None]                         # B x cells
-        hms = np.stack([np.median((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1)                   # B x cells, median over passes
+        hms = np.stack([S.HRED((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1)                     # B x cells, reduced over passes (S.HRED)
         hK = np.array([c["K"] for c in hc]); hsv = np.array([c["served"] for c in hc])
         for tier in tiers:
             ac = [c for c in arcs[tier][0] if c["k"] == k]
@@ -170,7 +170,7 @@ def main():
          "field of the json, `rskip/third_party/hrnn/src/arc_search.cpp` lines 1218, 1529-1540); HRNN per-query records: `hrnn_time_K<K>_pqc.bin` "
          "(48 B records with f32 ms per query, one block per row of `hrnn_time_K<K>.csv`, i.e. per cell and pass; `hrnn_search.cpp` lines 118, 528-536), "
          "rows matched through `hrnn_time_K<K>_cells.csv`, the first cell of every pass dropped as the readout does. Statistics per resample as in "
-         "`rankdomain/stage1_table.py`: arc ms = mean of the per-query best-round ms; HRNN ms = median over its 3 passes of the pass means; macro recall "
+         "`rankdomain/stage1_table.py`: arc ms = mean of the per-query best-round ms; HRNN ms = " + ("median over its 3 passes of the pass means" if S.HSTAT is statistics.median else "fastest of its 3 pass means") + "; macro recall "
          "over queries with a non-empty truth. Jobs: s1_sift, s1_gistm, s1_t2i, s1_msmarco, p21_msong, p21_dbpedia (compact and list tiers), "
          "p21_msmarco_list2 (compact and list), p23_sift10m_hm (6 cells); arc graph k_ref 100. Three intervals (2.5 / 97.5 % percentiles): "
          "F = the readout's fixed cell pair (arc fastest cell reaching the target, HRNN matched index), only the timing and recall noise of those two cells; "
@@ -183,7 +183,7 @@ def main():
          "(fastest cell reaching the target on the test half), so F is conditional on that choice and is too narrow where the choice is close; S repeats "
          "the choice in every resample and is the interval to quote. Neither accounts for the timed cells themselves having been picked from the "
          "counting pass on the tuning half, nor for node-to-node or build-to-build variance (build variance: arc times within 3.2 % across builds in 28 of 32 "
-         "SIFT cells; MSMARCO re-timed on a second node, the 'msmarco (p21 node)' rows). Pass-to-pass timing noise is inside the HRNN statistic (median of 3 resampled passes); "
+         "SIFT cells; MSMARCO re-timed on a second node, the 'msmarco (p21 node)' rows). Pass-to-pass timing noise is inside the HRNN statistic (" + ("median" if S.HSTAT is statistics.median else "fastest") + " of 3 resampled passes); "
          "the arc's per-query best-of-3-rounds is a fixed per-query value.", ""]
     L += ["## Per set and tier: cells whose interval lies above 1 / below 1 / straddles 1", ""]
     summ = []

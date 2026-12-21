@@ -105,15 +105,24 @@ def main():
     # Table 3 (from rankdomain/out/overall.csv): ms per query, single thread, at recall 0.95; -- = target not reached within the 30-minute cap or
     # not run (see overall.csv note); bytes = structure bytes per point beyond the vectors. HRNN: the index with K = 256.
     # No comment header in the .tex file.
-    L = ["\\begin{tabular}{l" + "rr" * len(SETS) + "}", "\\toprule",
-         " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{NAME[s]}}}" for s in SETS) + " \\\\",
-         " & " + " & ".join("$k{=}10$ & $k{=}100$" for _ in SETS) + " \\\\", "\\midrule"]
+    # The bytes per point are one column with the range over the sets; the values per set stay in overall.csv.
+    L = ["\\begin{tabular}{l" + "rr" * len(SETS) + "r}", "\\toprule",
+         " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{NAME[s]}}}" for s in SETS) + " & \\\\",
+         " & " + " & ".join("$k{=}10$ & $k{=}100$" for _ in SETS) + " & B/pt \\\\", "\\midrule"]
     fm = lambda x: "--" if not math.isfinite(x) else (f"{x:.2f}" if x < 10 else f"{x:,.0f}".replace(",", "{,}"))
+    fb = lambda x: f"{x:,.0f}".replace(",", "{,}")
+
+    def cell(r):
+        # A method that reaches the target but whose time budget ended before a timed pass shows the
+        # time of its warm-up pass, rounded to thousands and marked as approximate; every other missing time stays a dash
+        if r is None: return "--"
+        w = re.match(r"cap hit before a timed pass \(warm-up (\d+) ms per query", str(r.get("note", "")))
+        if w and not math.isfinite(r["ms"]): return "$\\approx$" + f"{round(int(w.group(1)), -3):,}".replace(",", "{,}")
+        return fm(r["ms"])
     for m, lab in meth:
-        L.append(lab + " & " + " & ".join(fm(get(s, k, 0.95, m)["ms"]) if get(s, k, 0.95, m) else "--" for s in SETS for k in KS) + " \\\\")
-    L.append("\\midrule")
-    for m, lab in meth:
-        L.append(lab + " (B/pt) & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{fm(get(s, 100, 0.95, m)['bytes_pt'])}}}" if get(s, 100, 0.95, m) else "\\multicolumn{2}{c}{--}" for s in SETS) + " \\\\")
+        b = [get(s, 100, 0.95, m)["bytes_pt"] for s in SETS if get(s, 100, 0.95, m)]; lo, hi = fb(min(b)), fb(max(b))
+        L.append(lab + " & " + " & ".join(cell(get(s, k, 0.95, m)) for s in SETS for k in KS)
+                 + " & " + (lo if lo == hi else f"{lo}--{hi}") + " \\\\")
     L += ["\\bottomrule", "\\end{tabular}"]
     TAB.mkdir(parents=True, exist_ok=True); (TAB / "overall.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
     for s in SETS:

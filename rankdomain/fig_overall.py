@@ -23,7 +23,7 @@ def panel(ax, s, k, t=0.95, labels=True, compact=False, Ks=None):
                 ax.annotate(f"K={r['K']}", (r["bytes_pt"], r["ms"]), textcoords="offset points", xytext=(0, up), ha="center", va="bottom", fontsize=5.5, color=F.METHOD["hrnn"]["color"])
     for m in POINT:
         r = next((x for x in R if x["method"] == m), None)
-        if r: ax.plot([r["bytes_pt"]], [r["ms"]], **F.mstyle(m, linestyle="none", markersize=5))
+        if r: ax.plot([r["bytes_pt"]], [r["ms"]], **F.mstyle(m, linestyle="none", markersize=7 if (m == "arc" and compact) else 5, zorder=3 if m == "arc" else 2))
     F.logaxes(ax, subs=(1,) if compact else (1, 2, 5))
     if compact: ax.set_xticks([100, 300, 1000, 3000]); ax.set_xlim(110, None)
     ax.set_title(f"{F.NAMES.get(s, s.upper() if s != 'dbpedia' else 'DBpedia')}, $k$ = {k}", fontsize=7)
@@ -36,6 +36,8 @@ def teaser():
     for ax, k in zip(axs, (10, 100)): panel(ax, "sift", k, compact=True, labels=False, Ks=(256,))   # one HRNN index, K = k_max of ARC
     axs[0].set_ylabel("ms per query"); fig.supxlabel("bytes per point beyond the vectors", fontsize=7)
     h, l = axs[1].get_legend_handles_labels()
+    # our method first in the legend and named as ours, with a larger marker in the panels
+    hl = sorted(zip(h, l), key=lambda x: x[1] != "ARC"); h = [x[0] for x in hl]; l = ["ARC (ours)" if x[1] == "ARC" else x[1] for x in hl]
     fig.legend(h, l, loc="outside upper center", ncol=3, fontsize=6, handlelength=1.2, handletextpad=0.4, columnspacing=0.8)
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01)
     F.save(fig, "overall_sift")

@@ -10,6 +10,7 @@ Paths relative to `rankdomain/`.
 | `arcdata.py` | loader of base X, queries Q and radius column r_k in HRNN's row order; `arc_extra(r)` = the two extra arc coordinates (angle rule, env `THETA_MAX`, `THETA_C`) | - |
 | `codec.py` | the knot codec (torch): `Codec`, `knot_grid`, `m_classes`, `lid_mle`, `rank_inflation`, `recall_precision` | - |
 | `codepack.py` | builds `data/cache/code_<ds>.npz` (points c2a..c2m48k500, block rows P1/P2/U, heads, tails), numpy decoder `Code`, `base_table(ds)`; some strings are matched by other scripts and stay byte-stable | `data/cache/code_<ds>.npz` |
+| `lowk.py` | the first seven radii r_1 .. r_7 stored outside the code row: seven uint16 per point on the head's lattice (offset below g_8, rounded up, 65535 = radius 0), 14 B per point; `export` (also `arc_export.py --lowk`), `check` on the six 1M sets | `out/lowk/store.{md,csv}`, `<arcin>/lowk_<code>.bin` |
 | `bound.py` | Theorem 3' lower bound `lower_bound(mu, kmin, two_sided)` and `h_gamma` | stdout in `__main__` |
 | `figstyle.py` | shared matplotlib style, `save(fig, name)` | `paper/fig/<name>.pdf` |
 | `readout.py` | readers over raw job outputs `results/<job>_<set>/out` (Pareto, ms at target, memory accounting `acct`, `lid`); imported by `fig_*.py` | `out/ag7_lid.json` (cache) |
@@ -83,6 +84,15 @@ Paths relative to `rankdomain/`.
 | `jobs/bf_scan.cpp` | the scan (C++, compiled on the node by `jobs/bf_job.sh`; not a script, listed because it sits in `jobs/`) | appends to `bf_scan.csv` |
 | `jobs/d12_launch.sh` | launch lines of the re-time with the table decode (lgf_*, p33f_*, p27f_*, a4odf_msmarco) with the original jobs' settings | stdout |
 | `jobs/d12_smoke.sh` | smoke of the ARC_FT and LOCAL_CACHE options of `same_node_job.sh` and `jobs/p33_throughput.sh` on the SIFT smoke dir | `results/d12_smoke/out/*` |
+| `jobs/m2a_lowk.sh` | search at k = 1, 2, 4 (k = 8 as anchor): `same_node_job.sh` in the settings of the s1 jobs with `ARC_FILTERS=col` (exact radii, blocks with the code rows), HRNN at K 10 / 100 / 256 with theta from 1 (m2a_*) | `results/m2a_<set>/out/*` |
+| `jobs/m2b_lowk.sh` | Arc at k = 1, 2, 4 with the stored first radii (`LOWK=1`: `arc_export.py --lowk`, `arc_search --lowk`; code filter, table decode) against HRNN at K 10 / 50 / 100 / 256 / 500 with theta from 1, k = 8 and 10 as anchors, five Arc cells per k and target, patience 24 and 48 added (m2b_*) | `results/m2b_<set>/out/*` |
+| `jobs/m1_upstream.sh` | HRNN's published code (upstream 7145a98 with our patches, overlay `rskip/third_party/hrnn_upstream/`) against the vendored code: both built on the node, every HRNN cell of `jobs/n2f/<set>/s1` timed with both in turn, two repetitions (m1_*) | `results/m1_<set>/out/*` |
+| `jobs/m1c_cause.sh` | cause of the slower queries of HRNN's published code: `m1_upstream.sh` with four builds (a vendored, b upstream, c and d upstream without its deleted-flag tests, patched by `jobs/m1c_patch.py`) on every third cell of `jobs/n2f/<set>/s1` (m1c_*) | `results/m1c_<set>/out/*` |
+| `jobs/m6_eqmem.sh` | HRNN at Arc's memory (K = 32; K = 50 and 100 with theta up to a cut) and at its published default K = 100, against Arc at k = 10, 32, 50, 100: `same_node_job.sh` in the settings of the s1 jobs with `HRNN_THETA_MIN=10` (theta below k counted) (m6_*) | `results/m6_<set>/out/*` |
+| `jobs/a12f_theta.sh` | HRNN with thresholds theta just below k on a finer grid (0.6 to 0.9 of k), K = 256 and 500, k = 100, 256 (500 on sift, msmarco); HRNN only (a12f_*); the first check ran `same_node_job.sh` directly with env variables (a12_*) | `results/a12f_<set>/out/*` |
+| `jobs/gc_grid.sh` | source jobs of the re-time with both tuning grids refined (HRNN theta in steps of about 1.2 and from k / 2 on, m in steps of at most 1.5, K = 50 / 100 / 256 / 500 on every set; Arc with five cells per target and a finer patience grid), `same_node_job.sh` in the settings of the s1 jobs (gc_*) | `results/gc_<set>/out/*` |
+| `jobs/mem500_prep.py` | K = 512 exact tables of t2i, msong, dbpedia (math and block sizes of their K = 257 tables, bitwise check of columns 1..257), key hashes of `code_<key>.npz` around the `c2m48k500` pack, decode check of the packed rows | `data/cache/rd_<key>_knn512.npy` |
+| `jobs/mem500.sh` | memory at k_max = K = 500 measured, one 1M set per job, no timing: build-only `arc_search` with the code `c2m48k500` (index bytes), sizes of the list files and of the stored first radii, HRNN's K = 500 index loaded with `--max_k_serve 500` (`[mem]` line of `hrnn_search`: level-0 array, k-distance matrix, RkNN graph; RSS); also prints the `ship` and `launch` lines (mem500_*) | `results/mem500_<set>/out/*`, read by `p4_memory.py` |
 
 ## Readouts and tables (read `results/` and `out/`, write `out/`)
 
@@ -116,7 +126,19 @@ Paths relative to `rankdomain/`.
 | `tab_build.py` | build cost table; not included in the paper (ranges in Section 5.8) | `paper/tab/build.tex` |
 | `tab_throughput.py` | multi-thread throughput table; not included in the paper (range in Section 5.8) | `paper/tab/throughput.tex` |
 | `tab_appendix.py` | supplement Tables 1 and 3, and two tables not in the paper (constant-memory baselines, decode cost) | `paper/tab/a*.tex` |
+| `tab_supp_lowk.py` | table of the additional results: Arc with the stored first radii against HRNN's fastest index at k = 1, 2, 4, per set, both recall conventions, precision range (from `out/m2b/cells.csv`) | `paper/tab/supp_lowk.tex` |
+| `tab_supp_grids.py` | table of the additional results: the comparison with both tuning grids refined against the paper's grids, per set (from `out/gc/cells.csv`) | `paper/tab/supp_grids.tex` |
+| `tab_supp_del.py` | table of the additional results: deletions on SIFT, Arc and HRNN's batch, queries against a rebuild (parses `out/del/cluster_sift_lowk.md`) | `paper/tab/supp_del.tex` |
 | `overall_table.py` | overall comparison of all methods (time and bytes per point, k 10 / 100, recall 0.95 / 0.99); paper Table 3 and the data of Figure 1 | `out/overall.csv`, `paper/tab/overall.tex` |
+| `lowk_steps.py` | increments of ln r_k on the head's lattice for k = 1 .. 16 per set, next to the model 200 / k: share above one byte, median, entropy; whether seven uint16 hold r_1 .. r_7 (local, CPU) | `out/lowk/steps.{md,csv}` |
+| `m2a_readout.py` | readout of the six jobs `m2a_<set>` (k = 1, 2, 4 with exact radii, k = 8 as anchor): targets reached, time against HRNN's fastest index over K 10 / 100 / 256, distance computations over the whole grid, recall in our and in HRNN's convention, anchor against k = 10 of `out/n2_kprofile_ft.csv` | `out/m2a/readout.md`, `out/m2a/cells.csv` |
+| `m2b_readout.py` | readout of the jobs `m2b_<set>` (Arc with the stored first radii at k = 1, 2, 4; anchors k = 8, 10; HRNN at K 10 / 50 / 100 / 256 / 500): as `m2a_readout.py`, plus precision and the anchor against k = 10 of the paper's cells | `out/m2b/readout.md`, `out/m2b/cells.csv` |
+| `gc_readout.py` | readout of the jobs `gc_<set>` (both tuning grids refined): ratio per k and target against the paper's cells (`out/n2_kprofile_ft.csv`), time factors of both methods, HRNN's count on the finer against the paper's grid, grid values of the fastest cells | `out/gc/readout.md`, `out/gc/cells.csv` |
+| `a13_iters.py` | build from NN-descent lists with 20 iterations (jobs `a13_<set>_it20`) against 10 (`a13_<set>`), GIST and DBpedia: stage times, list recall, held-out precision and recall, edge recall, simulator counts | `out/a13_iters.md` |
+| `m1_readout.py` | readout of the jobs `m1_<set>`: time ratio upstream / vendored HRNN per cell, spread between the two repetitions, answers identical or not | stdout (`results/m1_<set>/out/readout.md`) |
+| `m1c_readout.py` | readout of the jobs `m1c_<set>`: time of the builds b, c, d against a per cell, extra time per scanned reverse-list entry | stdout (`results/m1c_<set>/out/readout.md`) |
+| `a12_theta.py` | readout of the jobs `a12_<set>` (HRNN with theta from 10 at every k): fewest distance computations and fastest timed cell with theta >= k against theta < k, HRNN's fastest index over K with and without the cells below k | `out/a12_theta.md` |
+| `m6_readout.py` | readout of the jobs `m6_<set>`: Arc against HRNN at K = 32, 50 and 100 with cut lists (forms at Arc's memory and of HRNN's Exp-5), K = 100 and 256, time and distance computations per k and target; theta below k | `out/m6/readout.md`, `out/m6/cells.csv` |
 | `out/build_cost_src/gaps/msmarco_knncache.py` | local re-run of the untimed GPU-path stage "MSMARCO kNN cache" | logs under `out/build_cost_src/gaps/` |
 | `out/build_cost_src/gaps/sift_table_K256.py` | local re-run of the SIFT K = 256 table stage | logs under `out/build_cost_src/gaps/` |
 
@@ -138,13 +160,23 @@ Paths relative to `rankdomain/`.
 
 - `a4_table_ft.py`
 - `a4od_table.py`
+- `del_export.py`
+- `del_proto.py`
+- `del_readout.py`
+- `jobs/del_cluster.sh`
+- `jobs/del_prep.sh`
 - `jobs/lgfp_cells.py`
+- `jobs/m1c_patch.py`
 - `jobs/n2fp_cells.py`
+- `jobs/nd_timed.sh`
 - `jobs/w18_mech.sh`
 - `jobs/w18_sim.sh`
 - `jobs/w18t_cells.py`
 - `jobs/w18t_launch.sh`
+- `n2c_codeabl.py`
 - `n2c_table.py`
+- `nd_timed_readout.py`
+- `tab5_stat.py`
 - `w16_job.sh`
 - `w16_lift_table.py`
 - `w16_lowk.py`

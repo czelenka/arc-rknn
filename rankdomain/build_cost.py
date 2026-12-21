@@ -1,5 +1,5 @@
 # Build-cost table: a readout of existing logs, no compute.
-#   python -I rankdomain/build_cost.py  -> rankdomain/out/build_cost.{md,csv}
+#   python rankdomain/build_cost.py  -> rankdomain/out/build_cost.{md,csv}
 # Every number is read from the file named in its row; a stage without a time in any log is "not logged".
 # "derived" marks a difference of two logged stamps (exit_codes end times of consecutive driver steps, or two cumulative
 # [Ns] counters of one process), not an estimate.
@@ -55,13 +55,13 @@ for s in SETS:
         p = f"results/{j}/out/build_K{K}.time"
         if os.path.exists(p): row(s, f"HRNN build K={K}", num(p, r"elapsed_s ([0-9.]+)"), f"{NODE}, {host(j)}", p, f"peak RSS {num(p, r'max_rss_kb ([0-9]+)') / 2**20:.1f} GiB")
         else: row(s, f"HRNN build K={K}", None, NODE, f"results/{j}/out/exit_codes.txt", "not built in this job (prebuilt index loaded): not logged")
-# secondary HRNN builds from other jobs (same binary family, not the protocol jobs above)
+# secondary HRNN builds from other jobs (same binary family, not the protocol jobs)
 for s, K, p, note in [
         ("sift", 50, "results/hrnn_kcurve_50/out/build_K50.time", "job hrnn_kcurve_50; build flags not in out/"),
         ("sift", 100, "results/hrnn_kcurve_100/out/build_K100.time", "job hrnn_kcurve_100; build flags not in out/"),
-        ("sift", 256, "results/a13_sift/out/build_K256.time", "job a13_sift (node17), driver flags, 32 threads"),
+        ("sift", 256, "results/a13_sift/out/build_K256.time", "job a13_sift (node18), driver flags, 32 threads"),
         ("sift", 256, "results/p010_hrnn_k256/out/build_K256.time", "job p010 (node04); p010.env THREADS=16"),
-        ("msmarco", 500, "results/same_node_msmarco_holdout_c2m/out/build_K500.time", "older same-node job (node37), same msmarco_holdout base")]:
+        ("msmarco", 500, "results/same_node_msmarco_holdout_c2m/out/build_K500.time", "older same-node job (node40), same msmarco_holdout base")]:
     row(s, f"HRNN build K={K} (other job)", num(p, r"elapsed_s ([0-9.]+)"), NODE, p, note)
 
 # ---- arc graph (k_ref 100, M 16, efC 200, 32 threads) and the export on the node
@@ -111,7 +111,7 @@ for s in SETS:
     row(s, "edges cut to W 64 (edges_cap.py)", num(f"{GAP}/edges_cap_W64_{KEY[s]}.log", r"stage wall_s ([0-9.]+)"), CPU, f"{GAP}/edges_cap_W64_{KEY[s]}.log",
         "re-run, process wall, md5-equal to the shipped W 64 files (original lines carry no stamp)")
 
-# ---- SIFT-10M local pipeline (big_prep.py); cluster stages (arc graph, HRNN) not read here
+# ---- SIFT-10M local pipeline; the cluster stages (arc graph, HRNN build) are listed without a time
 D = "data/sift10m"
 row("sift10m", "exact kNN table K=257 + kNN ids", num(f"{D}/table_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/table_10m.log", "GPU shared with other processes for the first part")
 row("sift10m", "table check (1,000 rows brute force)", num(f"{D}/checktable_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/checktable_10m.log", "check, not a build stage")
@@ -121,7 +121,7 @@ row("sift10m", "arc_export (local)", num(f"{D}/export_10m.log", r"\[ *([0-9]+)s\
 row("sift10m", "truth k 10/100/256 (both halves)", num(f"{D}/truth_10m.log", r"\[ *([0-9]+)s\] done"), GPU, f"{D}/truth_10m.log", "evaluation input, not a build stage")
 row("sift10m", "arc graph / HRNN build (cluster)", None, NODE, "-", "not returned yet")
 
-# ---- CPU-only path from HRNN's NN-descent graph (SIFT), job a13_sift
+# ---- CPU-only path from HRNN's NN-descent graph (SIFT), cluster job a13_sift; rows "sift (A13)"
 A = "results/a13_sift/out"
 for st, name, note in [("build", "HRNN build K=256 (NN-descent graph)", "hrnn_build, driver flags"),
                        ("extract", "extract kNN lists from hrnn index", ""),
@@ -132,7 +132,7 @@ for st, name, note in [("build", "HRNN build K=256 (NN-descent graph)", "hrnn_bu
 row("sift (A13)", "arc graph (simulator build, k_ref 100, M 16)", json.loads(txt(f"{A}/a13_sift_nd_sim.json"))["units"]["sift_nd"]["graph_wall_s"], f"{NODE}, {host('a13_sift')}",
     f"{A}/a13_sift_nd_sim.json", "units.sift_nd.graph_wall_s; sim_graph.py, 32 threads, 'built in 41s' in a13_sim_graph_sift_nd.log")
 
-# ---- CPU-only path and HRNN K = 256 / 500 in one job per set (rankdomain/jobs/a13_set.sh, jobs a13_<set>);
+# ---- CPU-only path and HRNN K = 256 / 500 in one job per set (rankdomain/jobs/a13_set.sh, jobs a13_<set>); rows "<set> (A13x)".
 # SIFT: arc stages from job a13_sift, HRNN K = 256 / 500 from a13_sift_hrnn. BUILD_COST_RESULTS=<dir> reads another results root.
 RES = os.environ.get("BUILD_COST_RESULTS", "results")
 QK = (10, 100, 256)
@@ -202,7 +202,7 @@ for s in SETS:
     h256 = get(s, "HRNN build K=256"); h500 = get(s, "HRNN build K=500"); star = ["", ""]
     if h256 is None and get(s, "HRNN build K=256 (other job)") is not None: h256 = get(s, "HRNN build K=256 (other job)"); star[0] = "*"
     if h500 is None and get(s, "HRNN build K=500 (other job)") is not None: h500 = get(s, "HRNN build K=500 (other job)"); star[1] = "*"
-    x = next(r for r in A13X if r["set"] == s)   # a13_<set> jobs (same node type) fill the remaining K = 500 gaps
+    x = next(r for r in A13X if r["set"] == s)   # the a13_<set> jobs (same node type) fill the remaining K = 500 gaps
     if h500 is None and x["hrnn500_s"] is not None: h500 = x["hrnn500_s"]; star[1] = "*"
     summ.append({"set": s, "table_s": parts["table"], "id_cache_s": parts["ids"], "code_s": parts["code"], "edges_s": parts["edges"], "graph_s": parts["graph"],
                  "arc_total_s": round(tot, 1), "missing": "+".join(missing), "alt": alt, "hrnn_K256_s": h256, "hrnn_K500_s": h500, "star": star,
@@ -230,8 +230,8 @@ for r in summ:
              f"{r['arc_total_s']:.0f}{' + not logged' if r['missing'] else ''} | {r['missing'] or '-'} | {fmt(r['hrnn_K256_s'])}{r['star'][0]} | {fmt(r['hrnn_K500_s'])}{r['star'][1]} | "
              f"{r['ratio_K256'] if r['ratio_K256'] and not r['missing'] else '-'} | {r['ratio_K500'] if r['ratio_K500'] and not r['missing'] else '-'} |")
 L += ["", "(*) HRNN time from another job on the same node type (no build in the protocol job, which loaded a prebuilt index): SIFT K=256 = job a13_sift "
-      "(driver flags, 32 threads; job p010 measured 175.5 s), MSMARCO K=500 = job same_node_msmarco_holdout_c2m (node37). GIST K=500 and SIFT K=500: job a13_gist / a13_sift_hrnn (A13x) when fetched, else no build time anywhere.",
-      "", f"CPU-only path (SIFT, cluster node17): HRNN build K=256 + extract + code + edges + arc graph = {a13:.0f} s "
+      "(driver flags, 32 threads; job p010 measured 175.5 s), MSMARCO K=500 = job same_node_msmarco_holdout_c2m (node40). GIST K=500 and SIFT K=500: job a13_gist / a13_sift_hrnn (A13x) when fetched, else no build time anywhere.",
+      "", f"CPU-only path (SIFT, cluster node18): HRNN build K=256 + extract + code + edges + arc graph = {a13:.0f} s "
       f"(the HRNN K=256 build alone {get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.0f} s), against HRNN K=256 {get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.0f} s on the same node "
       f"(ratio {a13 / get('sift (A13)', 'HRNN build K=256 (NN-descent graph)'):.1f}). Quality: held-out recall 0.9997 / 0.9982 / 0.9972 vs 0.9998 / 0.9982 / 0.9967 (exact), "
       "precision 0.9970 / 0.9933 / 0.9942 vs 0.9971 / 0.9937 / 0.9952 at k = 10 / 100 / 256; edges entry recall 0.9993, precision 0.9995 against the exact lists; "

@@ -21,12 +21,16 @@ IN, OUT = F.METHOD["arc"]["color"], "#999999"
 OFF_A = {1: (-2, -2, "right", "top"), 2: (2.5, -2, "left", "top"), 3: (-2, 2, "right", "bottom"), 9: (2.5, -2, "left", "top")}
 OFF_B = {2: (-10, 6, "center", "bottom"), 3: (0, 6, "center", "bottom"), 1: (10, 6, "center", "bottom"), 4: (3, 0, "left", "center"),
          5: (2.5, -2, "left", "top"), 10: (-2, 2, "right", "bottom"), 9: (2.5, -2, "left", "top")}
-LEAD = {1, 2, 3}   # panel (b): thin leader lines for the three labels spread above the x1-x3 cluster
+NAMED_A = {2, 5, 8, 9, 10}      # panel (a): only the points that Example 1 names
+NAMED_B = {2, 4, 5, 7, 8, 9, 10}   # panel (b): the points that the examples name
+NAMED_C = {4, 5, 7, 8, 9, 10}   # panel (c): the points that Example 2 names
+OFF_C = {9: (-3, -3, "right", "top"), 10: (-3, 3, "right", "bottom"), 4: (3, 3, "left", "bottom"), 5: (3, 3, "left", "bottom"), 8: (3, -3, "left", "top")}
+LEAD = {2}   # panel (b): a thin leader line for the label above the x1-x3 cluster
 
 
-def label(ax, i, xy, c, off, lead=False):
+def label(ax, i, xy, c, off, lead=False, fs=6):
     dx, dy, ha, va = off.get(i + 1, (2.5, 2.5, "left", "bottom"))
-    ax.annotate(f"$x_{{{i + 1}}}$", xy, xytext=(dx, dy), textcoords="offset points", fontsize=6, color=c, ha=ha, va=va,
+    ax.annotate(f"$x_{{{i + 1}}}$", xy, xytext=(dx, dy), textcoords="offset points", fontsize=fs, color=c, ha=ha, va=va,
                 arrowprops=dict(arrowstyle="-", color=c, lw=0.4, shrinkA=0, shrinkB=2) if lead else None)
 
 
@@ -39,14 +43,16 @@ def table():
 
 def main():
     table()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(F.COL, 1.65), gridspec_kw=dict(width_ratios=[1.15, 1]))
-    fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01)
+    fig = plt.figure(figsize=(F.COL, 1.65 + 1.32))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], height_ratios=[1.65, 1.32])
+    a, b, c3 = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
+    fig.get_layout_engine().set(w_pad=0.01, h_pad=0.02)
     for i, (x, y) in enumerate(P):
         c = IN if member[i] else OUT
         a.add_patch(Circle((x, y), r[i], fill=member[i], fc=IN, alpha=0.08 if member[i] else 1, ec="none" if member[i] else c, lw=0.5, ls=":"))
         if member[i]: a.add_patch(Circle((x, y), r[i], fill=False, ec=c, lw=0.7))
         a.plot(x, y, "o", ms=3.2, color=c, zorder=3)
-        label(a, i, (x, y), c, OFF_A)
+        if i + 1 in NAMED_A: label(a, i, (x, y), c, OFF_A, fs=7)
     a.plot(*Q, "*", ms=7, color="black", zorder=4); a.annotate("$q$", Q, xytext=(3, -7), textcoords="offset points", fontsize=7)
     lo = np.minimum(P.min(0), (P - r[:, None])[member].min(0)) - 0.3; hi = np.maximum(P.max(0), (P + r[:, None])[member].max(0)) + 0.3
     a.set_xlim(lo[0], hi[0]); a.set_ylim(lo[1], hi[1]); a.set_aspect("equal")   # member balls whole, others may be clipped
@@ -58,11 +64,41 @@ def main():
     for i in range(len(P)):
         c = IN if member[i] else OUT
         b.plot(d[i], z[i], "o", ms=3.2, color=c, zorder=3)
-        label(b, i, (d[i], z[i]), c, OFF_B, lead=i + 1 in LEAD)
+        if i + 1 in NAMED_B: label(b, i, (d[i], z[i]), c, OFF_B, lead=i + 1 in LEAD, fs=7)
     b.plot(0, 0, "*", ms=7, color="black", zorder=4, clip_on=False)
     b.set_xlim(0, 3.6); b.set_ylim(0, 3.6); b.set_aspect("equal")
     b.set_xlabel("$d(q, x)$"); b.set_ylabel(r"$\sqrt{R^2 - r_2(x)^2}$")
     b.set_title("(b) lifted, seen from $q$", fontsize=7)
+
+    # (c) the query of Example 2 (k = k_pd = 2, graph = two nearest neighbours, E = L = 2, exact radii), computed from its definitions
+    nn = np.argsort(D, 1)[:, :K]
+    edges = {y: sorted((x for x in range(len(P)) if y in nn[x]), key=lambda x: D[x, y] ** 2 - r[x] ** 2) for y in range(len(P))}
+    beam = [int(i) for i in np.argsort(d)[:2]]
+    assert sorted(i + 1 for i in beam) == [9, 10] and [x + 1 for x in edges[9]] == [4, 7] and [x + 1 for x in edges[8]] == [8], (beam, edges)
+    pw = d ** 2 - r ** 2; first = int(np.argmin(pw)); assert first + 1 == 8 and 4 in nn[first] and member[4]   # x8 first, its neighbour x5
+    for i in range(len(P)):
+        for j in nn[i]: c3.plot(*zip(P[i], P[j]), "-", color="#cccccc", lw=0.5, zorder=1)
+    arrow = lambda p0, p1, col, ls="-", lw=0.9: c3.annotate("", p1, xytext=p0, zorder=2, arrowprops=dict(arrowstyle="-|>", color=col, lw=lw, ls=ls, shrinkA=3, shrinkB=3, mutation_scale=6))
+    for i in beam:
+        c3.plot(*zip(Q, P[i]), ":", color="black", lw=0.7, zorder=1); c3.plot(*P[i], "o", ms=6.5, mfc="none", mec="black", mew=0.6, zorder=3)
+    for y in beam:
+        for x in edges[y]: arrow(P[y], P[x], IN if member[x] else "#666666")
+    arrow(P[first], P[4], IN, lw=1.3)
+    for i, (x, y) in enumerate(P):
+        cc = IN if member[i] else OUT
+        c3.plot(x, y, "o", ms=3.2, color=cc, zorder=4)
+        if i + 1 in NAMED_C: label(c3, i, (x, y), cc, OFF_C, fs=7)
+    c3.plot(*Q, "*", ms=7, color="black", zorder=5); c3.annotate("$q$", Q, xytext=(3, -8), textcoords="offset points", fontsize=7)
+    num = lambda t, xy: c3.annotate(t, xy, fontsize=6.5, ha="center", va="center", zorder=6, bbox=dict(boxstyle="circle,pad=0.12", fc="white", ec="black", lw=0.5))
+    num("1", (P[9] + P[8]) / 2 + (-0.12, 0.0)); num("2", (P[8] + P[7]) / 2 + (0.0, 0.25)); num("3", (P[7] + P[4]) / 2 + (0.28, 0.05))
+    c3.set_xlim(P[:, 0].min() - 0.35, P[:, 0].max() + 6.3); c3.set_ylim(P[:, 1].min() - 0.45, P[:, 1].max() + 0.35); c3.set_aspect("equal")
+    c3.set_xticks([]); c3.set_yticks([]); c3.grid(False)
+    c3.set_title("(c) query of Example 2", fontsize=7)
+    for sp in c3.spines.values(): sp.set_visible(False)
+    x0, y0, dy = P[:, 0].max() + 0.7, P[:, 1].max() - 0.35, 0.92
+    for n, t in enumerate(["beam search around $q$", "stored edges of its points", "continuation by power distance"]):
+        num(str(n + 1), (x0, y0 - n * dy)); c3.text(x0 + 0.38, y0 - n * dy, t, fontsize=6.5, va="center")
+    c3.plot([x0 - 0.2, x0 + 0.2], [y0 - 3 * dy] * 2, "-", color="#cccccc", lw=0.8); c3.text(x0 + 0.38, y0 - 3 * dy, "graph link", fontsize=6.5, va="center")
     F.save(fig, "toy")
 
 

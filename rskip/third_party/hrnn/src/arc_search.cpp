@@ -31,6 +31,9 @@
 // --graph_from (insertion experiment): instead of a build, the topology of another hnswlib file over
 // the d+2 lifted floats (arc_insert.cpp --export, same M, every label present) is copied, internal ids unchanged; the blocks are this
 // run's. The cache then holds that graph and later runs load it as any cache; the search path is unchanged.
+// --lowk: k below 8. File of rankdomain/lowk.py, n x 7 uint16: offset of the lattice value of r_k below the
+// head's g_8 (65535: radius 0). At k < 8 the membership radius is exp((g_8 - offset) eta / m), g_8 and the class from the code row in
+// the block, in place of the exact column (filter col) or of the code; at k >= 8 nothing changes.
 #include "utils.h"
 #include "ndc.h"
 
@@ -100,7 +103,7 @@ struct Code {
     std::vector<int> lo, w;           // per stored knot (index i = j - j0)
     std::vector<int32_t> lop;         // lop[i] = sum of lo[1..i]
     std::vector<int> wp;              // wp[i] = bit offset of field i (P2)
-    struct At { size_t j; double s; int k; bool head; const double* L = nullptr; };  // L: --fast_tail table of this k (P1 only)
+    struct At { size_t j; double s; int k; bool head; const double* L = nullptr; const uint16_t* low = nullptr; };  // L: --fast_tail table of this k (P1 only); low: --lowk column of this k < 8
     explicit Code(const std::string& p, const std::string& fmt_override)
         : ks(read_raw<int32_t>(p + "_ks.bin")), hi(read_raw<int32_t>(p + "_hi.bin")),
           cls(read_raw<uint8_t>(p + "_cls.bin")), cen(read_raw<double>(p + "_cen.bin")),
@@ -368,9 +371,9 @@ uint64_t fnv_bytes(const void* p, size_t n, uint64_t h = 1469598103934665603ull)
 }
 
 int main(int argc, char* argv[]) {
-    std::string base_path, query_path, gt_pat, extra_path, name, filters_str, col_pat, code_pre, ks_str, mgrid_str, out_path, tmp_dir;
+    std::string base_path, query_path, gt_pat, extra_path, name, filters_str, col_pat, code_pre, rows_str, ks_str, mgrid_str, out_path, tmp_dir;
     std::string pd_pat, kpds_str, pdp_str, pat_str, pdc_pat, slk_str, sle_str, sll_str, slp_str, kk_str, slc_str, slck_str, slkey_str, slcfg_str;
-    std::string cache_path, targets_str, code_fmt, bextra_path, cells_path, bench_path, gfrom_path;
+    std::string cache_path, targets_str, code_fmt, bextra_path, cells_path, bench_path, gfrom_path, lowk_path;
     int M, efC, seed, rounds, threads, fixed, pin, pq, cthreads, build_only, count_only, tp_threads, fast_tail;
     double tp_min_ms;
     size_t bfcap, explore_nq, select_n, selfcheck;
@@ -385,6 +388,7 @@ int main(int argc, char* argv[]) {
         ("filters", po::value<std::string>(&filters_str)->default_value("col"), "col and/or a code name (one code)")
         ("col", po::value<std::string>(&col_pat)->default_value(""), "exact r_k column, float64, {k} in the path")
         ("code", po::value<std::string>(&code_pre)->default_value(""), "code file prefix without _<filter>")
+        ("rows", po::value<std::string>(&rows_str)->default_value(""), "code whose rows the blocks hold when no code is among --filters: the graph cache of a run with that code is loaded, the filters do not read the rows (used with --filters col at k below 8)")
         ("M", po::value<int>(&M)->default_value(16), "HNSW M")
         ("efC", po::value<int>(&efC)->default_value(200), "HNSW ef_construction")
         ("seed", po::value<int>(&seed)->default_value(1), "HNSW level-generator seed (build variance runs; part of the cache key when not 1)")
@@ -432,6 +436,8 @@ int main(int argc, char* argv[]) {
         // table decode of the tail: off (0) nothing below changes
         ("fast_tail", po::value<int>(&fast_tail)->default_value(0), "tail decode (P1, k > KH) as exp(h_{j-1} eta / m + L[b] / m) with a per-k table "
          "L[b] = log((1 - s) + s exp(eta (b + lo))) over the knot byte b: one exp per decode instead of exp, log, exp and the bracket exp; same radii up to rounding")
+        ("lowk", po::value<std::string>(&lowk_path)->default_value(""), "n x 7 uint16 stored first radii (rankdomain/lowk.py); the membership radius at k < 8 "
+         "in place of --col or the code; needs the code rows in the blocks (a code filter or --rows) with a head; k >= 8 is not touched")
         ("out", po::value<std::string>(&out_path)->required(), "output JSON");
     po::variables_map vm;
     po::store(po::parse_command_line(argc, argv, desc), vm);
@@ -466,6 +472,21 @@ int main(int argc, char* argv[]) {
                       << "UP"[std::min(code->fmt, 1)] << (code->fmt ? std::to_string(code->fmt) : "") << " head KH " << code->KH << ": row "
                       << code->R << " B (tail " << code->T << ", head " << code->H << ")" << (code->blk.empty() ? "" : ", export rows checked") << std::endl;
         }
+    }
+
+    const bool code_filter = bool(code);
+    if (!code && !rows_str.empty()) {  // blocks as with the code filter, membership from --col alone
+        code = std::make_unique<Code>(code_pre + "_" + rows_str, code_fmt);
+        code_name = rows_str;
+        if (code->cls.size() != n) throw std::runtime_error("code size");
+        std::cout << "code " << rows_str << ": rows in the blocks only (row " << code->R << " B), not a filter" << std::endl;
+    }
+    std::vector<uint16_t> lowk;  // stored r_1 .. r_7, label order
+    if (!lowk_path.empty()) {
+        if (!code || !code->KH) throw std::runtime_error("--lowk needs code rows with a head in the blocks (code filter or --rows)");
+        lowk = read_raw<uint16_t>(lowk_path);
+        if (lowk.size() != 7 * n) throw std::runtime_error("lowk size");
+        std::cout << "lowk " << lowk_path << ": 14 B/pt, used at k < 8" << std::endl;
     }
 
     // The code row sits in the point's HNSW block behind the lifted vector, so a membership test reads no
@@ -706,6 +727,12 @@ int main(int argc, char* argv[]) {
         const uint8_t* c = (const uint8_t*)(v + dl);
         return std::exp(code->headg(c, k) * (code->eta / code->cen[c[1]]));
     };
+    auto lowr = [&](const float* v, tableint id, const Code::At& at) {  // --lowk, k < 8: stored offset below g_8; as rankdomain/lowk.py decode, with the margin of the col filter
+        const uint16_t o = at.low[7 * size_t(index->getExternalLabel(id))];
+        if (o == 65535) return 0.0;
+        const uint8_t* c = (const uint8_t*)(v + dl);
+        return std::exp(double(code->headg(c, 8) - int32_t(o)) * (code->eta / code->cen[c[1]])) * (1 + 1e-6);
+    };
     auto fastr = [&](const float* v, const Code::At& at) {  // --fast_tail: r^_k = exp(A + L[b] / m), A = h_{j-1} eta / m (as knots)
         const uint8_t* c = (const uint8_t*)(v + dl);
         uint8_t b;
@@ -828,6 +855,8 @@ int main(int argc, char* argv[]) {
                 r = headr(v, at.k);
             } else if (at.L) {
                 r = fastr(v, at);
+            } else if (at.low) {
+                r = lowr(v, id, at);
             } else {
                 double A, B, mq;
                 knots(v, at, A, B, mq);
@@ -860,6 +889,8 @@ int main(int argc, char* argv[]) {
             r = headr(v, at.k);
         } else if (at.L) {
             r = fastr(v, at);
+        } else if (at.low) {
+            r = lowr(v, id, at);
         } else {
             double A, B, mq;
             knots(v, at, A, B, mq);
@@ -1168,7 +1199,9 @@ int main(int argc, char* argv[]) {
         std::cout << "k=" << k << ": truth total=" << gt.total() << " mean " << std::setprecision(2) << gtst.back()[1] << " max " << mx
                   << " empty " << std::setprecision(4) << gtst.back()[3] << std::endl;
         ats.push_back(code ? code->at(k) : Code::At{1, 0.0, k, false});
-        if (fast_tail && code && code->fmt == 1 && !ats.back().head) {
+        const bool low = !lowk.empty() && k < 8;
+        if (low) ats.back() = Code::At{1, 0.0, k, false, nullptr, lowk.data() + (k - 1)};
+        if (fast_tail && code && code->fmt == 1 && !ats.back().head && !low) {
             auto& a = ats.back();
             auto& T = ltabs.emplace_back();
             int lo = code->lo[a.j - code->j0];
@@ -1176,7 +1209,15 @@ int main(int argc, char* argv[]) {
             a.L = T.data();
         }
         double rk = 0;
-        if (code) {
+        if (low) {  // the same bound from the stored radii (every filter: the col cells take the code path at this k)
+            for (size_t x = 0; x < n; x++) {
+                const float* v = (const float*)index->getDataByInternalId(lab2int[x]);
+                double r = lowr(v, lab2int[x], ats.back());
+                rk = std::max(rk, r * r / (R2 - (double(v[d]) * v[d] + double(v[d + 1]) * v[d + 1])));
+            }
+            rk *= 1 + 1e-9;
+            std::cout << "k=" << k << ": rho " << std::setprecision(4) << rk << " (stored r_k, --lowk)" << std::endl;
+        } else if (code_filter) {  // not with --rows: the array decode has no value at k below 8
             for (size_t x = 0; x < n; x++) {
                 const float* v = (const float*)index->getDataByInternalId(lab2int[x]);
                 double r = (*code)(x, ats.back());
@@ -1293,7 +1334,7 @@ int main(int argc, char* argv[]) {
     };
 
     auto pass = [&](size_t ki, const Cfg& c, size_t g, size_t& rech, size_t& pops, bool timed, size_t nqp, uint32_t* ndq, uint32_t* ph, uint32_t* popq) {
-        const double* cp = c.f == "col" ? col[std::stoi(ks[ki])].data() : nullptr;
+        const double* cp = c.f == "col" && !ats[ki].low ? col[std::stoi(ks[ki])].data() : nullptr;
         const tableint* pdl = c.P ? pd[c.kp].data() : nullptr;
         const tableint* cpd = c.P2 && !c.own ? pd[0].data() : nullptr;
         const Code::At& at = ats[ki];
@@ -1466,7 +1507,7 @@ int main(int argc, char* argv[]) {
         std::ofstream tf(out_path.substr(0, out_path.rfind(".json")) + "_tp.csv");
         tf << "k,key,g,family,round,nq,threads,reps,wall_ms,qps,macro_recall,micro_recall,macro_precision,returned,res_hash\n";
         auto tp_run = [&](size_t ki, const Cfg& c, size_t g, size_t reps) {  // reps x nq queries, wall ms; repetition 0 writes res
-            const double* cp = c.f == "col" ? col[std::stoi(ks[ki])].data() : nullptr;
+            const double* cp = c.f == "col" && !ats[ki].low ? col[std::stoi(ks[ki])].data() : nullptr;
             const tableint* pdl = c.P ? pd[c.kp].data() : nullptr;
             const tableint* cpd = c.P2 && !c.own ? pd[0].data() : nullptr;
             const Code::At& at = ats[ki];

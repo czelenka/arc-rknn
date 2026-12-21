@@ -1,0 +1,15 @@
+\begin{tabular}{lrr}
+\toprule
+deleted points & uniform & clustered \\
+\midrule
+\sys, ms per deletion & 2.5 & 4.8 \\
+re-encoding, ms per deletion & 3.3 & 2.8 \\
+affected points per deletion & 381 & 614 \\
+share of them found by the query & 99.6\,\% & 99.5\,\% \\
+points encoded again & 0 & 40{,}063 \\
+HRNN, one call for all, ms per point & 0.26 & 0.25 \\
+HRNN, one call for one point, s & 31 & 32 \\
+query time relative to a rebuild & 0.93--0.97 & 0.90--1.01 \\
+recall below that of a rebuild & 0.003--0.005 & 0.005--0.006 \\
+\bottomrule
+\end{tabular}

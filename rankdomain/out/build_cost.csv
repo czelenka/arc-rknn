@@ -3,9 +3,9 @@ sift,HRNN build K=50,,"cluster node, 32 CPUs (AMD EPYC 7313)",results/s1_sift/ou
 sift,HRNN build K=100,,"cluster node, 32 CPUs (AMD EPYC 7313)",results/s1_sift/out/exit_codes.txt,not built in this job (prebuilt index loaded): not logged
 sift,HRNN build K=256,,"cluster node, 32 CPUs (AMD EPYC 7313)",results/s1_sift/out/exit_codes.txt,not built in this job (prebuilt index loaded): not logged
 sift,HRNN build K=500,,"cluster node, 32 CPUs (AMD EPYC 7313)",results/s1_sift/out/exit_codes.txt,not built in this job (prebuilt index loaded): not logged
-gist,HRNN build K=50,510.7,"cluster node, 32 CPUs (AMD EPYC 7313), node24",results/s1_gist/out/build_K50.time,peak RSS 9.0 GiB
-gist,HRNN build K=100,540.2,"cluster node, 32 CPUs (AMD EPYC 7313), node24",results/s1_gist/out/build_K100.time,peak RSS 9.7 GiB
-gist,HRNN build K=256,622.6,"cluster node, 32 CPUs (AMD EPYC 7313), node24",results/s1_gist/out/build_K256.time,peak RSS 11.7 GiB
+gist,HRNN build K=50,510.7,"cluster node, 32 CPUs (AMD EPYC 7313), node26",results/s1_gist/out/build_K50.time,peak RSS 9.0 GiB
+gist,HRNN build K=100,540.2,"cluster node, 32 CPUs (AMD EPYC 7313), node26",results/s1_gist/out/build_K100.time,peak RSS 9.7 GiB
+gist,HRNN build K=256,622.6,"cluster node, 32 CPUs (AMD EPYC 7313), node26",results/s1_gist/out/build_K256.time,peak RSS 11.7 GiB
 gist,HRNN build K=500,,"cluster node, 32 CPUs (AMD EPYC 7313)",results/s1_gist/out/exit_codes.txt,not built in this job (prebuilt index loaded): not logged
 t2i,HRNN build K=50,107.4,"cluster node, 32 CPUs (AMD EPYC 7313), node07",results/s1_t2i/out/build_K50.time,peak RSS 3.4 GiB
 t2i,HRNN build K=100,117.9,"cluster node, 32 CPUs (AMD EPYC 7313), node07",results/s1_t2i/out/build_K100.time,peak RSS 4.1 GiB
@@ -19,27 +19,27 @@ msong,HRNN build K=50,157.6,"cluster node, 32 CPUs (AMD EPYC 7313), node02",resu
 msong,HRNN build K=100,176.3,"cluster node, 32 CPUs (AMD EPYC 7313), node02",results/p21_msong/out/build_K100.time,peak RSS 5.8 GiB
 msong,HRNN build K=256,211.8,"cluster node, 32 CPUs (AMD EPYC 7313), node02",results/p21_msong/out/build_K256.time,peak RSS 7.8 GiB
 msong,HRNN build K=500,280.5,"cluster node, 32 CPUs (AMD EPYC 7313), node02",results/p21_msong/out/build_K500.time,peak RSS 11.0 GiB
-dbpedia,HRNN build K=50,481.1,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/build_K50.time,peak RSS 12.9 GiB
-dbpedia,HRNN build K=100,515.6,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/build_K100.time,peak RSS 13.6 GiB
-dbpedia,HRNN build K=256,591.1,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/build_K256.time,peak RSS 15.6 GiB
-dbpedia,HRNN build K=500,693.2,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/build_K500.time,peak RSS 18.8 GiB
+dbpedia,HRNN build K=50,481.1,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/build_K50.time,peak RSS 12.9 GiB
+dbpedia,HRNN build K=100,515.6,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/build_K100.time,peak RSS 13.6 GiB
+dbpedia,HRNN build K=256,591.1,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/build_K256.time,peak RSS 15.6 GiB
+dbpedia,HRNN build K=500,693.2,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/build_K500.time,peak RSS 18.8 GiB
 sift,HRNN build K=50 (other job),102.7,"cluster node, 32 CPUs (AMD EPYC 7313)",results/hrnn_kcurve_50/out/build_K50.time,job hrnn_kcurve_50; build flags not in out/
 sift,HRNN build K=100 (other job),113.6,"cluster node, 32 CPUs (AMD EPYC 7313)",results/hrnn_kcurve_100/out/build_K100.time,job hrnn_kcurve_100; build flags not in out/
-sift,HRNN build K=256 (other job),138.6,"cluster node, 32 CPUs (AMD EPYC 7313)",results/a13_sift/out/build_K256.time,"job a13_sift (node17), driver flags, 32 threads"
+sift,HRNN build K=256 (other job),138.6,"cluster node, 32 CPUs (AMD EPYC 7313)",results/a13_sift/out/build_K256.time,"job a13_sift (node18), driver flags, 32 threads"
 sift,HRNN build K=256 (other job),175.5,"cluster node, 32 CPUs (AMD EPYC 7313)",results/p010_hrnn_k256/out/build_K256.time,job p010 (node04); p010.env THREADS=16
-msmarco,HRNN build K=500 (other job),618.6,"cluster node, 32 CPUs (AMD EPYC 7313)",results/same_node_msmarco_holdout_c2m/out/build_K500.time,"older same-node job (node37), same msmarco_holdout base"
-sift,"arc graph (k_ref 100, M 16, efC 200)",47.8,"cluster node, 32 CPUs (AMD EPYC 7313), node13",results/s1_sift/out/arc_build_arc_kref100_dec.json,
-sift,arc_export (node),19.0,"cluster node, 32 CPUs (AMD EPYC 7313), node13",results/s1_sift/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
-gist,"arc graph (k_ref 100, M 16, efC 200)",229.5,"cluster node, 32 CPUs (AMD EPYC 7313), node24",results/s1_gist/out/arc_build_arc_kref100_dec.json,
-gist,arc_export (node),44.0,"cluster node, 32 CPUs (AMD EPYC 7313), node24",results/s1_gist/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
+msmarco,HRNN build K=500 (other job),618.6,"cluster node, 32 CPUs (AMD EPYC 7313)",results/same_node_msmarco_holdout_c2m/out/build_K500.time,"older same-node job (node40), same msmarco_holdout base"
+sift,"arc graph (k_ref 100, M 16, efC 200)",47.8,"cluster node, 32 CPUs (AMD EPYC 7313), node14",results/s1_sift/out/arc_build_arc_kref100_dec.json,
+sift,arc_export (node),19.0,"cluster node, 32 CPUs (AMD EPYC 7313), node14",results/s1_sift/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
+gist,"arc graph (k_ref 100, M 16, efC 200)",229.5,"cluster node, 32 CPUs (AMD EPYC 7313), node26",results/s1_gist/out/arc_build_arc_kref100_dec.json,
+gist,arc_export (node),44.0,"cluster node, 32 CPUs (AMD EPYC 7313), node26",results/s1_gist/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
 t2i,"arc graph (k_ref 100, M 16, efC 200)",50.9,"cluster node, 32 CPUs (AMD EPYC 7313), node07",results/s1_t2i/out/arc_build_arc_kref100_dec.json,
 t2i,arc_export (node),33.0,"cluster node, 32 CPUs (AMD EPYC 7313), node07",results/s1_t2i/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
 msmarco,"arc graph (k_ref 100, M 16, efC 200)",140.5,"cluster node, 32 CPUs (AMD EPYC 7313), node03",results/s1_msmarco/out/arc_build_arc_kref100_dec.json,
 msmarco,arc_export (node),32.0,"cluster node, 32 CPUs (AMD EPYC 7313), node03",results/s1_msmarco/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
 msong,"arc graph (k_ref 100, M 16, efC 200)",76.8,"cluster node, 32 CPUs (AMD EPYC 7313), node02",results/p21_msong/out/arc_build_arc_kref100_dec.json,
 msong,arc_export (node),18.0,"cluster node, 32 CPUs (AMD EPYC 7313), node02",results/p21_msong/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
-dbpedia,"arc graph (k_ref 100, M 16, efC 200)",233.7,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/arc_build_arc_kref100_dec.json,
-dbpedia,arc_export (node),20.0,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/p21_dbpedia/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
+dbpedia,"arc graph (k_ref 100, M 16, efC 200)",233.7,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/arc_build_arc_kref100_dec.json,
+dbpedia,arc_export (node),20.0,"cluster node, 32 CPUs (AMD EPYC 7313), node47",results/p21_dbpedia/out/exit_codes.txt,derived: arc_export.log has no time; end stamp minus previous step's end stamp
 sift,exact kNN table,374.1,local RTX 4090 GPU,rankdomain/out/build_cost_src/gaps/sift_table_K256.log,"K = 256 table (knn_graph_gpu, float64): re-run, GPU alone, output byte-equal to sift_knn256_f64.npy (original build untimed)"
 gist,exact kNN table,3034.0,local RTX 4090 GPU,rankdomain/out/pre_j2/tables_gist1m.log,"K = 400 table rd_gist_knn400.npy (codepack reads it)"
 t2i,exact kNN table,524.0,local RTX 4090 GPU,data/hrnn/split_prep_table_t2i.log,"K = 257 + kNN id cache; restart after a killed first run (data/hrnn/split_prep_table.log, 1353 s lost at row 896064)"
@@ -82,14 +82,14 @@ sift10m,"edges (k_pd 100, W 64)",304.0,local CPU (Ryzen 7 5800X),data/sift10m/ed
 sift10m,arc_export (local),61.0,local RTX 4090 GPU,data/sift10m/export_10m.log,
 sift10m,truth k 10/100/256 (both halves),34.0,local RTX 4090 GPU,data/sift10m/truth_10m.log,"evaluation input, not a build stage"
 sift10m,arc graph / HRNN build (cluster),,"cluster node, 32 CPUs (AMD EPYC 7313)",-,not returned yet
-sift (A13),HRNN build K=256 (NN-descent graph),138.7,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/stage_build.time,"hrnn_build, driver flags"
-sift (A13),extract kNN lists from hrnn index,46.1,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/stage_extract.time,
-sift (A13),code from NN-descent lists (CPU),715.1,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/stage_code.time,encode 466 s + pack 169 s (codepack_sift_nd.log)
-sift (A13),edges from NN-descent lists (CPU),55.7,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/stage_edges.time,pd_lists wall 51.5 s inside (a13_sift_nd_edges.json)
-sift (A13),"code from the exact table (CPU, comparison)",788.0,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/stage_code_exact.time,reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ
-sift (A13),"arc graph (simulator build, k_ref 100, M 16)",48.2,"cluster node, 32 CPUs (AMD EPYC 7313), node17",results/a13_sift/out/a13_sift_nd_sim.json,"units.sift_nd.graph_wall_s; sim_graph.py, 32 threads, 'built in 41s' in a13_sim_graph_sift_nd.log"
-sift (A13x),HRNN build K=256 (same-node pair),142.7,"cluster node, 32 CPUs (AMD EPYC 7313), node42",results/a13_sift_hrnn/out/build_K256.time,
-sift (A13x),HRNN build K=500 (same-node pair),189.9,"cluster node, 32 CPUs (AMD EPYC 7313), node42",results/a13_sift_hrnn/out/build_K500.time,
+sift (A13),HRNN build K=256 (NN-descent graph),138.7,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/stage_build.time,"hrnn_build, driver flags"
+sift (A13),extract kNN lists from hrnn index,46.1,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/stage_extract.time,
+sift (A13),code from NN-descent lists (CPU),715.1,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/stage_code.time,encode 466 s + pack 169 s (codepack_sift_nd.log)
+sift (A13),edges from NN-descent lists (CPU),55.7,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/stage_edges.time,pd_lists wall 51.5 s inside (a13_sift_nd_edges.json)
+sift (A13),"code from the exact table (CPU, comparison)",788.0,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/stage_code_exact.time,reproduces the shipped 78 B rows and integer arrays byte for byte; the float64 class centres differ
+sift (A13),"arc graph (simulator build, k_ref 100, M 16)",48.2,"cluster node, 32 CPUs (AMD EPYC 7313), node18",results/a13_sift/out/a13_sift_nd_sim.json,"units.sift_nd.graph_wall_s; sim_graph.py, 32 threads, 'built in 41s' in a13_sim_graph_sift_nd.log"
+sift (A13x),HRNN build K=256 (same-node pair),142.7,"cluster node, 32 CPUs (AMD EPYC 7313), node46",results/a13_sift_hrnn/out/build_K256.time,
+sift (A13x),HRNN build K=500 (same-node pair),189.9,"cluster node, 32 CPUs (AMD EPYC 7313), node46",results/a13_sift_hrnn/out/build_K500.time,
 gist (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",613.4,"cluster node, 32 CPUs (AMD EPYC 7313), node10",results/a13_gist/out/build_K256.time,
 gist (A13x),extract kNN lists from hrnn index,164.7,"cluster node, 32 CPUs (AMD EPYC 7313), node10",results/a13_gist/out/stage_extract.time,
 gist (A13x),code from NN-descent lists (CPU),1025.6,"cluster node, 32 CPUs (AMD EPYC 7313), node10",results/a13_gist/out/stage_code.time,
@@ -102,21 +102,21 @@ t2i (A13x),code from NN-descent lists (CPU),744.6,"cluster node, 32 CPUs (AMD EP
 t2i (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",64.1,"cluster node, 32 CPUs (AMD EPYC 7313), ?",results/a13_t2i/out/stage_edges.time,
 t2i (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",68.1,"cluster node, 32 CPUs (AMD EPYC 7313), ?",results/a13_t2i/out/a13_t2i_holdout2_nd_sim.json,
 t2i (A13x),HRNN build K=500 (same-node pair),205.7,"cluster node, 32 CPUs (AMD EPYC 7313), ?",results/a13_t2i/out/build_K500.time,
-msmarco (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",526.2,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/build_K256.time,
-msmarco (A13x),extract kNN lists from hrnn index,154.5,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/stage_extract.time,
-msmarco (A13x),code from NN-descent lists (CPU),9125.6,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/stage_code.time,
-msmarco (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",59.5,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/stage_edges.time,
-msmarco (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",108.4,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/a13_msmarco_holdout_nd_sim.json,
-msmarco (A13x),HRNN build K=500 (same-node pair),613.8,"cluster node, 32 CPUs (AMD EPYC 7313), node39",results/a13_msmarco/out/build_K500.time,
-msong (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",216.8,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/build_K256.time,
-msong (A13x),extract kNN lists from hrnn index,113.5,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/stage_extract.time,
-msong (A13x),code from NN-descent lists (CPU),694.1,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/stage_code.time,
-msong (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",60.1,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/stage_edges.time,
-msong (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",86.7,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/a13_msong_holdout2_nd_sim.json,
-msong (A13x),HRNN build K=500 (same-node pair),284.6,"cluster node, 32 CPUs (AMD EPYC 7313), node40",results/a13_msong/out/build_K500.time,
-dbpedia (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",601.3,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/build_K256.time,
-dbpedia (A13x),extract kNN lists from hrnn index,229.2,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/stage_extract.time,
-dbpedia (A13x),code from NN-descent lists (CPU),958.4,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/stage_code.time,
-dbpedia (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",51.9,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/stage_edges.time,
-dbpedia (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",247.3,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/a13_dbpedia_holdout_nd_sim.json,
-dbpedia (A13x),HRNN build K=500 (same-node pair),700.5,"cluster node, 32 CPUs (AMD EPYC 7313), node41",results/a13_dbpedia/out/build_K500.time,
+msmarco (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",526.2,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/build_K256.time,
+msmarco (A13x),extract kNN lists from hrnn index,154.5,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/stage_extract.time,
+msmarco (A13x),code from NN-descent lists (CPU),9125.6,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/stage_code.time,
+msmarco (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",59.5,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/stage_edges.time,
+msmarco (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",108.4,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/a13_msmarco_holdout_nd_sim.json,
+msmarco (A13x),HRNN build K=500 (same-node pair),613.8,"cluster node, 32 CPUs (AMD EPYC 7313), node43",results/a13_msmarco/out/build_K500.time,
+msong (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",216.8,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/build_K256.time,
+msong (A13x),extract kNN lists from hrnn index,113.5,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/stage_extract.time,
+msong (A13x),code from NN-descent lists (CPU),694.1,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/stage_code.time,
+msong (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",60.1,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/stage_edges.time,
+msong (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",86.7,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/a13_msong_holdout2_nd_sim.json,
+msong (A13x),HRNN build K=500 (same-node pair),284.6,"cluster node, 32 CPUs (AMD EPYC 7313), node44",results/a13_msong/out/build_K500.time,
+dbpedia (A13x),"HRNN build K=256 (NN-descent graph, arc path stage 1)",601.3,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/build_K256.time,
+dbpedia (A13x),extract kNN lists from hrnn index,229.2,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/stage_extract.time,
+dbpedia (A13x),code from NN-descent lists (CPU),958.4,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/stage_code.time,
+dbpedia (A13x),"edges from NN-descent lists (CPU, k_pd 100, W 64)",51.9,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/stage_edges.time,
+dbpedia (A13x),"arc graph (simulator build, k_ref 100, M 16, efC 200)",247.3,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/a13_dbpedia_holdout_nd_sim.json,
+dbpedia (A13x),HRNN build K=500 (same-node pair),700.5,"cluster node, 32 CPUs (AMD EPYC 7313), node45",results/a13_dbpedia/out/build_K500.time,

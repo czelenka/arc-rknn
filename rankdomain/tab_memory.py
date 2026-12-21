@@ -27,8 +27,10 @@ def rng(vals, dec, flag=False):
     return s + (DAG if flag else "")
 
 
-L = [r"\begin{tabular}{lrrr}", r"\toprule", r"$k_{\max}$ (HRNN: $K$) & 100 & 256 & 500 \\", r"\midrule",
-     r"\multicolumn{4}{l}{\emph{structure bytes per point beyond the vectors}} \\"]
+RATIOS = False   # the table holds the bytes only; the ratio blocks (to HRNN, to HRNN's own count, total footprint
+                 # with the vectors) follow from its rows and from d in the data-set table, and the text states them in words. True prints them again.
+L = [r"\begin{tabular}{lrrr}", r"\toprule", r"$k_{\max}$ (HRNN: $K$) & 100 & 256 & 500 \\", r"\midrule"]
+if RATIOS: L.append(r"\multicolumn{4}{l}{\emph{structure bytes per point beyond the vectors}} \\")
 printed = []
 blk = ["bytes"]
 
@@ -44,12 +46,14 @@ for t in TIERS:
         rr = rows_of(t, K)
         cs.append(rng([float(r["arc_B_pt"]) for r in rr], 0, any(r["arc_source"] not in MEAS for r in rr)))
     line(t, cs)
-for key, srckey, lab in (("hrnn_a_used", "hrnn_a_source", "HRNN served"), ("hrnn_b", "hrnn_a_source", "HRNN Table 5")):
+# The HRNN row is the count 140 + 8K + 8 at every K (hrnn_a_formula); the measured arrays at K = 500 (hrnn_a_used) are 4,147.5 to 4,148.0.
+for key, srckey, lab in (("hrnn_a_formula", "hrnn_a_source", "HRNN served"), ("hrnn_b", "hrnn_a_source", "HRNN Table 5")):
     cs = []
     for K in KS:
         rr = rows_of("compact", K)
         cs.append(rng([float(r[key]) for r in rr], 0, any(r[srckey] == "formula" for r in rr)))
     line(lab, cs)
+PAPER_END = len(L)   # the rows below are kept for the printed check and are cut from the file unless RATIOS
 L.append(r"\midrule")
 L.append(r"\multicolumn{4}{l}{\emph{ratio to HRNN ($140 + 8K + 8$)}} \\"); blk[0] = "ratio served"
 for t in TIERS:
@@ -66,6 +70,7 @@ for t in TIERS:
     cs = [rng([float(r["ratio_c_a"]) for r in rows_of(t, K)], 3, any(r["arc_source"] not in MEAS or r["hrnn_a_source"] == "formula" for r in rows_of(t, K))) for K in KS]
     line(t, cs)
 # (the "total footprint, ratio to HRNN own count" block, ratio_c_b, is not in the paper table)
+if not RATIOS: L = L[:PAPER_END]
 L += [r"\bottomrule", r"\end{tabular}"]
 
 out = pathlib.Path("rankdomain/paper/tab"); out.mkdir(parents=True, exist_ok=True)

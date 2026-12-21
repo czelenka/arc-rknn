@@ -21,6 +21,9 @@
 # <set>: sift gist t2i msmarco msong dbpedia (or the full key, e.g. t2i_holdout2).
 # Env (run): THREADS [SLURM_CPUS_PER_TASK or 32], STAGES [build_K256 build_K500 extract radii code heldout edges sim; sift:
 #   build_K256 build_K500], HRNN_K [256 500] (build order), SIM_NQ [2000], KEEP [0] (1: keep the work tree and the K = 256 index), FORCE [0].
+# NN_ITERS [10]: NN-descent iterations of hrnn_build. Another value changes the job name to
+#   a13_<set>_it<N> and the cache tag to <key>_nd<N>, so the files of the runs with 10 iterations stay, and the K = 500 build is
+#   left out (defaults STAGES without build_K500, HRNN_K 256). Launch line: NN_ITERS=20 bash rankdomain/jobs/a13_set.sh launch gist
 set -euo pipefail
 RC="rc"
 HOST=${HOST:-cluster}
@@ -39,7 +42,9 @@ usage() { echo "usage: $0 ship|launch <set|all> | run <set>   (set: $SETS)"; exi
 [ -n "${KEY[$set]:-}" ] || usage
 key=${KEY[$set]}; case $key in sift) ds=sift-128-euclidean;; gist) ds=gist-960-euclidean;; *) ds=$key;; esac
 name=a13_$set; [ "$set" = sift ] && name=a13_sift_hrnn   # runs/a13_sift holds the SIFT arc stages
-DIR=data/hrnn/$ds; TAG=${key}_nd; REF=data/cache/code_$key.npz; EDGES=data/cache/rd_${key}_pdc100_W64; EX=${EXACT[$set]}
+NN_ITERS=${NN_ITERS:-10}; NDSUF=; ITENV=
+if [ "$NN_ITERS" != 10 ]; then NDSUF=$NN_ITERS; name=${name}_it$NN_ITERS; ITENV="--env NN_ITERS=$NN_ITERS "; fi
+DIR=data/hrnn/$ds; TAG=${key}_nd$NDSUF; REF=data/cache/code_$key.npz; EDGES=data/cache/rd_${key}_pdc100_W64; EX=${EXACT[$set]}
 inputs() { echo $DIR/base.fbin; [ "$set" = sift ] && return 0
            echo $DIR/query_test.fbin $DIR/query_tune.fbin $DIR/rknn_gt_tune_k{10,100,256}.bin $EX $REF $EDGES.off $EDGES.i32; }
 
@@ -50,7 +55,7 @@ case $what in
     echo "# read-only check: $RC sh $HOST -- 'cd /cluster/arc-rknn && stat -c \"%s %n\" $(inputs | tr '\n' ' ')'"
     exit 0;;
   launch)
-    echo "$RC run $HOST --name $name --time ${TIME[$set]} --cpus 32 --mem ${MEM[$set]} --env OMP_NUM_THREADS=32 -- 'bash rankdomain/jobs/a13_set.sh run $set'"
+    echo "$RC run $HOST --name $name --time ${TIME[$set]} --cpus 32 --mem ${MEM[$set]} --env OMP_NUM_THREADS=32 $ITENV-- 'bash rankdomain/jobs/a13_set.sh run $set'"
     exit 0;;
   run) ;;
   *) usage;;
@@ -62,12 +67,13 @@ RUN=${RC_RUN_DIR:-rankdomain/a13_local_$set}; OUT=$RUN/out; WORK=$RUN/work; mkdi
 THREADS=${THREADS:-${SLURM_CPUS_PER_TASK:-32}}
 export THREADS OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS OPENBLAS_NUM_THREADS=$THREADS NUMBA_NUM_THREADS=$THREADS
 if [ "$set" = sift ]; then DEFST="build_K256 build_K500"; else DEFST="build_K256 build_K500 extract radii code heldout edges sim"; fi
+[ "$NN_ITERS" = 10 ] || { DEFST=${DEFST/build_K500 /}; HRNN_K=${HRNN_K:-256}; }   # another NN_ITERS: the arc path only, no K = 500 build
 STAGES=" ${STAGES:-$DEFST} "; on() { [[ "$STAGES" == *" $1 "* ]]; }
 HRNN_K=${HRNN_K:-256 500}; SIM_NQ=${SIM_NQ:-2000}; KEEP=${KEEP:-0}; FORCE=${FORCE:-0}
 A13="python rankdomain/a13_nndescent.py"; COM="--tag $TAG --out $OUT --threads $THREADS"
 TIMEFORMAT="wall_s %R user_s %U sys_s %S"
 { echo "# a13_set $set $(date -Is) on $(hostname) job ${SLURM_JOB_ID:-local} rev $(basename "${RC_REV_DIR:-?}")"
-  for v in set key ds STAGES DIR TAG EX REF EDGES THREADS HRNN_K SIM_NQ KEEP FORCE SLURM_CPUS_PER_TASK SLURM_MEM_PER_NODE; do echo "$v=${!v:-}"; done
+  for v in set key ds STAGES DIR TAG EX REF EDGES THREADS HRNN_K NN_ITERS SIM_NQ KEEP FORCE SLURM_CPUS_PER_TASK SLURM_MEM_PER_NODE; do echo "$v=${!v:-}"; done
   { lscpu 2>/dev/null | grep -E "Model name|^CPU\(s\)|NUMA node\(s\)" || true; }; } | tee -a "$OUT/a13.env"
 for f in $(inputs); do [ -f "$f" ] || { echo "missing $f"; exit 2; }; done
 [ -s "$OUT/inputs.md5" ] || md5sum $(inputs) | tee "$OUT/inputs.md5"
@@ -90,7 +96,7 @@ if [ -n "$NB" ]; then
   for K in $NB; do
     [ -f "$OUT/build_K$K.time" ] && mv "$OUT/build_K$K.time" "$OUT/build_K$K.time.prev"   # an earlier attempt's time is kept, not overwritten
     TAILN=3 stage build_K$K python rskip/experiments/hrnn/rss_time.py "$OUT/build_K$K.time" ./$BUILD/hrnn_build --base $DIR/base.fbin \
-      --index_path $WORK/hrnn_K$K.idx --M 16 --ef_construction 400 --K_knng $K --nn_iters 10 --nn_sample 50 --num_threads $THREADS
+      --index_path $WORK/hrnn_K$K.idx --M 16 --ef_construction 400 --K_knng $K --nn_iters $NN_ITERS --nn_sample 50 --num_threads $THREADS
     cat "$OUT/build_K$K.time"; stat -c '%s %n' $WORK/hrnn_K$K.idx | tee -a "$OUT/index_bytes.txt"
     if [ $K != 256 ] || [ "$set" = sift ]; then [ "$KEEP" = 1 ] || rm -f $WORK/hrnn_K$K.idx; fi   # timing only
   done

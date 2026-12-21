@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetches the HRNN sources (which also hold the C++ reimplementation of HAMG, HNSW-SFT and HNSW-RDT and a copy of hnswlib)
 # at the commit the paper used and applies our patch. The HRNN repository carries no licence, so its files are not
-# redistributed here; this directory ships only our own files (src/arc_search.cpp, src/arc_insert.cpp, include/ndc.h),
+# redistributed here; this directory ships only our own files (src/arc_search.cpp, src/arc_insert.cpp, src/arc_delete.cpp, include/ndc.h),
 # the patch and VENDORED.txt, which describes every change of the patch.
 #   bash rskip/third_party/hrnn/fetch_hrnn.sh        (from the repository root; needs git)
 set -euo pipefail

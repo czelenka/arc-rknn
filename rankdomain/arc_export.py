@@ -6,6 +6,7 @@
 #                                                      hi is the P1-feasible tail (codepack <F>_hic, knot deltas in [0, 255])
 #   code_<F>_fmt.txt, _blk.bin, _hd.bin                block layout (codepack.py pack_rows): format, j0, KH, row_bytes, lo, w;
 #                                                      the rows as they go into the HNSW blocks; the reconstructed head values
+#   lowk_<F>.bin                                       with --lowk: n x 7 uint16, r_1 .. r_7 on the head's lattice (rankdomain/lowk.py; arc_search --lowk)
 #   meta.json                                          theta_max per index, the angle rule, the code layout (key "code")
 # Checks HRNN's base.fbin / query.fbin (the C++ driver reads those) against the runner's rows where the files exist with the
 # same number of rows (the local sift base.fbin is a 100K subset and is skipped with a note).
@@ -20,7 +21,7 @@ from codepack import Code, base_table, FMT, VARIANTS, j0_of, widths, pack_rows, 
 ap = argparse.ArgumentParser()
 ap.add_argument("ds"); ap.add_argument("ks"); ap.add_argument("outdir")
 ap.add_argument("--fmt", default="P1", choices=list(FMT)); ap.add_argument("--kh", type=int, default=50); ap.add_argument("--drop", action="store_true")
-ap.add_argument("--kref", default=os.environ.get("KREF", "32,100,256"))
+ap.add_argument("--kref", default=os.environ.get("KREF", "32,100,256")); ap.add_argument("--lowk", action="store_true")
 a = ap.parse_args()
 DS, KS, OUTD, DEC = a.ds, [int(k) for k in a.ks.split(",")], a.outdir, os.environ.get("DEC", "c2m")
 KREF = [int(k) for k in a.kref.split(",")]
@@ -63,6 +64,8 @@ with open(f"{OUTD}/code_{DEC}_fmt.txt", "w") as f:
 print(f"code {DEC}: format {a.fmt} KH {KH} j0 {j0} (first stored knot k={ks[j0]}) row {R} B = 2 + tail {T} + head {H}", flush=True)
 for k in KS:
     rk(k).tofile(f"{OUTD}/col_k{k}.bin")
+if a.lowk:   # the stored first radii, for k below 8
+    import lowk; lowk.export(DS, OUTD, DEC, Tab, z)
 meta = dict(theta_rule=dict(THETA_MAX_pi=TH_MAX / np.pi, THETA_C=TH_C), DEC=DEC,
             code=dict(name=DEC, format=a.fmt, KH=KH, j0=j0, row_bytes=R, tail_bytes=T, head_bytes=H, variant=variant, tail_key=DEC + hkey, J=J))
 dec = Code(z, DEC, head=KH, hic=hkey); idx = np.arange(n)

@@ -4,7 +4,7 @@
 #   python rankdomain/w19_timed.py --job sift=w19o_sift_r2b --name onecfg_timed_sift_r2b
 #       reads the named job for that set (a rerun) and writes rankdomain/out/w19/<name>.{md,csv}; the default output keeps the first jobs
 # Jobs w19o_<set> (rankdomain/jobs/n2f_decode.sh, cells rankdomain/jobs/w19/o_<set>, map.csv there; rankdomain/jobs/w19_cells.py).
-# Conventions as stage1_table.py: Arc ms = mean over the test queries of the best of 3 rounds; HRNN ms = median over 3 passes, warm-up dropped;
+# Conventions as stage1_table.py: Arc ms = mean over the test queries of the best of 3 rounds; HRNN ms = fastest of 3 passes (S.HSTAT), warm-up dropped;
 # recall macro over the test queries with a non-empty answer. Speed-up = HRNN ms / Arc ms. Interval: 2,000 paired multinomial resamples of the
 # test queries (seed and offsets of n2f_bootstrap.py), both cells fixed (no re-selection: the one configuration is the object), 95 % percentile
 # interval; p_reach = share of resamples in which the cell's recall reaches the target.
@@ -33,7 +33,7 @@ def checks(D):
 
 def boot(W, nq, a, h, t):
     """fixed-cell paired bootstrap: draws of HRNN ms / Arc ms, share of resamples in which a and h reach the target"""
-    den = W @ a["q_ok"]; ams = (W @ a["q_ms"]) / nq; hms = np.median((W @ h["q_ms"]) / nq, axis=1)
+    den = W @ a["q_ok"]; ams = (W @ a["q_ms"]) / nq; hms = S.HRED((W @ h["q_ms"]) / nq, axis=1)
     return hms / ams, float(np.mean((W @ a["q_rec"]) / den >= t)), float(np.mean((W @ h["q_rec"]) / den >= t))
 
 

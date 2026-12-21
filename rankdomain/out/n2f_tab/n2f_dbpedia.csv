@@ -5,18 +5,18 @@ anchor,n2f_dbpedia,s1,code,,,,src:p21_dbpedia,max,1.0639936041054552,64,
 anchor,n2f_dbpedia,s1,ft,,,,src:p21_dbpedia,median,1.0248141889554414,64,ft ms / source job code ms (other node)
 anchor,n2f_dbpedia,s1,ft,,,,src:p21_dbpedia,min,0.9516466091400825,64,ft ms / source job code ms (other node)
 anchor,n2f_dbpedia,s1,ft,,,,src:p21_dbpedia,max,1.1911777020808871,64,ft ms / source job code ms (other node)
-anchor,n2f_dbpedia,s1,hrnn,,,,src,median,1.0080339122391768,92,
-anchor,n2f_dbpedia,s1,hrnn,,,,src,min,1.004949786717772,92,
-anchor,n2f_dbpedia,s1,hrnn,,,,src,max,1.0177651155773062,92,
-anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,median,1.0108876768263428,3,
-anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,min,1.0108366154872885,3,
-anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,max,1.0117052430859175,3,
-anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,median,1.008872523043289,47,
-anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,min,1.004949786717772,47,
-anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,max,1.0177651155773062,47,
-anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,median,1.0076059563753408,42,
-anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,min,1.005277575397136,42,
-anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,max,1.0108325019298188,42,
+anchor,n2f_dbpedia,s1,hrnn,,,,src,median,1.0076310598726326,92,
+anchor,n2f_dbpedia,s1,hrnn,,,,src,min,1.0046582449996593,92,
+anchor,n2f_dbpedia,s1,hrnn,,,,src,max,1.0171208931677078,92,
+anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,median,1.009865758247288,3,
+anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,min,1.0096847501384825,3,
+anchor,n2f_dbpedia,s1,hrnn_K100,,,,src,max,1.0112319789408224,3,
+anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,median,1.0081525326139995,47,
+anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,min,1.0046582449996593,47,
+anchor,n2f_dbpedia,s1,hrnn_K256,,,,src,max,1.0171208931677078,47,
+anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,median,1.007259389466037,42,
+anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,min,1.0053597122625149,42,
+anchor,n2f_dbpedia,s1,hrnn_K500,,,,src,max,1.0100680042957986,42,
 ft_eq,n2f_dbpedia,s1,ft,,,,code,differing_records,0,64000,
 ft_eq,n2f_dbpedia,s1,ft,,,,src,differing_records,0,64000,0 cells without records
 ns_per_ndc,n2f_dbpedia,s1,code,10,none,,,ns_per_ndc,359.6817117702838,1,
@@ -125,451 +125,451 @@ split,n2f_dbpedia,s1,ft,256,kk,,,lists,884.3327013023658,13,
 split,n2f_dbpedia,s1,ft,256,kk,,,continuation,384.64184573576324,13,
 split,n2f_dbpedia,s1,ft,256,kk,,,pop,515.9484332737063,13,
 split,n2f_dbpedia,s1,ft,256,kk,,,r2,0.9978167497594186,13,
-ratio,n2f_dbpedia,s1,,10,,0.9,fast,ref_ms,0.48638199,,K100 ef20 th100 m10
+ratio,n2f_dbpedia,s1,,10,,0.9,fast,ref_ms,0.48560365,,K100 ef20 th100 m10
 ratio,n2f_dbpedia,s1,,10,,0.9,fast,ref_ndc,1431.731,,K100 ef20 th100 m10
 ratio,n2f_dbpedia,s1,code,10,,0.9,fast,arc_ms,0.336614262,,sl_k100_e24_l3_o64p8D g64
 ratio,n2f_dbpedia,s1,code,10,,0.9,fast,arc_ndc,905.21,,
 ratio,n2f_dbpedia,s1,code,10,,0.9,fast,arc_recall,0.9016297279,,
-ratio,n2f_dbpedia,s1,code,10,,0.9,fast,ratio,1.4449238933316497,,
+ratio,n2f_dbpedia,s1,code,10,,0.9,fast,ratio,1.4426116324209697,,
 ratio,n2f_dbpedia,s1,code,10,,0.9,fast,count_ratio,1.5816561902762893,,
-ratio,n2f_dbpedia,s1,code,10,,0.9,fast,cost_ratio,0.913551189073047,,
+ratio,n2f_dbpedia,s1,code,10,,0.9,fast,cost_ratio,0.9120892652207614,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,arc_ms,0.386407482,,sl_k100_e24_l3_o64p8D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,arc_ndc,905.21,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,arc_recall,0.9016297279,,
-ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,ratio,1.2587281889122426,,
+ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,ratio,1.2567138904416968,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,count_ratio,1.5816561902762893,,
-ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,cost_ratio,0.7958292052663881,,
-ratio,n2f_dbpedia,s1,,10,,0.95,fast,ref_ms,1.0188852,,K500 ef50 th256 m10
+ratio,n2f_dbpedia,s1,ft,10,,0.9,fast,cost_ratio,0.7945556677663111,,
+ratio,n2f_dbpedia,s1,,10,,0.95,fast,ref_ms,1.0184431,,K500 ef50 th256 m10
 ratio,n2f_dbpedia,s1,,10,,0.95,fast,ref_ndc,2950.955,,K500 ef50 th256 m10
 ratio,n2f_dbpedia,s1,code,10,,0.95,fast,arc_ms,0.621975508,,sl_k100_e16_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,code,10,,0.95,fast,arc_ndc,1655.976,,
 ratio,n2f_dbpedia,s1,code,10,,0.95,fast,arc_recall,0.9619601677,,
-ratio,n2f_dbpedia,s1,code,10,,0.95,fast,ratio,1.6381436035581,,
+ratio,n2f_dbpedia,s1,code,10,,0.95,fast,ratio,1.6374328038653252,,
 ratio,n2f_dbpedia,s1,code,10,,0.95,fast,count_ratio,1.7820034831422675,,
-ratio,n2f_dbpedia,s1,code,10,,0.95,fast,cost_ratio,0.9192707079727508,,
+ratio,n2f_dbpedia,s1,code,10,,0.95,fast,cost_ratio,0.9188718312592656,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,arc_ms,0.62429096,,sl_k100_e16_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,arc_ndc,1655.976,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,arc_recall,0.9619601677,,
-ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,ratio,1.6320678422125479,,
+ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,ratio,1.6313596788266806,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,count_ratio,1.7820034831422675,,
-ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,cost_ratio,0.9158611964858042,,
-ratio,n2f_dbpedia,s1,,10,,0.98,fast,ref_ms,2.3554818,,K500 ef100 th300 m30
+ratio,n2f_dbpedia,s1,ft,10,,0.95,fast,cost_ratio,0.9154637991784664,,
+ratio,n2f_dbpedia,s1,,10,,0.98,fast,ref_ms,2.3506376,,K500 ef100 th300 m30
 ratio,n2f_dbpedia,s1,,10,,0.98,fast,ref_ndc,6474.902,,K500 ef100 th300 m30
 ratio,n2f_dbpedia,s1,code,10,,0.98,fast,arc_ms,1.019778551,,sl_k100_e24_l5_o64p64D g64
 ratio,n2f_dbpedia,s1,code,10,,0.98,fast,arc_ndc,2642.774,,
 ratio,n2f_dbpedia,s1,code,10,,0.98,fast,arc_recall,0.9822035129,,
-ratio,n2f_dbpedia,s1,code,10,,0.98,fast,ratio,2.3097973552103084,,
+ratio,n2f_dbpedia,s1,code,10,,0.98,fast,ratio,2.305047108212811,,
 ratio,n2f_dbpedia,s1,code,10,,0.98,fast,count_ratio,2.4500399958528427,,
-ratio,n2f_dbpedia,s1,code,10,,0.98,fast,cost_ratio,0.9427590403095779,,
+ratio,n2f_dbpedia,s1,code,10,,0.98,fast,cost_ratio,0.9408201956353938,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,arc_ms,1.024953395,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,arc_ndc,2650.444,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,arc_recall,0.9822035129,,
-ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,ratio,2.298135516688542,,
+ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,ratio,2.2934092530129138,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,count_ratio,2.442949935935262,,
-ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,cost_ratio,0.9407214953051096,,
-ratio,n2f_dbpedia,s1,,10,,0.99,fast,ref_ms,2.9406582,,K256 ef200 th200 m50
+ratio,n2f_dbpedia,s1,ft,10,,0.98,fast,cost_ratio,0.9387868409734323,,
+ratio,n2f_dbpedia,s1,,10,,0.99,fast,ref_ms,2.9406531,,K256 ef200 th200 m50
 ratio,n2f_dbpedia,s1,,10,,0.99,fast,ref_ndc,8032.705,,K256 ef200 th200 m50
 ratio,n2f_dbpedia,s1,code,10,,0.99,fast,arc_ms,2.297293307,,sl_k100_e24_l5_o64p192D g64
 ratio,n2f_dbpedia,s1,code,10,,0.99,fast,arc_ndc,5951.348,,
 ratio,n2f_dbpedia,s1,code,10,,0.99,fast,arc_recall,0.9936527547,,
-ratio,n2f_dbpedia,s1,code,10,,0.99,fast,ratio,1.2800534398631755,,
+ratio,n2f_dbpedia,s1,code,10,,0.99,fast,ratio,1.2800512198593195,,
 ratio,n2f_dbpedia,s1,code,10,,0.99,fast,count_ratio,1.3497286665138721,,
-ratio,n2f_dbpedia,s1,code,10,,0.99,fast,cost_ratio,0.9483783456784272,,
+ratio,n2f_dbpedia,s1,code,10,,0.99,fast,cost_ratio,0.9483767009005462,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,arc_ms,2.310488833,,sl_k100_e24_l5_o64p192D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,arc_ndc,5951.348,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,arc_recall,0.9936527547,,
-ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,ratio,1.27274287501393,,
+ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,ratio,1.2727406676888275,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,count_ratio,1.3497286665138721,,
-ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,cost_ratio,0.9429620238423299,,
-ratio,n2f_dbpedia,s1,,50,,0.9,fast,ref_ms,0.73544663,,K500 ef20 th200 m10
+ratio,n2f_dbpedia,s1,ft,10,,0.99,fast,cost_ratio,0.9429603884580062,,
+ratio,n2f_dbpedia,s1,,50,,0.9,fast,ref_ms,0.73275988,,K500 ef20 th200 m10
 ratio,n2f_dbpedia,s1,,50,,0.9,fast,ref_ndc,2099.753,,K500 ef20 th200 m10
 ratio,n2f_dbpedia,s1,code,50,,0.9,fast,arc_ms,0.654502738,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,code,50,,0.9,fast,arc_ndc,1708.489,,
 ratio,n2f_dbpedia,s1,code,50,,0.9,fast,arc_recall,0.93759225,,
-ratio,n2f_dbpedia,s1,code,50,,0.9,fast,ratio,1.1236723504738035,,
+ratio,n2f_dbpedia,s1,code,50,,0.9,fast,ratio,1.1195673256297363,,
 ratio,n2f_dbpedia,s1,code,50,,0.9,fast,count_ratio,1.2290117173713146,,
-ratio,n2f_dbpedia,s1,code,50,,0.9,fast,cost_ratio,0.914289371363507,,
+ratio,n2f_dbpedia,s1,code,50,,0.9,fast,cost_ratio,0.9109492690796597,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,arc_ms,0.651885616,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,arc_ndc,1708.489,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,arc_recall,0.93759225,,
-ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,ratio,1.1281835523733967,,
+ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,ratio,1.1240620471061293,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,count_ratio,1.2290117173713146,,
-ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,cost_ratio,0.9179599644390899,,
-ratio,n2f_dbpedia,s1,,50,,0.95,fast,ref_ms,1.2674377,,K500 ef50 th200 m20
+ratio,n2f_dbpedia,s1,ft,50,,0.9,fast,cost_ratio,0.9146064526629102,,
+ratio,n2f_dbpedia,s1,,50,,0.95,fast,ref_ms,1.2672522,,K500 ef50 th200 m20
 ratio,n2f_dbpedia,s1,,50,,0.95,fast,ref_ndc,3576.25,,K500 ef50 th200 m20
 ratio,n2f_dbpedia,s1,code,50,,0.95,fast,arc_ms,0.969055433,,sl_k100_e24_l3_o64p32D g64
 ratio,n2f_dbpedia,s1,code,50,,0.95,fast,arc_ndc,2508.577,,
 ratio,n2f_dbpedia,s1,code,50,,0.95,fast,arc_recall,0.9667671499,,
-ratio,n2f_dbpedia,s1,code,50,,0.95,fast,ratio,1.307910421673473,,
+ratio,n2f_dbpedia,s1,code,50,,0.95,fast,ratio,1.3077189981555988,,
 ratio,n2f_dbpedia,s1,code,50,,0.95,fast,count_ratio,1.4256090205722207,,
-ratio,n2f_dbpedia,s1,code,50,,0.95,fast,cost_ratio,0.9174397768249916,,
+ratio,n2f_dbpedia,s1,code,50,,0.95,fast,cost_ratio,0.9173055019185398,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,arc_ms,0.965557584,,sl_k100_e24_l3_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,arc_ndc,2508.577,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,arc_recall,0.9667671499,,
-ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,ratio,1.3126484851886366,,
+ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,ratio,1.3124563682159425,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,count_ratio,1.4256090205722207,,
-ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,cost_ratio,0.9207633132552409,,
-ratio,n2f_dbpedia,s1,,50,,0.98,fast,ref_ms,2.5968421,,K500 ef100 th500 m20
+ratio,n2f_dbpedia,s1,ft,50,,0.95,fast,cost_ratio,0.9206285519217183,,
+ratio,n2f_dbpedia,s1,,50,,0.98,fast,ref_ms,2.5959613,,K500 ef100 th500 m20
 ratio,n2f_dbpedia,s1,,50,,0.98,fast,ref_ndc,7125.888,,K500 ef100 th500 m20
 ratio,n2f_dbpedia,s1,code,50,,0.98,fast,arc_ms,1.498147843,,sl_k100_e24_l3_o64p64kk g64
 ratio,n2f_dbpedia,s1,code,50,,0.98,fast,arc_ndc,3784.245,,
 ratio,n2f_dbpedia,s1,code,50,,0.98,fast,arc_recall,0.9837271373,,
-ratio,n2f_dbpedia,s1,code,50,,0.98,fast,ratio,1.7333683802527091,,
+ratio,n2f_dbpedia,s1,code,50,,0.98,fast,ratio,1.732780454298595,,
 ratio,n2f_dbpedia,s1,code,50,,0.98,fast,count_ratio,1.8830408707681454,,
-ratio,n2f_dbpedia,s1,code,50,,0.98,fast,cost_ratio,0.9205155380114609,,
+ratio,n2f_dbpedia,s1,code,50,,0.98,fast,cost_ratio,0.9202033164536386,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,arc_ms,1.489452593,,sl_k100_e24_l5_o64p64kk g64
 ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,arc_ndc,3772.35,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,arc_recall,0.9835566323,,
-ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,ratio,1.7434875820851319,,
+ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,ratio,1.7428962238880736,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,count_ratio,1.888978488210267,,
-ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,cost_ratio,0.9229790561230891,,
-ratio,n2f_dbpedia,s1,,50,,0.99,fast,ref_ms,4.6037357,,K500 ef400 th500 m30
+ratio,n2f_dbpedia,s1,ft,50,,0.98,fast,cost_ratio,0.9226659989862561,,
+ratio,n2f_dbpedia,s1,,50,,0.99,fast,ref_ms,4.6032998,,K500 ef400 th500 m30
 ratio,n2f_dbpedia,s1,,50,,0.99,fast,ref_ndc,12608.597,,K500 ef400 th500 m30
 ratio,n2f_dbpedia,s1,code,50,,0.99,fast,arc_ms,2.24632872,,sl_k100_e24_l5_o64p128D g64
 ratio,n2f_dbpedia,s1,code,50,,0.99,fast,arc_ndc,5764.458,,
 ratio,n2f_dbpedia,s1,code,50,,0.99,fast,arc_recall,0.9927356396,,
-ratio,n2f_dbpedia,s1,code,50,,0.99,fast,ratio,2.0494488001738227,,
+ratio,n2f_dbpedia,s1,code,50,,0.99,fast,ratio,2.04925475021305,,
 ratio,n2f_dbpedia,s1,code,50,,0.99,fast,count_ratio,2.1872996559260214,,
-ratio,n2f_dbpedia,s1,code,50,,0.99,fast,cost_ratio,0.9369766938980122,,
+ratio,n2f_dbpedia,s1,code,50,,0.99,fast,cost_ratio,0.9368879772193224,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,arc_ms,2.263369989,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,arc_ndc,5767.781,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,arc_recall,0.9927356396,,
-ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,ratio,2.034018177484989,,
+ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,ratio,2.0338255885569225,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,count_ratio,2.1860394838153527,,
-ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,cost_ratio,0.9304581150267985,,
-ratio,n2f_dbpedia,s1,,100,,0.9,fast,ref_ms,0.94028559,,K500 ef10 th100 m30
+ratio,n2f_dbpedia,s1,ft,50,,0.99,fast,cost_ratio,0.9303700155530734,,
+ratio,n2f_dbpedia,s1,,100,,0.9,fast,ref_ms,0.94005526,,K500 ef10 th100 m30
 ratio,n2f_dbpedia,s1,,100,,0.9,fast,ref_ndc,2654.793,,K500 ef10 th100 m30
 ratio,n2f_dbpedia,s1,code,100,,0.9,fast,arc_ms,0.914371036,,sl_k100_e24_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,code,100,,0.9,fast,arc_ndc,2359.079,,
 ratio,n2f_dbpedia,s1,code,100,,0.9,fast,arc_recall,0.9405983951,,
-ratio,n2f_dbpedia,s1,code,100,,0.9,fast,ratio,1.0283413986004692,,
+ratio,n2f_dbpedia,s1,code,100,,0.9,fast,ratio,1.028089498670428,,
 ratio,n2f_dbpedia,s1,code,100,,0.9,fast,count_ratio,1.1253514613118085,,
-ratio,n2f_dbpedia,s1,code,100,,0.9,fast,cost_ratio,0.9137957642155138,,
+ratio,n2f_dbpedia,s1,code,100,,0.9,fast,cost_ratio,0.9135719230968046,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,arc_ms,0.905895253,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,arc_ndc,2365.704,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,arc_recall,0.9395235046,,
-ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,ratio,1.0379628184231142,,
+ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,ratio,1.0377085616542026,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,count_ratio,1.122199987826034,,
-ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,cost_ratio,0.9249356885432629,,
-ratio,n2f_dbpedia,s1,,100,,0.95,fast,ref_ms,1.5970806,,K500 ef50 th200 m30
+ratio,n2f_dbpedia,s1,ft,100,,0.9,fast,cost_ratio,0.9247091186166281,,
+ratio,n2f_dbpedia,s1,,100,,0.95,fast,ref_ms,1.5970745,,K500 ef50 th200 m30
 ratio,n2f_dbpedia,s1,,100,,0.95,fast,ref_ndc,4410.917,,K500 ef50 th200 m30
 ratio,n2f_dbpedia,s1,code,100,,0.95,fast,arc_ms,1.326439943,,sl_k100_e24_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,code,100,,0.95,fast,arc_ndc,3390.258,,
 ratio,n2f_dbpedia,s1,code,100,,0.95,fast,arc_recall,0.9676378377,,
-ratio,n2f_dbpedia,s1,code,100,,0.95,fast,ratio,1.2040353643059736,,
+ratio,n2f_dbpedia,s1,code,100,,0.95,fast,ratio,1.204030765530106,,
 ratio,n2f_dbpedia,s1,code,100,,0.95,fast,count_ratio,1.3010564387725065,,
-ratio,n2f_dbpedia,s1,code,100,,0.95,fast,cost_ratio,0.9254290040191736,,
+ratio,n2f_dbpedia,s1,code,100,,0.95,fast,cost_ratio,0.9254254693716897,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,arc_ms,1.317749017,,sl_k100_e24_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,arc_ndc,3390.258,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,arc_recall,0.9676378377,,
-ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,ratio,1.211976316731337,,
+ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,ratio,1.2119716876252469,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,count_ratio,1.3010564387725065,,
-ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,cost_ratio,0.9315324690101738,,
-ratio,n2f_dbpedia,s1,,100,,0.98,fast,ref_ms,3.1554981,,K500 ef100 th300 m50
+ratio,n2f_dbpedia,s1,ft,100,,0.95,fast,cost_ratio,0.9315289110506939,,
+ratio,n2f_dbpedia,s1,,100,,0.98,fast,ref_ms,3.1491324,,K500 ef100 th300 m50
 ratio,n2f_dbpedia,s1,,100,,0.98,fast,ref_ndc,8438.115,,K500 ef100 th300 m50
 ratio,n2f_dbpedia,s1,code,100,,0.98,fast,arc_ms,1.920599015,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,code,100,,0.98,fast,arc_ndc,4890.438,,
 ratio,n2f_dbpedia,s1,code,100,,0.98,fast,arc_recall,0.9833563912,,
-ratio,n2f_dbpedia,s1,code,100,,0.98,fast,ratio,1.6429760066288486,,
+ratio,n2f_dbpedia,s1,code,100,,0.98,fast,ratio,1.639661571939315,,
 ratio,n2f_dbpedia,s1,code,100,,0.98,fast,count_ratio,1.7254313417325808,,
-ratio,n2f_dbpedia,s1,code,100,,0.98,fast,cost_ratio,0.9522117553394298,,
+ratio,n2f_dbpedia,s1,code,100,,0.98,fast,cost_ratio,0.9502908242601292,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,arc_ms,1.916124137,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,arc_ndc,4890.438,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,arc_recall,0.9833563912,,
-ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,ratio,1.6468129799462987,,
+ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,ratio,1.6434908047922576,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,count_ratio,1.7254313417325808,,
-ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,cost_ratio,0.9544355316350415,,
-ratio,n2f_dbpedia,s1,,100,,0.99,fast,ref_ms,4.9289876,,K500 ef200 th500 m50
+ratio,n2f_dbpedia,s1,ft,100,,0.98,fast,cost_ratio,0.9525101144517039,,
+ratio,n2f_dbpedia,s1,,100,,0.99,fast,ref_ms,4.9280634,,K500 ef200 th500 m50
 ratio,n2f_dbpedia,s1,,100,,0.99,fast,ref_ndc,13051.662,,K500 ef200 th500 m50
 ratio,n2f_dbpedia,s1,code,100,,0.99,fast,arc_ms,2.765911329,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,code,100,,0.99,fast,arc_ndc,7146.906,,
 ratio,n2f_dbpedia,s1,code,100,,0.99,fast,arc_recall,0.9903910133,,
-ratio,n2f_dbpedia,s1,code,100,,0.99,fast,ratio,1.7820483065818484,,
+ratio,n2f_dbpedia,s1,code,100,,0.99,fast,ratio,1.7817141671644672,,
 ratio,n2f_dbpedia,s1,code,100,,0.99,fast,count_ratio,1.8261975181987842,,
-ratio,n2f_dbpedia,s1,code,100,,0.99,fast,cost_ratio,0.9758245145024176,,
+ratio,n2f_dbpedia,s1,code,100,,0.99,fast,cost_ratio,0.9756415444709443,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,arc_ms,2.796846384,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,arc_ndc,7146.906,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,arc_recall,0.9903910133,,
-ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,ratio,1.7623376200414158,,
+ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,ratio,1.762007176437045,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,count_ratio,1.8261975181987842,,
-ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,cost_ratio,0.9650312205985502,,
-ratio,n2f_dbpedia,s1,,256,,0.9,fast,ref_ms,1.4818842,,K500 ef10 th300 m20
+ratio,n2f_dbpedia,s1,ft,100,,0.99,fast,cost_ratio,0.9648502743421471,,
+ratio,n2f_dbpedia,s1,,256,,0.9,fast,ref_ms,1.4816746,,K500 ef10 th300 m20
 ratio,n2f_dbpedia,s1,,256,,0.9,fast,ref_ndc,4013.309,,K500 ef10 th300 m20
 ratio,n2f_dbpedia,s1,code,256,,0.9,fast,arc_ms,1.632125448,,sl_k100_e24_l5_o64p16kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.9,fast,arc_ndc,3904.049,,
 ratio,n2f_dbpedia,s1,code,256,,0.9,fast,arc_recall,0.9388281441,,
-ratio,n2f_dbpedia,s1,code,256,,0.9,fast,ratio,0.9079474876247381,,
+ratio,n2f_dbpedia,s1,code,256,,0.9,fast,ratio,0.9078190661236476,,
 ratio,n2f_dbpedia,s1,code,256,,0.9,fast,count_ratio,1.0279863290650297,,
-ratio,n2f_dbpedia,s1,code,256,,0.9,fast,cost_ratio,0.8832291461020995,,
+ratio,n2f_dbpedia,s1,code,256,,0.9,fast,cost_ratio,0.883104220801578,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,arc_ms,1.542708839,,sl_k100_e24_l2_o64p16kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,arc_ndc,3909.294,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,arc_recall,0.9398407841,,
-ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,ratio,0.9605728330179095,,
+ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,ratio,0.9604369681063323,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,count_ratio,1.0266071060401187,,
-ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,cost_ratio,0.9356771713017649,,
-ratio,n2f_dbpedia,s1,,256,,0.95,fast,ref_ms,2.3356942,,K500 ef50 th500 m20
+ratio,n2f_dbpedia,s1,ft,256,,0.9,fast,cost_ratio,0.9355448276712,,
+ratio,n2f_dbpedia,s1,,256,,0.95,fast,ref_ms,2.3350429,,K500 ef50 th500 m20
 ratio,n2f_dbpedia,s1,,256,,0.95,fast,ref_ndc,6328.735,,K500 ef50 th500 m20
 ratio,n2f_dbpedia,s1,code,256,,0.95,fast,arc_ms,2.324457181,,sl_k100_e24_l5_o64p32kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.95,fast,arc_ndc,5505.687,,
 ratio,n2f_dbpedia,s1,code,256,,0.95,fast,arc_recall,0.9656375169,,
-ratio,n2f_dbpedia,s1,code,256,,0.95,fast,ratio,1.0048342551077518,,
+ratio,n2f_dbpedia,s1,code,256,,0.95,fast,ratio,1.0045540606583452,,
 ratio,n2f_dbpedia,s1,code,256,,0.95,fast,count_ratio,1.1494905177137749,,
-ratio,n2f_dbpedia,s1,code,256,,0.95,fast,cost_ratio,0.8741561932205146,,
+ratio,n2f_dbpedia,s1,code,256,,0.95,fast,cost_ratio,0.8739124378827463,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,arc_ms,2.157902422,,sl_k100_e24_l3_o64p32kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,arc_ndc,5510.918,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,arc_recall,0.965748628,,
-ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,ratio,1.0823910183275192,,
+ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,ratio,1.082089197451209,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,count_ratio,1.1483994136730034,,
-ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,cost_ratio,0.9425213958144013,,
-ratio,n2f_dbpedia,s1,,256,,0.98,fast,ref_ms,4.4280043,,K500 ef100 th500 m50
+ratio,n2f_dbpedia,s1,ft,256,,0.95,fast,cost_ratio,0.9422585770836386,,
+ratio,n2f_dbpedia,s1,,256,,0.98,fast,ref_ms,4.4270936,,K500 ef100 th500 m50
 ratio,n2f_dbpedia,s1,,256,,0.98,fast,ref_ndc,11614.023,,K500 ef100 th500 m50
 ratio,n2f_dbpedia,s1,code,256,,0.98,fast,arc_ms,3.216101627,,sl_k100_e24_l5_o64p64kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.98,fast,arc_ndc,7649.716,,
 ratio,n2f_dbpedia,s1,code,256,,0.98,fast,arc_recall,0.9805756542,,
-ratio,n2f_dbpedia,s1,code,256,,0.98,fast,ratio,1.3768235004844886,,
+ratio,n2f_dbpedia,s1,code,256,,0.98,fast,ratio,1.3765403315720532,,
 ratio,n2f_dbpedia,s1,code,256,,0.98,fast,count_ratio,1.5182293041990054,,
-ratio,n2f_dbpedia,s1,code,256,,0.98,fast,cost_ratio,0.9068613658533483,,
+ratio,n2f_dbpedia,s1,code,256,,0.98,fast,cost_ratio,0.9066748532418131,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,arc_ms,3.044966856,,sl_k100_e24_l3_o64p64kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,arc_ndc,7656.376,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,arc_recall,0.9806339355,,
-ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,ratio,1.4542044328905497,,
+ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,ratio,1.4539053491753344,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,count_ratio,1.5169086523441375,,
-ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,cost_ratio,0.9586631539369962,,
-ratio,n2f_dbpedia,s1,,256,,0.99,fast,ref_ms,7.298305,,K500 ef200 th500 m100
+ratio,n2f_dbpedia,s1,ft,256,,0.98,fast,cost_ratio,0.958465987341135,,
+ratio,n2f_dbpedia,s1,,256,,0.99,fast,ref_ms,7.2963712,,K500 ef200 th500 m100
 ratio,n2f_dbpedia,s1,,256,,0.99,fast,ref_ndc,18876.293,,K500 ef200 th500 m100
 ratio,n2f_dbpedia,s1,code,256,,0.99,fast,arc_ms,5.535813733,,sl_k100_e8_l3_o64p192kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.99,fast,arc_ndc,13011.935,,
 ratio,n2f_dbpedia,s1,code,256,,0.99,fast,arc_recall,0.9916910702,,
-ratio,n2f_dbpedia,s1,code,256,,0.99,fast,ratio,1.318379799611657,,
+ratio,n2f_dbpedia,s1,code,256,,0.99,fast,ratio,1.3180304742742688,,
 ratio,n2f_dbpedia,s1,code,256,,0.99,fast,count_ratio,1.4506906928139436,,
-ratio,n2f_dbpedia,s1,code,256,,0.99,fast,cost_ratio,0.9087945529273097,,
+ratio,n2f_dbpedia,s1,code,256,,0.99,fast,cost_ratio,0.9085537536038435,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,arc_ms,5.198111201,,sl_k100_e8_l2_o64p192kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,arc_ndc,13012.079,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,arc_recall,0.9916910702,,
-ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,ratio,1.404030178999628,,
+ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,ratio,1.403658159255297,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,count_ratio,1.4506746385416198,,
-ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,cost_ratio,0.9678463672675188,,
-ratio,n2f_dbpedia,s1,,10,,0.9,dp6,ref_ms,0.59276404,,K256 ef20 th256 m5
+ratio,n2f_dbpedia,s1,ft,256,,0.99,fast,cost_ratio,0.9675899212427198,,
+ratio,n2f_dbpedia,s1,,10,,0.9,dp6,ref_ms,0.59230792,,K256 ef20 th256 m5
 ratio,n2f_dbpedia,s1,,10,,0.9,dp6,ref_ndc,1731.565,,K256 ef20 th256 m5
 ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,arc_ms,0.336614262,,sl_k100_e24_l3_o64p8D g64
 ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,arc_ndc,905.21,,
 ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,arc_recall,0.9016297279,,
-ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,ratio,1.760959373729685,,
+ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,ratio,1.7596043509291357,,
 ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,count_ratio,1.912887617237989,,
-ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,cost_ratio,0.9205764927645499,,
+ratio,n2f_dbpedia,s1,code,10,,0.9,dp6,cost_ratio,0.9198681276790435,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,arc_ms,0.386407482,,sl_k100_e24_l3_o64p8D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,arc_ndc,905.21,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,arc_recall,0.9016297279,,
-ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,ratio,1.5340387223661471,,
+ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,ratio,1.5328583104402724,,
 ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,count_ratio,1.912887617237989,,
-ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,cost_ratio,0.801949214654408,,
-ratio,n2f_dbpedia,s1,,10,,0.95,dp6,ref_ms,1.1157982,,K256 ef100 th100 m20
+ratio,n2f_dbpedia,s1,ft,10,,0.9,dp6,cost_ratio,0.8013321308721527,,
+ratio,n2f_dbpedia,s1,,10,,0.95,dp6,ref_ms,1.1157655,,K256 ef100 th100 m20
 ratio,n2f_dbpedia,s1,,10,,0.95,dp6,ref_ndc,3241.709,,K256 ef100 th100 m20
 ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,arc_ms,0.621975508,,sl_k100_e16_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,arc_ndc,1655.976,,
 ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,arc_recall,0.9619601677,,
-ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,ratio,1.7939584206264276,,
+ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,ratio,1.7939058462089796,,
 ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,count_ratio,1.9575821147166381,,
-ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,cost_ratio,0.9164154122270904,,
+ratio,n2f_dbpedia,s1,code,10,,0.95,dp6,cost_ratio,0.9163885554137529,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,arc_ms,0.62429096,,sl_k100_e16_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,arc_ndc,1655.976,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,arc_recall,0.9619601677,,
-ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,ratio,1.7873047528991932,,
+ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,ratio,1.787252373476624,,
 ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,count_ratio,1.9575821147166381,,
-ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,cost_ratio,0.9130164908346167,,
-ratio,n2f_dbpedia,s1,,10,,0.98,dp6,ref_ms,2.8946367,,K256 ef200 th100 m100
+ratio,n2f_dbpedia,s1,ft,10,,0.95,dp6,cost_ratio,0.9129897336313425,,
+ratio,n2f_dbpedia,s1,,10,,0.98,dp6,ref_ms,2.8945193,,K256 ef200 th100 m100
 ratio,n2f_dbpedia,s1,,10,,0.98,dp6,ref_ndc,7955.107,,K256 ef200 th100 m100
 ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,arc_ms,1.019778551,,sl_k100_e24_l5_o64p64D g64
 ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,arc_ndc,2642.774,,
 ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,arc_recall,0.9822035129,,
-ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,ratio,2.838495374472727,,
+ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,ratio,2.838380251439511,,
 ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,count_ratio,3.0101351837122663,,
-ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,cost_ratio,0.9429793684455516,,
+ratio,n2f_dbpedia,s1,code,10,,0.98,dp6,cost_ratio,0.9429411233083101,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,arc_ms,1.024953395,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,arc_ndc,2650.444,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,arc_recall,0.9822035129,,
-ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,ratio,2.824164214803152,,
+ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,ratio,2.824049673009766,,
 ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,count_ratio,3.0014242896661845,,
-ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,cost_ratio,0.9409413472552569,,
-ratio,n2f_dbpedia,s1,,10,,0.99,dp6,ref_ms,2.9406582,,K256 ef200 th200 m50
+ratio,n2f_dbpedia,s1,ft,10,,0.98,dp6,cost_ratio,0.9409031847756033,,
+ratio,n2f_dbpedia,s1,,10,,0.99,dp6,ref_ms,2.9406531,,K256 ef200 th200 m50
 ratio,n2f_dbpedia,s1,,10,,0.99,dp6,ref_ndc,8032.705,,K256 ef200 th200 m50
 ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,arc_ms,2.297293307,,sl_k100_e24_l5_o64p192D g64
 ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,arc_ndc,5951.348,,
 ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,arc_recall,0.9936527547,,
-ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,ratio,1.2800534398631755,,
+ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,ratio,1.2800512198593195,,
 ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,count_ratio,1.3497286665138721,,
-ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,cost_ratio,0.9483783456784272,,
+ratio,n2f_dbpedia,s1,code,10,,0.99,dp6,cost_ratio,0.9483767009005462,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,arc_ms,2.310488833,,sl_k100_e24_l5_o64p192D g64
 ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,arc_ndc,5951.348,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,arc_recall,0.9936527547,,
-ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,ratio,1.27274287501393,,
+ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,ratio,1.2727406676888275,,
 ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,count_ratio,1.3497286665138721,,
-ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,cost_ratio,0.9429620238423299,,
-ratio,n2f_dbpedia,s1,,50,,0.9,dp6,ref_ms,0.74567177,,K256 ef20 th200 m10
+ratio,n2f_dbpedia,s1,ft,10,,0.99,dp6,cost_ratio,0.9429603884580062,,
+ratio,n2f_dbpedia,s1,,50,,0.9,dp6,ref_ms,0.74491703,,K256 ef20 th200 m10
 ratio,n2f_dbpedia,s1,,50,,0.9,dp6,ref_ndc,2086.344,,K256 ef20 th200 m10
 ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,arc_ms,0.654502738,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,arc_ndc,1708.489,,
 ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,arc_recall,0.93759225,,
-ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,ratio,1.1392951117035661,,
+ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,ratio,1.138141961447379,,
 ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,count_ratio,1.2211632618061925,,
-ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,cost_ratio,0.9329588821878435,,
+ratio,n2f_dbpedia,s1,code,50,,0.9,dp6,cost_ratio,0.9320145774480484,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,arc_ms,0.651885616,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,arc_ndc,1708.489,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,arc_recall,0.93759225,,
-ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,ratio,1.1438690342263973,,
+ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,ratio,1.142711254423506,,
 ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,count_ratio,1.2211632618061925,,
-ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,cost_ratio,0.9367044276573868,,
-ratio,n2f_dbpedia,s1,,50,,0.95,dp6,ref_ms,1.5015369,,K256 ef50 th256 m20
+ratio,n2f_dbpedia,s1,ft,50,,0.9,dp6,cost_ratio,0.935756331821963,,
+ratio,n2f_dbpedia,s1,,50,,0.95,dp6,ref_ms,1.5012154,,K256 ef50 th256 m20
 ratio,n2f_dbpedia,s1,,50,,0.95,dp6,ref_ndc,4112.277,,K256 ef50 th256 m20
 ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,arc_ms,0.969055433,,sl_k100_e24_l3_o64p32D g64
 ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,arc_ndc,2508.577,,
 ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,arc_recall,0.9667671499,,
-ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,ratio,1.5494850437518781,,
+ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,ratio,1.5491532773853196,,
 ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,count_ratio,1.639286735069324,,
-ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,cost_ratio,0.9452190459446081,,
+ratio,n2f_dbpedia,s1,code,50,,0.95,dp6,cost_ratio,0.9450166613590071,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,arc_ms,0.965557584,,sl_k100_e24_l3_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,arc_ndc,2508.577,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,arc_recall,0.9667671499,,
-ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,ratio,1.5550982405208886,,
+ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,ratio,1.5547652722905856,,
 ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,count_ratio,1.639286735069324,,
-ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,cost_ratio,0.9486432161333416,,
-ratio,n2f_dbpedia,s1,,50,,0.98,dp6,ref_ms,2.9004752,,K256 ef200 th100 m100
+ratio,n2f_dbpedia,s1,ft,50,,0.95,dp6,cost_ratio,0.9484400983851284,,
+ratio,n2f_dbpedia,s1,,50,,0.98,dp6,ref_ms,2.8990123,,K256 ef200 th100 m100
 ratio,n2f_dbpedia,s1,,50,,0.98,dp6,ref_ndc,7955.107,,K256 ef200 th100 m100
 ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,arc_ms,1.498147843,,sl_k100_e24_l3_o64p64kk g64
 ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,arc_ndc,3784.245,,
 ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,arc_recall,0.9837271373,,
-ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,ratio,1.9360407008909601,,
+ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,ratio,1.9350642285041824,,
 ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,count_ratio,2.102164896828826,,
-ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,cost_ratio,0.9209747074606426,,
+ratio,n2f_dbpedia,s1,code,50,,0.98,dp6,cost_ratio,0.9205101994725916,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,arc_ms,1.489452593,,sl_k100_e24_l5_o64p64kk g64
 ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,arc_ndc,3772.35,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,arc_recall,0.9835566323,,
-ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,ratio,1.9473430800224198,,
+ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,ratio,1.9463609071040773,,
 ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,count_ratio,2.108793457659019,,
-ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,cost_ratio,0.9234394544187243,,
-ratio,n2f_dbpedia,s1,,50,,0.99,dp6,ref_ms,5.0792046,,K256 ef400 th200 m100
+ratio,n2f_dbpedia,s1,ft,50,,0.98,dp6,cost_ratio,0.9229737032970223,,
+ratio,n2f_dbpedia,s1,,50,,0.99,dp6,ref_ms,5.0787499,,K256 ef400 th200 m100
 ratio,n2f_dbpedia,s1,,50,,0.99,dp6,ref_ndc,13653.539,,K256 ef400 th200 m100
 ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,arc_ms,2.24632872,,sl_k100_e24_l5_o64p128D g64
 ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,arc_ndc,5764.458,,
 ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,arc_recall,0.9927356396,,
-ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,ratio,2.2611136806370884,,
+ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,ratio,2.2609112614648845,,
 ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,count_ratio,2.3685728996550934,,
-ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,cost_ratio,0.9546312384838764,,
+ratio,n2f_dbpedia,s1,code,50,,0.99,dp6,cost_ratio,0.9545457780903065,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,arc_ms,2.263369989,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,arc_ndc,5767.781,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,arc_recall,0.9927356396,,
-ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,ratio,2.2440893997379936,,
+ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,ratio,2.2438885046116073,,
 ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,count_ratio,2.3672082903286378,,
-ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,cost_ratio,0.9479898363428123,,
-ratio,n2f_dbpedia,s1,,100,,0.9,dp6,ref_ms,0.96321936,,K256 ef20 th100 m30
-ratio,n2f_dbpedia,s1,,100,,0.9,dp6,ref_ndc,2649.372,,K256 ef20 th100 m30
+ratio,n2f_dbpedia,s1,ft,50,,0.99,dp6,cost_ratio,0.9479049705001202,,
+ratio,n2f_dbpedia,s1,,100,,0.9,dp6,ref_ms,0.96272384,,K256 ef10 th100 m30
+ratio,n2f_dbpedia,s1,,100,,0.9,dp6,ref_ndc,2649.372,,K256 ef10 th100 m30
 ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,arc_ms,0.914371036,,sl_k100_e24_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,arc_ndc,2359.079,,
 ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,arc_recall,0.9405983951,,
-ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,ratio,1.0534228689194831,,
+ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,ratio,1.0528809444922094,,
 ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,count_ratio,1.1230535306363203,,
-ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,cost_ratio,0.9379988043157796,,
+ratio,n2f_dbpedia,s1,code,100,,0.9,dp6,cost_ratio,0.9375162588159524,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,arc_ms,0.905895253,,sl_k100_e16_l5_o64p16D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,arc_ndc,2365.704,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,arc_recall,0.9395235046,,
-ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,ratio,1.063278957263727,,
+ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,ratio,1.062731962455708,,
 ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,count_ratio,1.1199084923557636,,
-ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,cost_ratio,0.9494337836719902,,
-ratio,n2f_dbpedia,s1,,100,,0.95,dp6,ref_ms,1.6843572,,K256 ef100 th100 m50
+ratio,n2f_dbpedia,s1,ft,100,,0.9,dp6,cost_ratio,0.9489453555443774,,
+ratio,n2f_dbpedia,s1,,100,,0.95,dp6,ref_ms,1.6842818,,K256 ef100 th100 m50
 ratio,n2f_dbpedia,s1,,100,,0.95,dp6,ref_ndc,4640.688,,K256 ef100 th100 m50
 ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,arc_ms,1.326439943,,sl_k100_e24_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,arc_ndc,3390.258,,
 ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,arc_recall,0.9676378377,,
-ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,ratio,1.2698329908480448,,
+ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,ratio,1.2697761469627276,,
 ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,count_ratio,1.3688303368062256,,
-ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,cost_ratio,0.9276774167723644,,
+ratio,n2f_dbpedia,s1,code,100,,0.95,dp6,cost_ratio,0.9276358894305248,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,arc_ms,1.317749017,,sl_k100_e24_l5_o64p32D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,arc_ndc,3390.258,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,arc_recall,0.9676378377,,
-ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,ratio,1.2782078971567923,,
+ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,ratio,1.2781506783700374,,
 ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,count_ratio,1.3688303368062256,,
-ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,cost_ratio,0.933795710678889,,
-ratio,n2f_dbpedia,s1,,100,,0.98,dp6,ref_ms,3.3837716,,K256 ef200 th256 m50
+ratio,n2f_dbpedia,s1,ft,100,,0.95,dp6,cost_ratio,0.9337539094525309,,
+ratio,n2f_dbpedia,s1,,100,,0.98,dp6,ref_ms,3.38282,,K256 ef200 th256 m50
 ratio,n2f_dbpedia,s1,,100,,0.98,dp6,ref_ndc,9053.402,,K256 ef200 th256 m50
 ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,arc_ms,1.920599015,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,arc_ndc,4890.438,,
 ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,arc_recall,0.9833563912,,
-ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,ratio,1.7618313732187352,,
+ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,ratio,1.7613359027990547,,
 ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,count_ratio,1.8512456348490667,,
-ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,cost_ratio,0.9517004875273499,,
+ratio,n2f_dbpedia,s1,code,100,,0.98,dp6,cost_ratio,0.9514328458863093,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,arc_ms,1.916124137,,sl_k100_e24_l3_o64p64D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,arc_ndc,4890.438,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,arc_recall,0.9833563912,,
-ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,ratio,1.7659459189830145,,
+ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,ratio,1.7654492914516218,,
 ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,count_ratio,1.8512456348490667,,
-ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,cost_ratio,0.9539230698183351,,
-ratio,n2f_dbpedia,s1,,100,,0.99,dp6,ref_ms,6.1762625,,K256 ef200 th256 m150
+ratio,n2f_dbpedia,s1,ft,100,,0.98,dp6,cost_ratio,0.953654803132357,,
+ratio,n2f_dbpedia,s1,,100,,0.99,dp6,ref_ms,6.1756067,,K256 ef200 th256 m150
 ratio,n2f_dbpedia,s1,,100,,0.99,dp6,ref_ndc,15801.991,,K256 ef200 th256 m150
 ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,arc_ms,2.765911329,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,arc_ndc,7146.906,,
 ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,arc_recall,0.9903910133,,
-ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,ratio,2.232993673818529,,
+ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,ratio,2.232756572942183,,
 ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,count_ratio,2.211025442338265,,
-ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,cost_ratio,1.0099357660294634,,
+ratio,n2f_dbpedia,s1,code,100,,0.99,dp6,cost_ratio,1.0098285303225352,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,arc_ms,2.796846384,,sl_k100_e24_l3_o64p128D g64
 ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,arc_ndc,7146.906,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,arc_recall,0.9903910133,,
-ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,ratio,2.20829521969198,,
+ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,ratio,2.20806074131528,,
 ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,count_ratio,2.211025442338265,,
-ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,cost_ratio,0.9987651780960974,,
-ratio,n2f_dbpedia,s1,,256,,0.9,dp6,ref_ms,1.5057257,,K256 ef50 th256 m20
+ratio,n2f_dbpedia,s1,ft,100,,0.99,dp6,cost_ratio,0.9986591284902403,,
+ratio,n2f_dbpedia,s1,,256,,0.9,dp6,ref_ms,1.5042349,,K256 ef50 th256 m20
 ratio,n2f_dbpedia,s1,,256,,0.9,dp6,ref_ndc,4112.277,,K256 ef50 th256 m20
 ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,arc_ms,1.632125448,,sl_k100_e24_l5_o64p16kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,arc_ndc,3904.049,,
 ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,arc_recall,0.9388281441,,
-ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,ratio,0.9225551270247702,,
+ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,ratio,0.9216417168443046,,
 ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,count_ratio,1.0533364207262768,,
-ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,cost_ratio,0.8758409078731629,,
+ratio,n2f_dbpedia,s1,code,256,,0.9,dp6,cost_ratio,0.8749737488511331,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,arc_ms,1.542708839,,sl_k100_e24_l2_o64p16kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,arc_ndc,3909.294,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,arc_recall,0.9398407841,,
-ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,ratio,0.9760271426045806,,
+ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,ratio,0.975060790456779,,
 ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,count_ratio,1.0519231861302833,,
-ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,cost_ratio,0.9278502037730509,,
-ratio,n2f_dbpedia,s1,,256,,0.95,dp6,ref_ms,2.8870407,,K256 ef100 th256 m50
+ratio,n2f_dbpedia,s1,ft,256,,0.9,dp6,cost_ratio,0.9269315510039677,,
+ratio,n2f_dbpedia,s1,,256,,0.95,dp6,ref_ms,2.8767826,,K256 ef100 th256 m50
 ratio,n2f_dbpedia,s1,,256,,0.95,dp6,ref_ndc,7648.803,,K256 ef100 th256 m50
 ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,arc_ms,2.324457181,,sl_k100_e24_l5_o64p32kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,arc_ndc,5505.687,,
 ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,arc_recall,0.9656375169,,
-ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,ratio,1.2420279124083378,,
+ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,ratio,1.2376147960541846,,
 ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,count_ratio,1.3892549649117358,,
-ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,cost_ratio,0.8940244546739828,,
+ratio,n2f_dbpedia,s1,code,256,,0.95,dp6,cost_ratio,0.8908478481722141,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,arc_ms,2.157902422,,sl_k100_e24_l3_o64p32kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,arc_ndc,5510.918,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,arc_recall,0.965748628,,
-ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,ratio,1.3378921449674337,,
+ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,ratio,1.3331384082389246,,
 ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,count_ratio,1.3879362748638249,,
-ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,cost_ratio,0.9639434959639618,,
-ratio,n2f_dbpedia,s1,,256,,0.98,dp6,ref_ms,4.8631655,,K256 ef200 th256 m100
+ratio,n2f_dbpedia,s1,ft,256,,0.95,dp6,cost_ratio,0.9605184563460762,,
+ratio,n2f_dbpedia,s1,,256,,0.98,dp6,ref_ms,4.8434323,,K256 ef200 th256 m100
 ratio,n2f_dbpedia,s1,,256,,0.98,dp6,ref_ndc,12756.137,,K256 ef200 th256 m100
 ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,arc_ms,3.216101627,,sl_k100_e24_l5_o64p64kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,arc_ndc,7649.716,,
 ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,arc_recall,0.9805756542,,
-ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,ratio,1.512130543130999,,
+ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,ratio,1.505994791749782,,
 ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,count_ratio,1.6675307946072768,,
-ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,cost_ratio,0.906808166914317,,
+ratio,n2f_dbpedia,s1,code,256,,0.98,dp6,cost_ratio,0.9031286238431725,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,arc_ms,3.044966856,,sl_k100_e24_l3_o64p64kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,arc_ndc,7656.376,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,arc_recall,0.9806339355,,
-ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,ratio,1.597116070546812,,
+ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,ratio,1.5906354745557205,,
 ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,count_ratio,1.6660802708748892,,
-ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,cost_ratio,0.958606916165052,,
-ratio,n2f_dbpedia,s1,,256,,0.99,dp6,ref_ms,8.1718932,,K256 ef400 th256 m200
+ratio,n2f_dbpedia,s1,ft,256,,0.98,dp6,cost_ratio,0.954717190018971,,
+ratio,n2f_dbpedia,s1,,256,,0.99,dp6,ref_ms,8.1688703,,K256 ef400 th256 m200
 ratio,n2f_dbpedia,s1,,256,,0.99,dp6,ref_ndc,21190.803,,K256 ef400 th256 m200
 ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,arc_ms,5.535813733,,sl_k100_e8_l3_o64p192kk g64
 ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,arc_ndc,13011.935,,
 ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,arc_recall,0.9916910702,,
-ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,ratio,1.4761864459575014,,
+ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,ratio,1.4756403835092693,,
 ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,count_ratio,1.628566619799438,,
-ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,cost_ratio,0.906432950307736,,
+ratio,n2f_dbpedia,s1,code,256,,0.99,dp6,cost_ratio,0.9060976478143694,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,arc_ms,5.198111201,,sl_k100_e8_l2_o64p192kk g64
 ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,arc_ndc,13012.079,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,arc_recall,0.9916910702,,
-ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,ratio,1.5720889538546061,,
+ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,ratio,1.5715074156990896,,
 ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,count_ratio,1.6285485970381828,,
-ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,cost_ratio,0.9653313120122673,,
+ratio,n2f_dbpedia,s1,ft,256,,0.99,dp6,cost_ratio,0.9649742221737606,,

@@ -4,12 +4,15 @@
 # arc_count_*_dec.json (counting, tuning half), hrnn_time_K<K>.csv (+ _cells.csv, _pqc.bin, _warmup.txt, .log),
 # hrnn_count_K<K>.csv, index_bytes.txt, build_K<K>.time, check.txt.
 # Writes the markdown and a csv of the (k, target, kref) cells. Conventions: HRNN reference = the smallest served
-# K >= 256 that reaches the target, else the plain K = 500 file; HRNN ms = median over the passes of a cell after dropping the
+# K >= 256 that reaches the target, else the plain K = 500 file; HRNN ms = fastest pass of a cell (HSTAT) after dropping the
 # warm-up cell of every pass; speed ratio = HRNN ms / arc ms of the fastest cell reaching the target (best cell) and at equal
 # recall by linear interpolation on the Pareto fronts (interp). The 16 headline cells: k in {10, 50, 100, 256} x targets 0.9, 0.95, 0.98, 0.99.
-import math, sys, re, csv, json, argparse, pathlib, statistics
+import math, sys, re, csv, json, argparse, pathlib, statistics, os
 import numpy as np
 
+HSTAT = statistics.median if os.environ.get("HRNN_STAT") == "median" else min   # fastest pass for HRNN as for Arc; HRNN_STAT=median gives the median over the passes
+HRED = np.median if HSTAT is statistics.median else np.min                       # the same over a pass axis (bootstrap)
+HSTAT_TXT = "median over the passes" if HSTAT is statistics.median else "fastest pass"
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NAN = float("nan")
 # Group s1 of GIST was re-timed in one job with patience 96 / 128 added (job n2fp_gist, rankdomain/jobs/n2fp_cells.py; the 63 old arc
@@ -84,7 +87,8 @@ def load_arc(D, kref, kpd, sfx=""):
     pqc = np.memmap(pqf, PQC, "r") if pqf.exists() else None
     nq = js["env"]["nq"]
     def tier(key):
-        cfg = key.split(":")[2] if key.count(":") >= 2 else key
+        p = key.split(":")   # <index>:<filter>:<cfg>[:kk|:pl]; the filter col has no part of its own (arc_search key_of; m2a jobs)
+        cfg = p[1] if len(p) >= 2 and p[1].startswith("sl_k") else p[2] if len(p) >= 3 else key
         return "compact" if cfg.startswith(f"sl_k{kpd}_") or cfg == f"sl_k{kpd}" else "list" if cfg.startswith("sl_k") else "graph"
     cells = []
     for k, per in js["runs"].items():
@@ -126,8 +130,8 @@ def load_hrnn(D, K, served):
         grp.setdefault(key, []).append((float(r["ms_mean"]), i, r))
     cells = []
     for (k, ef, th, m), lst in grp.items():
-        lst.sort(); med = lst[len(lst) // 2]; r = med[2]; nq = int(r["nq"])
-        c = dict(K=K, served=served, k=k, ef=ef, th=th, m=m, cfg=f"K{K} ef{ef} th{th} m{m}", ms=statistics.median([x[0] for x in lst]), passes=[x[0] for x in lst],
+        lst.sort(); med = lst[len(lst) // 2] if HSTAT is statistics.median else lst[0]; r = med[2]; nq = int(r["nq"])   # representative pass (records, quantiles)
+        c = dict(K=K, served=served, k=k, ef=ef, th=th, m=m, cfg=f"K{K} ef{ef} th{th} m{m}", ms=HSTAT([x[0] for x in lst]), passes=[x[0] for x in lst],
                  recall=float(r["macro_recall"]), micro=float(r["micro_recall"]), macro_prec=float(r["macro_precision"]), ret=float(r["returned"]),
                  ndc=count.get((k, ef, th, m), NAN))
         i = med[1]
@@ -175,7 +179,7 @@ def main():
     e0 = A[krefs[-1]]["env"]; n, d, nq = e0["n"], e0["d"], e0["nq"]; truth = e0["truth"]
     ds = env.get("DS", a.job)
     L = [f"# Readout {a.job} ({ds}; n = {n:,}, d = {d}, test queries {nq}; W = {W}, k_pd = {KPD}, k_ref {krefs}, HRNN K {HK}{(', served at every K' if sv == '2' else ', served below 500') if serve else ''})", "",
-         "HRNN ms: median over the passes of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, "
+         f"HRNN ms: {HSTAT_TXT} of a cell, warm-up cell of every pass dropped; HRNN reference per (k, target): the smallest served K >= 256 that reaches the target, "
          "else the plain K = 500 file. Arc: compact tier only (the job's TIER), fastest timed cell reaching the target (3 rounds, best round per query, mean). "
          "ratio = HRNN ms / arc ms (best cells); [interp] = at equal recall on the two Pareto fronts. ndc = distance computations per query on the test half.", ""]
     # ---- build and memory
@@ -262,7 +266,7 @@ def main():
         r.append(f(worst, 2) if worst != float("inf") else "does not reach a cell"); rows.append(r)
     md(L, head, rows)
     # ---- precision and per-query quantiles at the best kref per cell
-    L += ["## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its median pass)", ""]
+    L += [f"## Precision, F1 and per-query quantiles (best k_ref per cell; arc from `_pqc.bin` of the timed run, HRNN from its {'median' if HSTAT is statistics.median else 'fastest'} pass)", ""]
     for k in KS:
         tot = truth[str(k)]["total"]; rows = []
         for t in T:

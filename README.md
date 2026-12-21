@@ -26,11 +26,11 @@ cmake -S rskip/third_party/hrnn -B data/hrnn/build -DCMAKE_BUILD_TYPE=Release &&
 Reproduce one table from the stored results:
 
 ```
-python rankdomain/tab_memory.py        # reads rankdomain/out/p4_memory.csv, writes rankdomain/paper/tab/memory.tex (Table 4)
+python rankdomain/tab_memory.py        # reads rankdomain/out/p4_memory.csv, writes rankdomain/paper/tab/memory.tex (additional results, Table 2)
 git diff rankdomain/paper/tab/memory.tex
 ```
 
-An empty diff means that the table equals the one in the paper. Section 4 lists the script of every table and figure.
+An empty diff means that the table equals the one in the additional results. Section 4 lists the script of every table and figure.
 
 ## 2. Repository layout
 
@@ -40,15 +40,15 @@ All commands run from the repository root. The scripts refer to each other by pa
 |---|---|
 | `rankdomain/*.py` | the method in Python (code of the k-distance curve, edge lists, export of the index inputs, simulator), data preparation, readouts, table and figure scripts; one line per file in `FILES.md` |
 | `rankdomain/same_node_job.sh`, `rankdomain/baselines_job.sh`, `rankdomain/jobs/` | job scripts of the experiments, and the lists of timed configurations (`jobs/n2f/`, `jobs/w18t/`, `jobs/w19/`, ...) |
-| `rskip/third_party/hrnn/` | C++: our query and insertion drivers `src/arc_search.cpp` and `src/arc_insert.cpp`, the distance counter `include/ndc.h`, and the patch `hrnn_arc.patch` to the HRNN sources |
+| `rskip/third_party/hrnn/` | C++: our query, insertion and deletion drivers `src/arc_search.cpp`, `src/arc_insert.cpp` and `src/arc_delete.cpp`, the distance counter `include/ndc.h`, and the patch `hrnn_arc.patch` to the HRNN sources |
 | `rskip/experiments/hrnn/` | build script and helpers of the C++ side |
 | `rskip/src/rskip/` | data set loaders and the GPU k-NN routine used by the preparation scripts |
 | `baseline/`, `obermeier2020/` | MRkNNCoP and the non-linear k-distance models, third-party code under its own licence, used for the comparison of radius models |
 | `rankdomain/out/` | reduced results (csv, json, md) of all experiments |
 | `rankdomain/paper/tab/`, `rankdomain/paper/fig/` | the tables and figures of the paper as the scripts wrote them |
-| `supplement/additional_results.pdf` | additional results: accuracy of the code per k, radius models, k = 500, build variance, recall margin |
+| `supplement/additional_results.pdf` | additional results: accuracy of the code per k, radius models, memory per point, k = 500, build variance, recall margin, k = 1, 2, 4, finer tuning grids, deletions, MSMARCO per k, time against k |
 
-The patch adds the build targets `arc_search` and `arc_insert`, a counting mode and grids of parameters to `hrnn_search`,
+The patch adds the build targets `arc_search`, `arc_insert` and `arc_delete`, a counting mode and grids of parameters to `hrnn_search`,
 huge-page allocation for all indexes and one fix of the SIMD kernel choice that makes HRNN faster on T2I and Msong.
 `rskip/third_party/hrnn/VENDORED.txt` describes every change.
 
@@ -68,7 +68,7 @@ Names in the code and their meaning in the paper:
 | HRNN "served" | HRNN loaded with `--max_k_serve K`, the memory accounting of the paper |
 | HRNN reference `fast` | the fastest timed HRNN configuration at any index size K; used in the paper |
 | HRNN reference `dp6` | the smallest served K >= 256 that reaches the target, else the plain K = 500 index |
-| `s1` | the first batch of same-node jobs (`s1_<set>`, readouts `out/stage1_s1_*`), and the group of the 16 combinations k in {10, 50, 100, 256} inside the jobs `n2f_<set>` (`n2f_<set>@s1`) |
+| `s1` | the first batch of same-node jobs (`s1_<set>`, readouts `out/stage1_s1_*.csv`), and the group of the 16 combinations k in {10, 50, 100, 256} inside the jobs `n2f_<set>` (`n2f_<set>@s1`) |
 | rows `(A13)`, `(A13x)` in `out/build_cost.*` | the build from HRNN's NN-descent graph on CPU only (`jobs/a13_sift.sh` on SIFT, `jobs/a13_set.sh` on the other sets) |
 | "cell" | one configuration at one k and recall target |
 
@@ -102,26 +102,40 @@ them with `submit`.
 | item | jobs | readout | table / figure script | input |
 |---|---|---|---|---|
 | Table 1 (methods) | - | - | written by hand | - |
-| Fig. 1, Table 3 (all methods, Section 5.2) | `n2f_decode.sh` (Arc, HRNN), `rankdomain/baselines_job.sh` (HAMG, HNSW-SFT, HNSW-RDT), `bf_job.sh` (linear scan) | `overall_table.py` -> `out/overall.csv` | `overall_table.py`, `fig_overall.py` | table: raw; figure: stored |
+| Fig. 1, Table 3 (all methods, Section 6.2) | `n2f_decode.sh` (Arc, HRNN), `rankdomain/baselines_job.sh` (HAMG, HNSW-SFT, HNSW-RDT), `bf_job.sh` (linear scan) | `overall_table.py` -> `out/overall.csv` | `overall_table.py`, `fig_overall.py` | table: raw; figure: stored |
 | Fig. 2 (example) | - | - | `fig_toy.py` | none |
 | Fig. 3 (k-distance curve and code, Section 4.1) | - | - | `fig_kcurve.py` | raw (`data/cache`) |
 | Table 2 (data sets) | - | - | `tab_datasets.py` | raw (`data/cache`) |
-| Table 4, Fig. 4 (memory, Section 5.3) | `rankdomain/same_node_job.sh` (index sizes) | `p4_memory.py` -> `out/p4_memory.csv` | `tab_memory.py`, `fig_bytes_kmax.py` | stored |
-| Table 5 (speed-up against HRNN, Section 5.4) | `n2f_decode.sh` with the configurations in `jobs/n2f/<set>/`, GIST also `jobs/n2fp/` | `n2f_table.py`, `n2f_bootstrap.py` -> `out/n2f_bootstrap.csv` | `n2f_summary.py` | stored |
-| Fig. 5, Fig. 6 (time against recall and against k) | as Table 5 | - | `fig_arc_hrnn.py` | raw |
-| Section 5.4, one configuration per recall target; k not tuned | `w19_launch.sh`; `w18t_launch.sh` group `u` | `w19_onecfg.py`, `w19_timed.py`, `w18t_table.py` -> `out/w19/`, `out/w18t/` | - | stored outputs |
-| Table 6 (MSMARCO, Section 5.5) | `rankdomain/same_node_job.sh` with `QSUF=_od` after `a4_outdoc_prep.py` | `a4_concentration.py`, `a4_siblings.py`, `a4_table_ft.py`, `a4od_table.py` -> `out/a4*` | `tab_msmarco.py` | stored |
-| Section 5.6 (precision) | - | `p4_code_arms.py`, `code_heldout.py` -> `out/p4_code_arms.csv`, `out/code_heldout_*` | - | stored outputs |
-| Table 7 (ablation, Section 5.7) | `w18_sim.sh`, `rankdomain/w16_job.sh` (simulator), `w18t_launch.sh` groups `pk` and `m` (timed) | `w18_sim_table.py`, `w16_lift_table.py`, `w18_mechanism.py`, `w18t_table.py` -> `out/w18/`, `out/w16/`, `out/dp0/`, `out/w18t/` | written by hand from the readouts | stored outputs |
-| Fig. 7 (tiers, Section 5.7) | `rankdomain/same_node_job.sh` with `TIER=compact,list,graph` (`d12_launch.sh`), GIST also `jobs/lgfp/` | `stage1_table.py --tier` -> `out/stage2_lgf*` | `fig_tiers.py` | stored |
-| Section 5.8, throughput | `p33_throughput.sh` | `p33_table.py` -> `out/p33f_throughput.csv` | `tab_throughput.py` (table not in the paper) | stored |
-| Section 5.8, insertions | `ins_prep.sh`, `ins_cluster.sh` (`arc_insert`, HRNN's `hrnn_dynamic_test`) | `ins_readout.py` -> `results/ins_<set>/out/readout.md` | - | raw |
-| Section 5.8, build | `a13_sift.sh`, `a13_set.sh` and the build logs of the jobs above | `build_cost.py` -> `out/build_cost.csv` | `tab_build.py` (table not in the paper) | stored |
+| Fig. 4 (memory, Section 6.3); additional results, Table 2 | `rankdomain/same_node_job.sh` (index sizes), `mem500.sh` (k_max = K = 500) | `p4_memory.py` -> `out/p4_memory.csv` | `fig_bytes_kmax.py`, `tab_memory.py` | stored |
+| Table 4 (speed-up against HRNN, Section 6.4) | `n2f_decode.sh` with the configurations in `jobs/n2f/<set>/`, GIST also `jobs/n2fp/`; columns k = 1, 2, 4: `m2b_lowk.sh` | `n2f_table.py`, `n2f_bootstrap.py` -> `out/n2f_bootstrap.csv`; `m2b_readout.py` -> `out/m2b/cells.csv` | `n2f_summary.py` | stored |
+| Fig. 5 (time against recall); additional results, Fig. 2 (time against k) | as Table 4 | - | `fig_arc_hrnn.py` | raw |
+| Section 6.1, HRNN's current commit against the commit of the paper | `m1_upstream.sh`, `m1c_cause.sh` | `m1_readout.py`, `m1c_readout.py` | - | raw; needs the upstream overlay (below) |
+| Section 6.4, one configuration per recall target; k not tuned | `w19_launch.sh`; `w18t_launch.sh` group `u` | `w19_onecfg.py`, `w19_timed.py`, `w18t_table.py` -> `out/w19/`, `out/w18t/` | - | stored outputs |
+| Section 6.4, equal memory | `m6_eqmem.sh` | `m6_readout.py` -> `out/m6/` | - | stored outputs |
+| Section 6.4, k = 1, 2, 4; additional results, Table 6 | `m2b_lowk.sh` (with the stored first radii, `lowk.py`); `m2a_lowk.sh` (with exact radii) | `m2b_readout.py` -> `out/m2b/`, `m2a_readout.py` -> `out/m2a/` | `tab_supp_lowk.py` | stored |
+| Section 6.4, finer tuning grids; additional results, Table 7 | `gc_grid.sh`; thresholds just below k: `a12f_theta.sh` | `gc_readout.py` -> `out/gc/` | `tab_supp_grids.py` | stored |
+| Section 6.5 (MSMARCO); additional results, Table 9 | `rankdomain/same_node_job.sh` with `QSUF=_od` after `a4_outdoc_prep.py` | `a4_concentration.py`, `a4_siblings.py`, `a4_table_ft.py`, `a4od_table.py` -> `out/a4*` | `tab_msmarco.py` | stored |
+| Section 6.6 (precision) | - | `p4_code_arms.py`, `code_heldout.py` -> `out/p4_code_arms.csv`, `out/code_heldout_*` | - | stored outputs |
+| Table 5 (ablation, Section 6.7) | `w18_sim.sh`, `rankdomain/w16_job.sh` (simulator), `w18t_launch.sh` groups `pk` and `m` (timed) | `w18_sim_table.py`, `w16_lift_table.py`, `w18_mechanism.py`, `w18t_table.py` -> `out/w18/`, `out/w16/`, `out/dp0/`, `out/w18t/` | written by hand from the readouts | stored outputs |
+| Fig. 6 (tiers, Section 6.7) | `rankdomain/same_node_job.sh` with `TIER=compact,list,graph` (`d12_launch.sh`), GIST also `jobs/lgfp/` | `stage1_table.py --tier` -> `out/stage2_lgf*` | `fig_tiers.py` | stored |
+| Section 6.8, throughput | `p33_throughput.sh` | `p33_table.py` -> `out/p33f_throughput.csv` | `tab_throughput.py` (table not in the paper) | stored |
+| Section 6.8, insertions | `ins_prep.sh`, `ins_cluster.sh` (`arc_insert`, HRNN's `hrnn_dynamic_test`) | `ins_readout.py` -> `results/ins_<set>/out/readout.md` | - | raw |
+| Section 6.8, deletions; additional results, Table 8 | `del_prep.sh`, `del_cluster.sh` (`arc_delete`; HRNN's batch deletion needs the upstream overlay, below) | `del_readout.py` -> `out/del/cluster_sift_lowk.md` | `tab_supp_del.py` | stored |
+| Section 6.8, build | `a13_sift.sh`, `a13_set.sh` and the build logs of the jobs above; query times with the approximate graph as input: `nd_timed.sh` | `build_cost.py` -> `out/build_cost.csv`, `nd_timed_readout.py` -> `out/nd_timed/` | `tab_build.py` (table not in the paper) | stored |
 | Additional results, Fig. 1 (code per k) | - | `p4_code_arms.py` | `fig_code_k.py` | stored |
 | Additional results, Table 1 (radius models) | `p05_radius_models.sh` | `radius_models.py` -> `out/radius_models_*.json` | `tab_appendix.py` | raw (the script starts with the build variance) |
-| Additional results, Table 2 (k = 500) | `p25_k500.sh`, `n2f_decode.sh` group `k500` | `n2f_bootstrap.py` | `n2f_summary.py` | stored |
-| Additional results, Table 3 (build variance) | `p27_variance.sh` (launch lines in `d12_launch.sh`) | - | `tab_appendix.py` | raw |
-| Additional results, Table 4 (recall margin) | as Table 5 | `a7_margin.py` -> `out/a7_margin.csv` | `a7_margin.py` | raw |
+| Additional results, Table 3 (k = 500) | `p25_k500.sh`, `n2f_decode.sh` group `k500` | `n2f_bootstrap.py` | `n2f_summary.py` | stored |
+| Additional results, Table 4 (build variance) | `p27_variance.sh` (launch lines in `d12_launch.sh`) | - | `tab_appendix.py` | raw |
+| Additional results, Table 5 (recall margin) | as Table 4 of the paper | `a7_margin.py` -> `out/a7_margin.csv` | `a7_margin.py` | raw |
+
+Timing rule. Every timed configuration of Arc and of HRNN is run three times, and the readouts take the fastest of the
+three for both methods. With `HRNN_STAT=median` in the environment, the readouts take the median of HRNN's three passes
+instead, which was the rule of an earlier state of the paper.
+
+Upstream overlay. `m1_upstream.sh`, `m1c_cause.sh` and the HRNN part of `del_cluster.sh` build HRNN's current commit
+`7145a98` together with the changes of our patch, from a source tree that holds upstream code and is therefore not part of
+this repository (`rskip/third_party/hrnn/VENDORED.txt`, item 7). Their results are stored in `rankdomain/out/`. Everything
+else builds from `fetch_hrnn.sh` at commit `464f2d3`.
 
 Some scripts also write files that the paper does not use: `tab_appendix.py` writes `a3_baselines.tex` (radius models
 with constant memory) and `a6_decode.tex` (decode cost), `tab_build.py` writes `build.tex`, `tab_throughput.py` writes
@@ -183,9 +197,10 @@ drawn with fixed seeds, so the splits are reproduced exactly. `split_prep.py che
 `rankdomain/out/` holds the reduced results. These are, per job, the readout of `stage1_table.py` (`stage1_*`, `stage2_*`:
 time, recall, precision, distance computations and memory per k, target and tier), the bootstrap tables
 (`n2f_bootstrap.csv`, `p4_bootstrap.csv`), memory (`p4_memory.csv`), the simulator outputs (`dp0/`, `w16/`, `w18/`,
-`a14pk/`), the outputs of the Python prototype of the insertions (`ins/`) and the outputs named in section 4. Some files
+`a14pk/`), the outputs of the Python prototypes of the insertions and deletions (`ins/`, `del/`) and the outputs named in
+section 4. Some files
 belong to runs that preceded the final ones, such as the first timing of the code without the table decode
-(`stage1_s1_*`, `p4_*`, `n2_kprofile.*`). The paper uses the runs listed in section 4.
+(`stage1_s1_*.csv`, `p4_*`, `n2_kprofile.*`). The paper uses the runs listed in section 4.
 
 Not included are the raw outputs of the jobs (per-query records, logs, per-configuration csv files; `results/`) and
 everything below `data/` (data sets, exact k-distance tables, codes, edge lists, indexes). They follow from the scripts.

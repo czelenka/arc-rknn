@@ -40,7 +40,7 @@ def run_job(label, job, off):
     for k in KS:
         hc = [c for K in H for c in H[K] if c["k"] == k]; ok = hc[0]["q_ok"]; den = Wc @ ok
         hrec = (Wc @ np.stack([c["q_rec"] for c in hc], 1)) / den[:, None]
-        hms = np.stack([np.median((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1); hK = np.array([c["K"] for c in hc])
+        hms = np.stack([S.HRED((Wc @ c["q_ms"]) / nq, axis=1) for c in hc], 1); hK = np.array([c["K"] for c in hc])
         ac = [c for c in ac_all if c["k"] == k]
         arec = (Wc @ np.stack([c["q_rec"] for c in ac], 1)) / den[:, None]; ams = (Wc @ np.stack([c["q_ms"] for c in ac], 1)) / nq
         hcells = [c for K in HH for c in HH[K]["cells"] if c["k"] == k]; ak = [c for c in A if c["k"] == k]

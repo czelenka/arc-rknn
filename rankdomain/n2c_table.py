@@ -49,7 +49,7 @@ def stage1(job):
 
 
 def hrnn(D, s1job):
-    """HRNN timed cells of the n2c job (median over passes, warm-up dropped) with ndc from the s1 count csv"""
+    """HRNN timed cells of the n2c job (fastest pass, S.HSTAT; warm-up dropped) with ndc from the s1 count csv"""
     out = {}
     for tf in D.glob("hrnn_time_K*.csv"):
         if "_cells" in tf.name: continue
@@ -61,7 +61,7 @@ def hrnn(D, s1job):
         for r in csv.DictReader(open(RES / s1job / "out" / f"hrnn_count_K{K}.csv")):
             if r["count_mode"] == "1": cnt[(int(r["k"]), int(r["ef"]), int(r["theta"]), int(r["m"]))] = float(r["ndc"])
         for (k, ef, th, m), l in grp.items():
-            out[(k, f"K{K} ef{ef} th{th} m{m}")] = dict(ms=statistics.median(x[0] for x in l), recall=l[0][1], ndc=cnt.get((k, ef, th, m), NAN))
+            out[(k, f"K{K} ef{ef} th{th} m{m}")] = dict(ms=S.HSTAT(x[0] for x in l), recall=l[0][1], ndc=cnt.get((k, ef, th, m), NAN))
     return out
 
 
